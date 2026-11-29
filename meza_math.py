@@ -177,20 +177,17 @@ class MathItem:
         used[key] = used.get(key, 0) + 1
 
     def explanation(self) -> str:
-        lines = [f"[Domain: Algebra] [Skill: {self.skill}] [Difficulty: {self.level.title()}] [Subject: Math]"]
-        lines += self.steps
-        if self.fmt == "mcq":
-            for k, text in self.choices.items():
-                if k == self.key:
-                    continue
-                if self.key_text:
-                    why = next(w for v, w in self.mistakes if v == text)
-                    lines.append(f"Choice {k}: {why}.")
-                    continue
-                show = dec if self.decimals else num
-                why = next(w for v, w in self.mistakes if (v if self.key_text else show(v)) == text)
-                lines.append(f"Choice {k} ({text}): {why}.")
-        return "\n".join(lines)
+        """Goal, key idea, numbered steps, answer, why each wrong answer is wrong, and a tip, from the templates in
+        meza_explain.py (written once; every question fills in its own numbers, so no AI is needed)."""
+        import meza_explain
+
+        if self.fmt == "spr":
+            show = spr_answer
+        elif self.key_text:
+            show = lambda v: v  # noqa: E731
+        else:
+            show = dec if self.decimals else num
+        return meza_explain.build(self, show)
 
     def to_record(self) -> dict:
         return {

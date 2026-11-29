@@ -21,6 +21,7 @@ Update it in the same pull request whenever you add a rule or change how somethi
 | `meza_export.py` | Builds `review.html` and `questions.csv` for human review. |
 | `meza_math.py` | Math questions built in code: numbers, answer, and wrong choices are computed, so every key is right. `python meza_math.py run --count 12` writes `runs/math-<date_time>/` with review.html and makes no API calls (template stories); `--ai-stories` lets the writer model word the word problems (uses credits); `--families linear_rate`. See "Math" below. |
 | `meza_bank.py` | Builds a fixed question bank for the portal. `python meza_bank.py algebra --count 100 --seed 2026 --out runs/algebra-bank` = 100 Algebra questions, 20 per skill, every type, no API calls. Upload its `questions.json` on the portal's Practice page. See "Question banks" below. |
+| `meza_explain.py` | Math explanations built by code from a template per question type: Goal (the golden rule), Key idea, numbered steps, Answer, why each wrong choice is wrong (grid-ins: common wrong answers), Tip. Written once; every question fills in its own numbers, so no AI or API credits are needed. See "Explanations" below. |
 | `data/meza_vocab_bank.json` | 1,961 unique words merged from three public Anki decks Sebastian chose (words and parts of speech only), tiered by word frequency: 1,069 advanced, 691 mid, 201 common; 103 flagged as having a second meaning (used for underlined-word items). |
 
 Run tests with `pytest` (no network). Offline smoke run: `python meza_satgen.py run --offline --count 6`.
@@ -408,6 +409,16 @@ construction" until their banks exist.
   in place instead of duplicating them.
 - The first bank is `runs/algebra-bank` (seed 2026); a copy ships with the portal as its starter Algebra bank.
 - `tests/test_meza_bank.py` checks the spread, the ids, and that every question can be graded by code.
+- **Explanations (Sebastian, Nov 29).** He wanted detailed explanations of why the right answer is right and why each
+  wrong answer is wrong, written once with AI and then filled in by code so the bank never depends on AI. →
+  `meza_explain.py` holds a Key idea and a Tip for every family (by level where the method changes; Claude wrote them
+  once in chat) and builds every math explanation the same way: `Goal:` (what the question asks for, read from the
+  stem; "(not just x)" when it asks for an expression), `Key idea:`, `Step 1:`..., `Answer:`, `Why the other choices
+  are wrong:` with one `Choice X (value): ...` line per wrong choice from the family's named mistakes, or for grid-ins
+  `Common wrong answers:` with the three most common mistakes and their values, then `Tip:`. Explanations draw no
+  random numbers, so rebuilding the bank with the same seed changes only the explanations and the portal updates the
+  questions in place (same ids). `tests/test_meza_explain.py` checks every family and level. A new family needs an
+  entry in IDEAS and TIPS (the test fails without one).
 
 ## Source rule (Sebastian, Nov 24; do not break)
 
