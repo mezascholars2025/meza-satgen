@@ -20,6 +20,7 @@ Update it in the same pull request whenever you add a rule or change how somethi
 | `meza_context.txt` | The item-writing rulebook the writer model follows. |
 | `meza_export.py` | Builds `review.html` and `questions.csv` for human review. |
 | `meza_math.py` | Math questions built in code: numbers, answer, and wrong choices are computed, so every key is right. `python meza_math.py run --count 12` writes `runs/math-<date_time>/` with review.html and makes no API calls (template stories); `--ai-stories` lets the writer model word the word problems (uses credits); `--families linear_rate`. See "Math" below. |
+| `meza_bank.py` | Builds a fixed question bank for the portal. `python meza_bank.py algebra --count 100 --seed 2026 --out runs/algebra-bank` = 100 Algebra questions, 20 per skill, every type, no API calls. Upload its `questions.json` on the portal's Practice page. See "Question banks" below. |
 | `data/meza_vocab_bank.json` | 1,961 unique words merged from three public Anki decks Sebastian chose (words and parts of speech only), tiered by word frequency: 1,069 advanced, 691 mid, 201 common; 103 flagged as having a second meaning (used for underlined-word items). |
 
 Run tests with `pytest` (no network). Offline smoke run: `python meza_satgen.py run --offline --count 6`.
@@ -392,6 +393,22 @@ asking," Desmos tips) and example questions he described.
   batches, to save API credits; test changes offline). First runs: 15 of 16 stories passed on the
   first try. Runs: `runs/math-first`, `runs/math-stories`.
 
+## Question banks for the portal (Sebastian, Nov 29)
+
+Students practice from a fixed bank in the portal (Practice > Algebra), not from questions generated on the spot:
+the generator makes the questions ahead of time, an admin uploads them into the bank, and the bank is assigned to
+students. The portal checks answers with code (the key for multiple choice; any equal fraction or decimal for
+grid-ins, as the SAT accepts them), never with AI. Only Algebra is open; the other seven domains show as "under
+construction" until their banks exist.
+
+- `meza_bank.py algebra` builds the bank from `meza_math.py`: the same number per skill (100 -> 20 each for the five
+  Algebra skills), every type in a skill before any repeats, difficulty spread about 30/40/30 easy/medium/hard and
+  varied within each type, 25% grid-in (chosen among types that allow it at that level), no two questions with the
+  same text. Each question gets an id (`alg-001`) that the portal keeps, so re-uploading a bank updates questions
+  in place instead of duplicating them.
+- The first bank is `runs/algebra-bank` (seed 2026); a copy ships with the portal as its starter Algebra bank.
+- `tests/test_meza_bank.py` checks the spread, the ids, and that every question can be graded by code.
+
 ## Source rule (Sebastian, Nov 24; do not break)
 
 Allowed as source or training material, and nothing else:
@@ -443,7 +460,8 @@ Audit decisions (Nov 24):
 
 - Math: solving a formula for one variable ("A = ½h(b + c); which equation gives h?") belongs with Advanced Math
   (equivalent expressions), per Sebastian; build it there.
-- Math: graphs need image support in the portal when questions move there (the review page shows the SVG).
+- Math: the portal shows graphs from the `figure` SVG (as an image) and tables from markdown, so no extra work is needed
+  there for new families that use either.
 - Math: the rest of Algebra from his deck (absolute value, function notation and composite functions), then the
   other math domains. He describes question types; Claude builds them in code and tests offline
   (no API batches).
