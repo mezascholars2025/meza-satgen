@@ -116,27 +116,58 @@ def fingerprint(record: dict) -> tuple:
     return (record["passage"], record["stem"], record["figure"], json.dumps(record["choices"], sort_keys=True))
 
 
-def build(count: int, seed: int) -> list[dict]:
+def build(count: int, seed: int, story=None, existing: list[dict] | None = None, on_item=None, reworder=None) -> list[dict]:
+    """New questions for the bank. With `existing`, ids continue after it and no question repeats one already there.
+    With `story` (meza_math.Story) and `reworder` (meza_reword.Reworder), the writer model rewords each word problem;
+    the math is untouched, and repeats are judged on the math before rewording."""
     rng = random.Random(seed)
     mm._FRAME_DECK.clear()
     used: dict[str, int] = {}
-    seen: set[tuple] = set()
+    existing = existing or []
+    seen: set[tuple] = {fingerprint(r) for r in existing}
+    start = 1 + max((int(r["id"].split("-")[1]) for r in existing if str(r.get("id", "")).startswith("alg-")), default=0)
     records = []
-    for n, (skill, fam, level, fmt) in enumerate(plan(count, rng), start=1):
-        for _ in range(20):
+    for n, (skill, fam, level, fmt) in enumerate(plan(count, rng), start=start):
+        for _ in range(40):
             item = mm.FAMILIES[fam](rng, level, fmt)
             item.build_choices(rng, used)
             record = item.to_record()
             if fingerprint(record) not in seen:
                 break
         else:
-            raise SystemExit(f"Couldn't make a new {fam} ({level}) question after 20 tries.")
+            raise SystemExit(f"Couldn't make a new {fam} ({level}) question after 40 tries.")
         seen.add(fingerprint(record))
+        if story and item.story:
+            story.tell(item)
+            record = item.to_record()
+        elif reworder and reworder.wants(item):
+            reworder.tell(item)
+            record = item.to_record()
         if tag(record, "Skill") != skill or tag(record, "Domain") != DOMAIN:
             raise SystemExit(f"{fam} came back tagged {tag(record, 'Domain')} / {tag(record, 'Skill')}, not {skill}.")
         record["id"] = f"alg-{n:03d}"
         records.append(record)
+        if on_item:
+            on_item(len(records), count)
     return records
+
+
+def ai_slots(count: int, seed: int) -> tuple[int, int]:
+    """(story-plan word problems, other word problems) in a build: what --ai-stories would send to the writer model."""
+    import meza_reword
+
+    rng = random.Random(seed)
+    mm._FRAME_DECK.clear()
+    story = other = 0
+    probe = meza_reword.Reworder(writer=None)
+    for skill, fam, level, fmt in plan(count, rng):
+        item = mm.FAMILIES[fam](rng, level, fmt)
+        item.build_choices(rng, {})
+        if item.story:
+            story += 1
+        elif probe.wants(item):
+            other += 1
+    return story, other
 
 
 def summary(records: list[dict]) -> str:
@@ -153,17 +184,52 @@ def summary(records: list[dict]) -> str:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("domain", choices=["algebra"])
-    ap.add_argument("--count", type=int, default=100)
+    ap.add_argument("--count", type=int, default=100, help="how many NEW questions to make")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--extend", type=Path, default=None, help="an existing bank file: keep it, continue its ids, no repeats")
+    ap.add_argument("--ai-stories", action="store_true", help="the writer model rewords word problems (uses API credits)")
+    ap.add_argument("--estimate", action="store_true", help="only count what --ai-stories would send; no API calls")
     args = ap.parse_args(argv)
     seed = args.seed if args.seed is not None else random.randrange(10**6)
+    existing = json.loads(args.extend.read_text(encoding="utf-8")) if args.extend else []
+
+    if args.estimate:
+        story, other = ai_slots(args.count, seed)
+        n = story + other
+        print(f"{args.count} new questions (seed {seed}): {n} word problems would be reworded by AI "
+              f"({story} story plans + {other} other word problems); the other {args.count - n} use no API.")
+        print(f"About {n * 1.4:.0f} writer calls and {n * 1.4 * 3:.0f} solver calls (retries included).")
+        return 0
+
+    story = reworder = None
+    if args.ai_stories:
+        import os
+
+        import meza_reword
+
+        writer = mm.claude_caller(os.environ.get("MEZA_MATH_WRITER", "claude-sonnet-5-5"))
+        solver = mm.claude_caller(os.environ.get("MEZA_MATH_SOLVER", "claude-haiku-5-5"), temperature=0.0)
+        story = mm.Story(writer, solver)
+        reworder = meza_reword.Reworder(writer, solver)
+
+    def progress(done: int, total: int) -> None:
+        if args.ai_stories and (done % 20 == 0 or done == total):
+            print(f"  {done}/{total} questions", flush=True)
+
     out = args.out or Path("runs") / f"bank-algebra-{datetime.now():%Y-%m-%d_%H%M%S}"
     out.mkdir(parents=True, exist_ok=True)
-    records = build(args.count, seed)
+    new = build(args.count, seed, story=story, existing=existing, on_item=progress, reworder=reworder)
+    records = existing + new
     (out / "questions.json").write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"wrote {len(records)} questions to {out} (seed {seed})")
-    print(summary(records))
+    print(f"wrote {len(records)} questions to {out} ({len(existing)} kept + {len(new)} new, seed {seed})")
+    print(summary(new))
+    if story or reworder:
+        log = (story.log if story else []) + (reworder.log if reworder else [])
+        (out / "stories.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in log), encoding="utf-8")
+        kept = sum(1 for x in log if not x["problems"])
+        print(f"AI wording: {kept} word problems reworded; the rest kept their template wording "
+              f"({len(log)} attempts logged in stories.jsonl).")
     import meza_export
 
     meza_export.build(out)

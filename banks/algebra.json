@@ -1,0 +1,1577 @@
+[
+  {
+    "type": "infinite_constant_medium",
+    "format": "mcq",
+    "passage": "2(2x + 8) + 3x = mx + 16",
+    "figure": "",
+    "stem": "In the given equation, m is a constant. The equation has infinitely many solutions. What is the value of m?",
+    "choices": {
+      "A": "1",
+      "B": "4",
+      "C": "5",
+      "D": "7"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Medium] [Subject: Math]\nGoal: Find the value of m.\nKey idea: An equation has infinitely many solutions when both sides simplify to exactly the same expression: the x-coefficients match and the constants match.\nStep 1: Distribute and combine on the left: 4x + 16 + 3x = 7x + 16.\nStep 2: Infinitely many solutions means both sides are the same expression: 7x + 16 = mx + 16.\nStep 3: So m = 7.\nAnswer: D (7)\nWhy the other choices are wrong:\nChoice A (1): This subtracts the 3x term instead of adding it.\nChoice B (4): This leaves out the +3x term.\nChoice C (5): This forgets to multiply 2x by 2.\nTip: Simplify each side completely before comparing. In Desmos, the two sides graph as the same line.",
+    "family": "infinite_constant",
+    "id": "alg-001"
+  },
+  {
+    "type": "solve_simple_easy",
+    "format": "spr",
+    "passage": "k + 35 = 61",
+    "figure": "",
+    "stem": "What value of k is the solution to the given equation?",
+    "choices": {},
+    "answer": "26",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Easy] [Subject: Math]\nGoal: Find the value of k that is the solution to the given equation.\nKey idea: Undo what is being done to the variable: if a number is added to it, subtract that number from both sides.\nStep 1: Subtract 35 from both sides: k = 61 − 35 = 26.\nAnswer: 26\nCommon wrong answers:\n96: This adds 35 instead of subtracting it.\n-26: This subtracts in the wrong order.\n61: This is the right side of the equation, not the value of k.\nTip: Check by putting your answer back into the original equation.",
+    "family": "solve_simple",
+    "id": "alg-002"
+  },
+  {
+    "type": "expression_value_hard",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "If 3(x + 9) = 4x + 23, what is the value of 5x − 4?",
+    "choices": {},
+    "answer": "16",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Hard] [Subject: Math]\nGoal: Find the value of 5x − 4 (not just x).\nKey idea: Distribute, collect the x-terms on one side and the numbers on the other, solve for x, then put x into the expression the question asks about.\nStep 1: Distribute: 3x + 27 = 4x + 23.\nStep 2: Collect the x-terms on one side: −x = −4, so x = 4.\nStep 3: Substitute: 5(4) − 4 = 16.\nAnswer: 16\nCommon wrong answers:\n4: This is the value of x; the question asks for 5x − 4.\n-74: This comes from multiplying only x by 3 (writing 3x + 9 instead of 3x + 27).\n20: This is 5x without the constant term.\nTip: Golden rule: the question asks for the expression, not x. Circle what it asks for before you start.",
+    "family": "expression_value",
+    "id": "alg-003"
+  },
+  {
+    "type": "linear_rate_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Isabela is a farmworker picking strawberries for a market order. At the start of the day, Isabela had 8,100 strawberries to pick. Isabela picks the same number of strawberries every hour. After 5 hours, 5,850 strawberries were still left to pick. At this rate, how many hours after starting will Isabela have exactly 1,350 strawberries left to pick?",
+    "choices": {
+      "A": "3",
+      "B": "10",
+      "C": "15",
+      "D": "20"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Medium] [Subject: Math]\nGoal: Find how many hours after starting Isabela will have exactly 1,350 strawberries left to pick.\nKey idea: Find the rate first: the amount done between the two readings divided by the time. Then use amount left = starting amount − (rate × hours) and solve for the hours.\nStep 1: In 5 hours, Isabela picked 8,100 − 5,850 = 2,250 strawberries, so the rate is 2,250 ÷ 5 = 450 strawberries per hour.\nStep 2: To have 1,350 left, Isabela must pick 8,100 − 1,350 = 6,750 strawberries.\nStep 3: That takes 6,750 ÷ 450 = 15 hours after starting.\nAnswer: C (15)\nWhy the other choices are wrong:\nChoice A (3): This is the time to pick the last 1,350 strawberries.\nChoice B (10): This is how many MORE hours after the first 5; the question asks for the total time since Isabela started.\nChoice D (20): This adds the first 5 hours to the total a second time.\nTip: Underline the time words: 'after starting' counts from the beginning; 'how many more hours' counts from the last reading.",
+    "family": "linear_rate",
+    "id": "alg-004"
+  },
+  {
+    "type": "no_solution_k_hard",
+    "format": "spr",
+    "passage": "7(ax − 2) = 6x + 12",
+    "figure": "",
+    "stem": "In the given equation, a is a constant. The equation has no solution. What is the value of a?",
+    "choices": {},
+    "answer": "6/7",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Hard] [Subject: Math]\nGoal: Find the value of a.\nKey idea: Distribute, then compare the two sides. No solution means the x-coefficients are equal, so the x-terms cancel, but the constants are different, which leaves a false statement (like −6 = 1).\nStep 1: Distribute: 7ax − 14 = 6x + 12.\nStep 2: No solution means the x-terms cancel but the constants differ (−14 ≠ 12), so the x-coefficients are equal: 7a = 6.\nStep 3: So a = 6/7.\nAnswer: 6/7\nCommon wrong answers:\n6: This forgets that ax is multiplied by 7.\n7/6: This divides 7 by 6 instead of 6 by 7.\n42: This multiplies 6 by 7 instead of dividing.\nTip: No solution = same slope, different y-intercept: two parallel lines in Desmos.",
+    "family": "no_solution_k",
+    "id": "alg-005"
+  },
+  {
+    "type": "one_solution_cannot_medium",
+    "format": "mcq",
+    "passage": "x(r − 4) − 6 = 3x − 4",
+    "figure": "",
+    "stem": "In the given equation, r is an integer constant. If the equation has exactly one solution, which of the following CANNOT be the value of r?",
+    "choices": {
+      "A": "−7",
+      "B": "−1",
+      "C": "3",
+      "D": "7"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Medium] [Subject: Math]\nGoal: Find which of the following CANNOT be the value of r.\nKey idea: A linear equation has exactly one solution whenever the x-coefficients on the two sides are different. The only value of the constant that breaks this is the one that makes the x-coefficients equal (then there is no solution, or infinitely many), so that is the value it cannot be.\nStep 1: Collect the x-terms on the left: the coefficient of x is r − 4; on the right it is 3.\nStep 2: The equation has exactly one solution unless the two coefficients are equal.\nStep 3: They are equal when r − 4 = 3, that is, r = 7. Then the x-terms cancel and the equation has no solution, so r cannot be 7.\nAnswer: D (7)\nWhy the other choices are wrong:\nChoice A (−7): This has the right size but the wrong sign.\nChoice B (−1): This moves the −4 to the other side without changing its sign.\nChoice C (3): This sets r equal to 3, ignoring the −4 inside the parentheses.\nTip: Distribute first so you can compare the whole x-coefficient on each side.",
+    "family": "one_solution_cannot",
+    "id": "alg-006"
+  },
+  {
+    "type": "same_product_easy",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "If 6(4x) = 72, what is the value of 4x?",
+    "choices": {},
+    "answer": "12",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Easy] [Subject: Math]\nGoal: Find the value of 4x (not just x).\nKey idea: The expression the question asks for is already inside the equation: 6(4x) = 72 means 4x = 72 ÷ 6. There is no need to find x.\nStep 1: Divide both sides by 6: 4x = 72 ÷ 6 = 12. There is no need to find x.\nAnswer: 12\nCommon wrong answers:\n3: This is the value of x; the question asks for 4x.\n18: This divides by 4 instead of by 6.\n48: This multiplies by 4 again.\nTip: Golden rule: find what is asked for (the group), not x.",
+    "family": "same_product",
+    "id": "alg-007"
+  },
+  {
+    "type": "payment_equation_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Jamal bought a laptop on a payment plan. Jamal paid a down payment of $975 and then made monthly payments of $110 each. In all, Jamal paid $3,395 for the laptop. Which equation represents this situation, where p is the number of monthly payments Jamal made?",
+    "choices": {
+      "A": "975 + 110p = 3,395",
+      "B": "(975 + 110)p = 3,395",
+      "C": "975p + 110 = 3,395",
+      "D": "110p − 975 = 3,395"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Easy] [Subject: Math]\nGoal: Find which equation represents this situation, where p is the number of monthly payments Jamal made.\nKey idea: Total = starting amount + (amount of each payment × number of payments). A one-time amount is added once; a repeated amount is multiplied by how many times it happens.\nStep 1: The one-time amount is $975, and each of the p repeated amounts is $110, so they add up to 110p.\nStep 2: Together they equal the total: 975 + 110p = 3,395.\nAnswer: A (975 + 110p = 3,395)\nWhy the other choices are wrong:\nChoice B: This multiplies the one-time $975 by p too.\nChoice C: This swaps the one-time amount and the repeated amount.\nChoice D: This subtracts the $975 instead of adding it.\nTip: Ask what each number counts: once, or once per payment?",
+    "family": "payment_equation",
+    "id": "alg-008"
+  },
+  {
+    "type": "word_solve_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "The sum of four consecutive integers is 110. What is the least of these integers?",
+    "choices": {
+      "A": "25",
+      "B": "26",
+      "C": "27",
+      "D": "29"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Hard] [Subject: Math]\nGoal: Find the least of these integers.\nKey idea: Call the least integer n. Consecutive integers are n, n + 1, n + 2, ... (consecutive even or odd integers go up by 2). Add them, set the sum equal to the total, solve, and answer the integer the question asks for.\nStep 1: Call the least integer n. The integers are n, n + 1, n + 2, n + 3.\nStep 2: Their sum is n + (n + 1) + (n + 2) + (n + 3) = 4n + 6 = 110, so n = 26.\nStep 3: The least integer is 26.\nAnswer: B (26)\nWhy the other choices are wrong:\nChoice A (25): This counts one integer too many.\nChoice C (27): This is the second integer.\nChoice D (29): This is the greatest of the integers; the question asks for the least.\nTip: Golden rule: least or greatest? Re-read the question before you answer.",
+    "family": "word_solve",
+    "id": "alg-009"
+  },
+  {
+    "type": "three_kinds_equation_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A bike shop repaired three kinds of bikes: road, mountain, and kids'. The number of road bikes was 6 times the number of mountain bikes, and 60 of the bikes were kids'. In all, the shop repaired 410 bikes. If x represents the number of road bikes, which equation represents this situation?",
+    "choices": {
+      "A": "x + x − 6 + 60 = 410",
+      "B": "x + x/6 + 60 = 410",
+      "C": "x/6 + 60 = 410",
+      "D": "x + x/6 = 410 + 60"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Medium] [Subject: Math]\nGoal: Find which equation represents this situation.\nKey idea: Here x is the FIRST kind, so the second kind is x divided by m. Add all three kinds and set the sum equal to the total.\nStep 1: The number of road bikes is x. It is 6 times the number of mountain bikes, so there are x/6 mountain bikes.\nStep 2: Add all three kinds and set the sum equal to the total: x + x/6 + 60 = 410.\nAnswer: B (x + x/6 + 60 = 410)\nWhy the other choices are wrong:\nChoice A: This subtracts 6 instead of dividing by 6.\nChoice C: This leaves out the road bikes.\nChoice D: This adds the 60 kids' bikes to the total instead of subtracting.\nTip: Test your equation with real numbers that fit the story.",
+    "family": "three_kinds_equation",
+    "id": "alg-010"
+  },
+  {
+    "type": "interpret_parts_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "The equation 725 + 125w = 3,350 represents the amount, in dollars, in Gabriela's savings account, where w is the number of weekly deposits Gabriela made. What does 125w represent in this equation?",
+    "choices": {
+      "A": "The amount, in dollars, in the account after the weekly deposits",
+      "B": "The amount, in dollars, of each weekly deposit",
+      "C": "The total amount, in dollars, of Gabriela's weekly deposits",
+      "D": "The first deposit, in dollars"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Medium] [Subject: Math]\nGoal: Find what 125w represents in this equation.\nKey idea: A product like 45p is the rate times the number of units, so it stands for the amount for ALL of those units, not the rate itself.\nStep 1: In 725 + 125w = 3,350, 725 is added once (the first deposit, in dollars), 125 is multiplied by w (the amount, in dollars, of each weekly deposit), so 125w is the total amount, in dollars, of Gabriela's weekly deposits, and 3,350 is the amount, in dollars, in the account after the weekly deposits.\nStep 2: So 125w represents the total amount, in dollars, of Gabriela's weekly deposits.\nAnswer: C (The total amount, in dollars, of Gabriela's weekly deposits)\nWhy the other choices are wrong:\nChoice A: This is what 3,350 represents.\nChoice B: This is what 125 represents.\nChoice D: This is what 725 represents.\nTip: Read the units: (dollars per pound) × (pounds) = dollars for all the pounds.",
+    "family": "interpret_parts",
+    "id": "alg-011"
+  },
+  {
+    "type": "no_solution_parens_easy",
+    "format": "mcq",
+    "passage": "(a − 10)x = 4",
+    "figure": "",
+    "stem": "In the given equation, a is a constant. If the equation has no solution, what is the value of a?",
+    "choices": {
+      "A": "−10",
+      "B": "10",
+      "C": "11",
+      "D": "14"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Easy] [Subject: Math]\nGoal: Find the value of a.\nKey idea: An equation like (r − 4)x = 9 has no solution only when the x-coefficient is 0, because then it says 0 = 9, which is never true. So set the coefficient equal to 0.\nStep 1: If a − 10 = 0, the left side is 0 for every x, but the right side is 4, so there is no solution. Any other value of a gives exactly one solution.\nStep 2: a − 10 = 0 means a = 10.\nAnswer: B (10)\nWhy the other choices are wrong:\nChoice A (−10): This has the right size but the wrong sign.\nChoice C (11): This sets a − 10 equal to 1 instead of 0.\nChoice D (14): This sets a − 10 equal to 4 instead of 0.\nTip: No solution = same slope, different y-intercept: two parallel lines in Desmos.",
+    "family": "no_solution_parens",
+    "id": "alg-012"
+  },
+  {
+    "type": "in_terms_of_hard",
+    "format": "spr",
+    "passage": "3(2x + 20) + 14 = 3(x + 10) + 23",
+    "figure": "",
+    "stem": "If x is the solution to the given equation, what is the value of x + 10?",
+    "choices": {},
+    "answer": "3",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Hard] [Subject: Math]\nGoal: Find the value of x + 10 (not just x).\nKey idea: Both sides are built from the same group (like x + 5). Let k stand for the group, rewrite the equation in k, and solve for k: that is the answer, with no need to find x. (Solving for x and then adding works too, it just takes longer.)\nStep 1: Let k = x + 10. Then 2x + 20 = 2k, so the equation becomes 3(2k) + 14 = 3k + 23, or 6k + 14 = 3k + 23.\nStep 2: Solve for k: 3k = 9, so k = 3.\nStep 3: So x + 10 = 3. (Solving for x first also works: x = −7, and −7 + 10 = 3.)\nAnswer: 3\nCommon wrong answers:\n-7: This is the value of x; the question asks for the value of x + 10.\n6: This is the value of 2x + 20, not x + 10.\n0: This treats 2x + 20 as if it were x + 10, forgetting the factor of 2.\nTip: Golden rule: the question asks for the group, not x.",
+    "family": "in_terms_of",
+    "id": "alg-013"
+  },
+  {
+    "type": "infinite_two_constants_medium",
+    "format": "spr",
+    "passage": "a(4x − 1) = 12x + b",
+    "figure": "",
+    "stem": "In the given equation, a and b are constants. If the equation has infinitely many solutions, what is the value of b?",
+    "choices": {},
+    "answer": "-3",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Medium] [Subject: Math]\nGoal: Find the value of b.\nKey idea: Infinitely many solutions means both sides are the same expression. Match the x-coefficients to find the first constant, then match the constant terms to find the second.\nStep 1: Distribute: 4ax − 1a = 12x + b.\nStep 2: Infinitely many solutions means the x-terms match: 4a = 12, so a = 3.\nStep 3: The constants match too: b = −1a = −1(3) = −3.\nAnswer: -3\nCommon wrong answers:\n3: This is the value of a, not b.\n-1: This matches the constants before multiplying by a.\n-12: This multiplies −1 by 12 instead of by a.\nTip: Write the simplified left side right above the right side and match them term by term.",
+    "family": "infinite_two_constants",
+    "id": "alg-014"
+  },
+  {
+    "type": "how_many_solutions_hard",
+    "format": "mcq",
+    "passage": "2(3x + 7) + 3x − 9 = 3(2x + 6) + 3x − 13",
+    "figure": "",
+    "stem": "How many solutions does the given equation have?",
+    "choices": {
+      "A": "Zero",
+      "B": "Exactly one",
+      "C": "Exactly two",
+      "D": "Infinitely many"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Hard] [Subject: Math]\nGoal: Find how many solutions the equation has.\nKey idea: Simplify both sides to the form ax + b. Different x-coefficients: exactly one solution. Same x-coefficients and different constants: no solution. Same x-coefficients and same constants: infinitely many solutions. A linear equation never has exactly two solutions.\nStep 1: Simplify each side: 9x + 5 = 9x + 5.\nStep 2: Both sides are the same expression, so every x is a solution.\nAnswer: D (Infinitely many)\nWhy the other choices are wrong:\nChoice A: The constants match too, so every x works.\nChoice B: The x-terms cancel (9x on both sides), so x can't be solved for.\nChoice C: An equation like this, with no x², can't have exactly two solutions.\nTip: In Desmos, graph each side as its own line: crossing lines (one solution), parallel lines (none), or the same line (infinitely many).",
+    "family": "how_many_solutions",
+    "id": "alg-015"
+  },
+  {
+    "type": "which_has_property_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Which equation has exactly one solution?",
+    "choices": {
+      "A": "4(x − 7) = 5x − 28",
+      "B": "4(x − 7) = 4x − 33",
+      "C": "4(x − 7) = 4x − 28",
+      "D": "4(x − 7) = 4x − 23"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Medium] [Subject: Math]\nGoal: Find which equation has exactly one solution.\nKey idea: Simplify the shared left side once, then compare it with each choice's right side. No solution: same x-coefficient, different constant. Infinitely many: same x-coefficient and same constant. Exactly one: different x-coefficient.\nStep 1: The left side simplifies to 4x − 28.\nStep 2: Exactly one solution means the x-coefficients are different.\nStep 3: Only 4(x − 7) = 5x − 28 does that: its right side is 5x − 28.\nAnswer: A (4(x − 7) = 5x − 28)\nWhy the other choices are wrong:\nChoice B: This equation has no solution: same x-coefficient, different constants.\nChoice C: This equation has infinitely many solutions: both sides are the same expression.\nChoice D: This equation has no solution: same x-coefficient, different constants.\nTip: Simplify the left side once; then you only need to compare coefficients for each choice.",
+    "family": "which_has_property",
+    "id": "alg-016"
+  },
+  {
+    "type": "fraction_decimal_easy",
+    "format": "spr",
+    "passage": "0.8x − 1.8 = 7.8",
+    "figure": "",
+    "stem": "What value of x is the solution to the given equation?",
+    "choices": {},
+    "answer": "12",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Easy] [Subject: Math]\nGoal: Find the value of x that is the solution to the given equation.\nKey idea: Undo the equation step by step: subtract the constant, then divide by the decimal coefficient. (Or multiply every term by 10 first to get rid of the decimals.)\nStep 1: Add 1.8: 0.8x = 9.6.\nStep 2: Divide by 0.8: x = 9.6 ÷ 0.8 = 12. (Or multiply everything by 10 first: 8x − 18 = 78.)\nAnswer: 12\nCommon wrong answers:\n120: This moves the decimal point one place too far.\n6/5: This moves the decimal point one place the wrong way.\n15/2: This subtracts 1.8 instead of adding it.\nTip: Multiplying every term by 10 turns 0.4x + 1.2 = 3.6 into 4x + 12 = 36.",
+    "family": "fraction_decimal",
+    "id": "alg-017"
+  },
+  {
+    "type": "reciprocal_ratio_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "If x/5 = 9, what is the value of 5/x?",
+    "choices": {
+      "A": "1/9",
+      "B": "5/9",
+      "C": "9",
+      "D": "45"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Easy] [Subject: Math]\nGoal: Find the value of 5/x (not just x).\nKey idea: x/4 and 4/x are reciprocals (one is the other flipped), so if x/4 = 6, then 4/x = 1/6.\nStep 1: Multiply both sides by 5: x = 5(9) = 45.\nStep 2: So 5/x = 5/45 = 1/9.\nStep 3: Shortcut: 5/x is x/5 flipped, so it equals 1/9.\nAnswer: A (1/9)\nWhy the other choices are wrong:\nChoice B (5/9): This divides 5 by 9 instead of finding x first.\nChoice C (9): This is the value of x/5, not 5/x.\nChoice D (45): This is the value of x; the question asks for 5/x.\nTip: If you solved for x, don't stop: the question asks for a different expression.",
+    "family": "reciprocal_ratio",
+    "id": "alg-018"
+  },
+  {
+    "type": "solve_combine_medium",
+    "format": "mcq",
+    "passage": "4n − 8n − 20 = −68",
+    "figure": "",
+    "stem": "What is the value of n?",
+    "choices": {
+      "A": "−48",
+      "B": "−4",
+      "C": "12",
+      "D": "22"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Medium] [Subject: Math]\nGoal: Find the value of n.\nKey idea: Combine the x-terms first; here the second x-term is bigger, so the combined coefficient is negative. Undo the constant, then divide by that negative number.\nStep 1: Combine the n-terms: −4n − 20 = −68.\nStep 2: Add 20: −4n = −48.\nStep 3: Divide by −4: n = 12.\nAnswer: C (12)\nWhy the other choices are wrong:\nChoice A (−48): This stops before dividing by −4.\nChoice B (−4): This adds 4n and 8n instead of subtracting.\nChoice D (22): This subtracts 20 instead of adding it.\nTip: Each term keeps the sign in front of it when you combine.",
+    "family": "solve_combine",
+    "id": "alg-019"
+  },
+  {
+    "type": "infinite_constant_hard",
+    "format": "spr",
+    "passage": "4(2x + 9) + x = 9(x + c)",
+    "figure": "",
+    "stem": "In the given equation, c is a constant. The equation has infinitely many solutions. What is the value of c?",
+    "choices": {},
+    "answer": "4",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in one variable] [Difficulty: Hard] [Subject: Math]\nGoal: Find the value of c.\nKey idea: An equation has infinitely many solutions when both sides simplify to exactly the same expression: the x-coefficients match and the constants match.\nStep 1: Distribute and combine on the left: 9x + 36.\nStep 2: Distribute on the right: 9x + 9c.\nStep 3: Infinitely many solutions means the constants match too: 9c = 36, so c = 4.\nAnswer: 4\nCommon wrong answers:\n36: This matches 36 with c and forgets that c is multiplied by 9.\n9: This matches the constants before distributing the 4.\n-4: This has the right size but the wrong sign.\nTip: Simplify each side completely before comparing. In Desmos, the two sides graph as the same line.",
+    "family": "infinite_constant",
+    "id": "alg-020"
+  },
+  {
+    "type": "interpret_models_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A red candle was lit and burned at a constant rate. The equation r = −1.2t + 20 models the height r, in centimeters, of the red candle t hours after it was lit. Which of the following is the best interpretation of 20 in this context?",
+    "choices": {
+      "A": "The red candle's height was 20 centimeters when it was lit.",
+      "B": "The red candle's height decreased by 20 centimeters in all while it burned.",
+      "C": "The red candle's height was 20 centimeters when it burned out.",
+      "D": "The red candle's height decreased by 20 centimeters each hour."
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Medium] [Subject: Math]\nGoal: Find which of the following is the best interpretation of 20 in this context.\nKey idea: In y = mx + b, m (the number multiplied by x) is the rate: how much y changes for each 1-unit increase in x. b is the starting value: y when x = 0. A negative m means the amount is decreasing.\nStep 1: In r = −1.2t + 20, 20 is the constant term, so it is the value when t = 0, at the start.\nStep 2: So: The red candle's height was 20 centimeters when it was lit.\nAnswer: A (The red candle's height was 20 centimeters when it was lit.)\nWhy the other choices are wrong:\nChoice B: 20 is the starting value, not a total change.\nChoice C: 20 is the value at the start (t = 0), not at the end.\nChoice D: This describes a rate; 20 is the constant term, the value when t = 0.\nTip: Say the units out loud: '2.5 centimeters per week' tells you it is a rate.",
+    "family": "interpret_models",
+    "id": "alg-021"
+  },
+  {
+    "type": "intercept_from_slope_hard",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "In the xy-plane, a line has a slope of 2/3 and a y-intercept of (0, −6). What is the x-coordinate of the x-intercept of the line?",
+    "choices": {},
+    "answer": "9",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Hard] [Subject: Math]\nGoal: Find the x-coordinate of the x-intercept of the line.\nKey idea: Write the line as y = mx + b. The y-intercept gives b directly (or the x-intercept lets you find b). The x-intercept is where y = 0, so solve 0 = mx + b.\nStep 1: The line is y = (2/3)x − 6. At the x-intercept, y = 0: 0 = (2/3)x − 6.\nStep 2: So x = −(−6) ÷ 2/3 = 9.\nAnswer: 9\nCommon wrong answers:\n-9: This has the right size but the wrong sign.\n-1/9: This divides the slope by the y-intercept.\n-6: This is the y-intercept.\nTip: Intercepts are points: the x-intercept has y = 0, and the y-intercept has x = 0.",
+    "family": "intercept_from_slope",
+    "id": "alg-022"
+  },
+  {
+    "type": "table_mb_medium",
+    "format": "spr",
+    "passage": "Water in a storage tank\n| Time (days) | Water in tank (liters) |\n|---|---|\n| 2 | 520 |\n| 4 | 480 |\n| 6 | 440 |\n| 8 | 400 |",
+    "figure": "",
+    "stem": "The table shows values of x, the number of days since the tank was filled, and f(x), the amount of water in the tank, in liters, for a linear function f defined by f(x) = mx + b, where m and b are constants. What is the value of b?",
+    "choices": {},
+    "answer": "560",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Medium] [Subject: Math]\nGoal: Find the value of b.\nKey idea: m is the slope: the change in f(x) divided by the change in x between two rows. b is f(0): once you know m, put one row into f(x) = mx + b and solve for b.\nStep 1: m = (480 − 520) ÷ (4 − 2) = −20.\nStep 2: b: 520 = −20(2) + b, so b = 560.\nStep 3: So b = 560.\nAnswer: 560\nCommon wrong answers:\n520: This is the y-value at x = 2, not at x = 0.\n-20: This is the value of m, not b.\n480: This adds instead of subtracting when working back to x = 0.\nTip: Check your m and b with a second row of the table.",
+    "family": "table_mb",
+    "id": "alg-023"
+  },
+  {
+    "type": "two_points_function_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "For the linear function g, g(−6) = −10 and g(9) = 20. Which equation defines g?",
+    "choices": {
+      "A": "g(x) = 2x − 10",
+      "B": "g(x) = −2x − 22",
+      "C": "g(x) = 2x + 2",
+      "D": "g(x) = (1/2)x + 2"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Hard] [Subject: Math]\nGoal: Find which equation defines g.\nKey idea: The slope of a linear function is (change in output) ÷ (change in input) between the two given points. Then put one point into f(x) = mx + b to find b.\nStep 1: Slope = (20 − −10) / (9 − −6) = 2.\nStep 2: Use one point: −10 = 2(−6) + b, so b = 2.\nStep 3: So g(x) = 2x + 2.\nAnswer: C (g(x) = 2x + 2)\nWhy the other choices are wrong:\nChoice A: This uses −10, an output, as the y-intercept.\nChoice B: This uses the slope with the wrong sign.\nChoice D: This flips the slope (change in x over change in y).\nTip: Subtract in the same order on the top and the bottom of the slope fraction.",
+    "family": "two_points_function",
+    "id": "alg-024"
+  },
+  {
+    "type": "unit_conversion_function_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A video has been watched for a total of 150 minutes so far, and viewers add 30 minutes of watching each day. Which function W gives the total watching time, in hours, d days from now?",
+    "choices": {
+      "A": "W(d) = 60(30d + 150)",
+      "B": "W(d) = (30d + 150)/60",
+      "C": "W(d) = 30d + 150/60",
+      "D": "W(d) = 30d + 150"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Medium] [Subject: Math]\nGoal: Find which function W gives the total watching time, in hours, d days from now.\nKey idea: Build the function in the original unit first (start + rate × weeks), then convert the WHOLE thing: dividing every term by 12 turns inches into feet.\nStep 1: In minutes, the amount after d days is 30d + 150.\nStep 2: There are 60 minutes in each new unit, so divide by 60: W(d) = (30d + 150)/60.\nAnswer: B (W(d) = (30d + 150)/60)\nWhy the other choices are wrong:\nChoice A: This multiplies by 60 instead of dividing.\nChoice C: This converts only the starting 150 minutes.\nChoice D: This leaves the answer in minutes.\nTip: Both the starting value and the rate have to be converted.",
+    "family": "unit_conversion_function",
+    "id": "alg-025"
+  },
+  {
+    "type": "table_shift_hard",
+    "format": "mcq",
+    "passage": "Values of the linear function f\n| x | f(x) |\n|---|---|\n| 1 | 2 |\n| 2 | −3 |\n| 3 | −8 |\n| 4 | −13 |",
+    "figure": "",
+    "stem": "The table shows several values of x and their corresponding values of f(x) for the linear function f. The function g is defined by g(x) = f(x − 3). Which equation defines g?",
+    "choices": {
+      "A": "g(x) = −8x + 7",
+      "B": "g(x) = −5x − 8",
+      "C": "g(x) = −5x + 4",
+      "D": "g(x) = −5x + 22"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Hard] [Subject: Math]\nGoal: Find which equation defines g.\nKey idea: A change inside the function, g(x) = f(x − c), shifts the graph sideways. Replace x with (x − c) in f's equation and distribute: the slope stays the same, but slope × c comes off the y-intercept.\nStep 1: From the table, f(x) = −5x + 7.\nStep 2: g(x) = f(x − 3) = −5(x − 3) + 7 = −5x + 22.\nAnswer: D (g(x) = −5x + 22)\nWhy the other choices are wrong:\nChoice A: This adds the −3 to the slope.\nChoice B: This shifts the wrong way.\nChoice C: This forgets to multiply the −3 by the slope, −5.\nTip: First write f(x) = mx + b from the table, then build g from it.",
+    "family": "table_shift",
+    "id": "alg-026"
+  },
+  {
+    "type": "function_change_medium",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "A print shop charges C(n) = 0.15n + 12.5 dollars to print n copies of a flyer. If an order increases by 60 copies, by how many dollars does the cost increase?",
+    "choices": {},
+    "answer": "9",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Medium] [Subject: Math]\nGoal: Answer exactly what it asks: how many dollars does the cost increase?\nKey idea: For a linear function, the change in the output is the slope times the change in the input. Constants that are added (like + 32 or + 273.15) don't change the difference, because they cancel.\nStep 1: The output changes by the slope, 0.15, for each 1 the input increases; the constant terms cancel.\nStep 2: So the change is 0.15 × 60 = 9.\nAnswer: 9\nCommon wrong answers:\n60: This is the change in the input, not in the output.\n400: This divides by the rate instead of multiplying (the rate is flipped).\n43/2: This adds 12.5, a constant that cancels when you subtract two outputs.\nTip: Find the slope (the number multiplied by the input) and multiply it by the change.",
+    "family": "function_change",
+    "id": "alg-027"
+  },
+  {
+    "type": "intercept_meaning_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "The function f(x) = −15x + 165 gives the balance, in dollars, on a gift card x weeks after it was first used, if the same amount is spent each week. What is the best interpretation of the y-intercept of the graph of y = f(x) in the xy-plane in this context?",
+    "choices": {
+      "A": "The gift card is used up 11 weeks after it was first used.",
+      "B": "The gift card is used up 165 weeks after it was first used.",
+      "C": "The gift card had a balance of $165 when it was first used.",
+      "D": "The balance decreases by $165 each week."
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Hard] [Subject: Math]\nGoal: Find the best interpretation of the y-intercept of the graph of y = f(x) in the xy-plane in this context.\nKey idea: The y-intercept is the value when x = 0 (the starting amount). The x-intercept is the value of x when y = 0 (when the amount runs out). Answer with the intercept the question names.\nStep 1: The y-intercept is where x = 0: f(0) = 165.\nStep 2: So: The gift card had a balance of $165 when it was first used.\nAnswer: C (The gift card had a balance of $165 when it was first used.)\nWhy the other choices are wrong:\nChoice A: This is true, but it describes the x-intercept.\nChoice B: 165 is the starting amount (x = 0), not a time.\nChoice D: 165 is the starting amount, not the change each unit.\nTip: x-intercept: set y = 0. y-intercept: set x = 0.",
+    "family": "intercept_meaning",
+    "id": "alg-028"
+  },
+  {
+    "type": "table_equation_medium",
+    "format": "mcq",
+    "passage": "Oven temperature while preheating\n| Time (minutes) | Temperature (°F) |\n|---|---|\n| 3 | 181 |\n| 6 | 286 |\n| 9 | 391 |\n| 12 | 496 |",
+    "figure": "",
+    "stem": "The table shows values of x, the time, in minutes, since the oven was turned on, and y, the oven's temperature, in degrees Fahrenheit. The relationship between x and y is linear. Which equation represents this relationship?",
+    "choices": {
+      "A": "y = (1/35)x + 76",
+      "B": "y = 105x + 76",
+      "C": "y = −35x + 286",
+      "D": "y = 35x + 76"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Medium] [Subject: Math]\nGoal: Find which equation represents this relationship.\nKey idea: Find the slope as (change in y) ÷ (change in x) between two rows, being careful when x goes up by more than 1. Then use one row to find the y-intercept, which equals a table's y-value only when that row has x = 0.\nStep 1: Slope: (286 − 181) ÷ (6 − 3) = 35.\nStep 2: y-intercept: 181 = 35(3) + b, so b = 76.\nStep 3: So y = 35x + 76.\nAnswer: D (y = 35x + 76)\nWhy the other choices are wrong:\nChoice A: This flips the slope.\nChoice B: This uses the change between rows (105) as the slope; the rows are 3 apart.\nChoice C: This uses the slope with the wrong sign.\nTip: Check your equation with a second row of the table.",
+    "family": "table_equation",
+    "id": "alg-029"
+  },
+  {
+    "type": "sum_functions_medium",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "The functions f and g are defined by f(x) = 4x − 9 and g(x) = −2x − 16. The function h is defined by h(x) = f(x) + g(x). What is the slope of the graph of y = h(x) in the xy-plane?",
+    "choices": {},
+    "answer": "2",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Medium] [Subject: Math]\nGoal: Find the slope of the graph of y = h(x) in the xy-plane.\nKey idea: To add (or subtract) two linear functions, combine like terms: the x-terms combine into the new slope and the constants combine into the new y-intercept. For the x-intercept, set h(x) = 0 and solve.\nStep 1: h(x) = f(x) + g(x) = (4x − 9) + (−2x − 16) = 2x − 25.\nStep 2: The slope is 2.\nAnswer: 2\nCommon wrong answers:\n-8: This multiplies the slopes.\n4: This is the slope of f only.\n6: This subtracts the slopes.\nTip: With f(x) − g(x), subtract EVERY term of g, including its constant.",
+    "family": "sum_functions",
+    "id": "alg-030"
+  },
+  {
+    "type": "graph_estimate_easy",
+    "format": "spr",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 380\" width=\"460\" height=\"380\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"Battery charge (percent) versus Time (minutes)\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"70.0\" y1=\"325.0\" x2=\"70.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"70.0\" y=\"341.0\" text-anchor=\"middle\">0</text><line x1=\"107.5\" y1=\"325.0\" x2=\"107.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"107.5\" y=\"341.0\" text-anchor=\"middle\">25</text><line x1=\"145.0\" y1=\"325.0\" x2=\"145.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"145.0\" y=\"341.0\" text-anchor=\"middle\">50</text><line x1=\"182.5\" y1=\"325.0\" x2=\"182.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"182.5\" y=\"341.0\" text-anchor=\"middle\">75</text><line x1=\"220.0\" y1=\"325.0\" x2=\"220.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"220.0\" y=\"341.0\" text-anchor=\"middle\">100</text><line x1=\"257.5\" y1=\"325.0\" x2=\"257.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"257.5\" y=\"341.0\" text-anchor=\"middle\">125</text><line x1=\"295.0\" y1=\"325.0\" x2=\"295.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"295.0\" y=\"341.0\" text-anchor=\"middle\">150</text><line x1=\"332.5\" y1=\"325.0\" x2=\"332.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"332.5\" y=\"341.0\" text-anchor=\"middle\">175</text><line x1=\"370.0\" y1=\"325.0\" x2=\"370.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"370.0\" y=\"341.0\" text-anchor=\"middle\">200</text><line x1=\"407.5\" y1=\"325.0\" x2=\"407.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"407.5\" y=\"341.0\" text-anchor=\"middle\">225</text><line x1=\"445.0\" y1=\"325.0\" x2=\"445.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"445.0\" y=\"341.0\" text-anchor=\"middle\">250</text><line x1=\"70.0\" y1=\"325.0\" x2=\"445.0\" y2=\"325.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"302.9\" x2=\"445.0\" y2=\"302.9\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"280.7\" x2=\"445.0\" y2=\"280.7\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"284.7\" text-anchor=\"end\">10</text><line x1=\"70.0\" y1=\"258.6\" x2=\"445.0\" y2=\"258.6\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"236.4\" x2=\"445.0\" y2=\"236.4\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"240.4\" text-anchor=\"end\">20</text><line x1=\"70.0\" y1=\"214.3\" x2=\"445.0\" y2=\"214.3\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"192.1\" x2=\"445.0\" y2=\"192.1\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"196.1\" text-anchor=\"end\">30</text><line x1=\"70.0\" y1=\"170.0\" x2=\"445.0\" y2=\"170.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"147.9\" x2=\"445.0\" y2=\"147.9\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"151.9\" text-anchor=\"end\">40</text><line x1=\"70.0\" y1=\"125.7\" x2=\"445.0\" y2=\"125.7\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"103.6\" x2=\"445.0\" y2=\"103.6\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"107.6\" text-anchor=\"end\">50</text><line x1=\"70.0\" y1=\"81.4\" x2=\"445.0\" y2=\"81.4\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"59.3\" x2=\"445.0\" y2=\"59.3\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"63.3\" text-anchor=\"end\">60</text><line x1=\"70.0\" y1=\"37.1\" x2=\"445.0\" y2=\"37.1\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"15.0\" x2=\"445.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"19.0\" text-anchor=\"end\">70</text><line x1=\"70.0\" y1=\"325.0\" x2=\"445.0\" y2=\"325.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"70.0\" y1=\"325.0\" x2=\"70.0\" y2=\"15.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"70.0\" y1=\"59.3\" x2=\"370.0\" y2=\"325.0\" stroke=\"black\" stroke-width=\"2.2\"/><text x=\"257.5\" y=\"370\" text-anchor=\"middle\" font-style=\"italic\">Time (minutes)</text><text transform=\"translate(16 170.0) rotate(-90)\" text-anchor=\"middle\" font-style=\"italic\">Battery charge (percent)</text></svg>",
+    "stem": "A phone's battery drains at a steady rate during a long video call. The graph shows the battery charge y, as a percent of a full charge, x minutes after the call began. Based on the graph, what is the estimated value of y when x = 50?",
+    "choices": {},
+    "answer": "45",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Easy] [Subject: Math]\nGoal: Find the estimated value of y when x = 50.\nKey idea: Find the given value on the horizontal axis, go straight up to the line, then straight across to the vertical axis and read the value there.\nStep 1: Find x = 50 on the horizontal axis and go straight up to the line.\nStep 2: The line there is at y = 45 on the vertical axis.\nAnswer: 45\nCommon wrong answers:\n50: This reads the grid line just above the line.\n40: This reads the grid line just below the line.\n60: This is the value of y when x = 0 (the battery charge was this).\nTip: Check the scale of each axis before reading: one grid line may be worth 2, 5, or 10.",
+    "family": "graph_estimate",
+    "id": "alg-031"
+  },
+  {
+    "type": "two_lines_graph_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 404\" width=\"460\" height=\"404\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"Water (gallons) versus Time (minutes)\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"70.0\" y1=\"325.0\" x2=\"70.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"70.0\" y=\"341.0\" text-anchor=\"middle\">0</text><line x1=\"107.5\" y1=\"325.0\" x2=\"107.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"107.5\" y=\"341.0\" text-anchor=\"middle\">5</text><line x1=\"145.0\" y1=\"325.0\" x2=\"145.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"145.0\" y=\"341.0\" text-anchor=\"middle\">10</text><line x1=\"182.5\" y1=\"325.0\" x2=\"182.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"182.5\" y=\"341.0\" text-anchor=\"middle\">15</text><line x1=\"220.0\" y1=\"325.0\" x2=\"220.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"220.0\" y=\"341.0\" text-anchor=\"middle\">20</text><line x1=\"257.5\" y1=\"325.0\" x2=\"257.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"257.5\" y=\"341.0\" text-anchor=\"middle\">25</text><line x1=\"295.0\" y1=\"325.0\" x2=\"295.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"295.0\" y=\"341.0\" text-anchor=\"middle\">30</text><line x1=\"332.5\" y1=\"325.0\" x2=\"332.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"332.5\" y=\"341.0\" text-anchor=\"middle\">35</text><line x1=\"370.0\" y1=\"325.0\" x2=\"370.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"370.0\" y=\"341.0\" text-anchor=\"middle\">40</text><line x1=\"407.5\" y1=\"325.0\" x2=\"407.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"407.5\" y=\"341.0\" text-anchor=\"middle\">45</text><line x1=\"445.0\" y1=\"325.0\" x2=\"445.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"445.0\" y=\"341.0\" text-anchor=\"middle\">50</text><line x1=\"70.0\" y1=\"325.0\" x2=\"445.0\" y2=\"325.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"294.0\" x2=\"445.0\" y2=\"294.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"263.0\" x2=\"445.0\" y2=\"263.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"267.0\" text-anchor=\"end\">40</text><line x1=\"70.0\" y1=\"232.0\" x2=\"445.0\" y2=\"232.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"201.0\" x2=\"445.0\" y2=\"201.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"205.0\" text-anchor=\"end\">80</text><line x1=\"70.0\" y1=\"170.0\" x2=\"445.0\" y2=\"170.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"139.0\" x2=\"445.0\" y2=\"139.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"143.0\" text-anchor=\"end\">120</text><line x1=\"70.0\" y1=\"108.0\" x2=\"445.0\" y2=\"108.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"77.0\" x2=\"445.0\" y2=\"77.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"81.0\" text-anchor=\"end\">160</text><line x1=\"70.0\" y1=\"46.0\" x2=\"445.0\" y2=\"46.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"15.0\" x2=\"445.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"19.0\" text-anchor=\"end\">200</text><line x1=\"70.0\" y1=\"325.0\" x2=\"445.0\" y2=\"325.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"70.0\" y1=\"325.0\" x2=\"70.0\" y2=\"15.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"70.0\" y1=\"325.0\" x2=\"257.5\" y2=\"15.0\" stroke=\"black\" stroke-width=\"2.2\"/><line x1=\"70.0\" y1=\"201.0\" x2=\"295.0\" y2=\"15.0\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><line x1=\"120.0\" y1=\"390\" x2=\"154.0\" y2=\"390\" stroke=\"black\" stroke-width=\"2.2\"/><text x=\"162.0\" y=\"394\" font-weight=\"bold\">Tank P</text><line x1=\"260.0\" y1=\"390\" x2=\"294.0\" y2=\"390\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><text x=\"302.0\" y=\"394\" font-weight=\"bold\">Tank Q</text><text x=\"257.5\" y=\"370\" text-anchor=\"middle\" font-style=\"italic\">Time (minutes)</text><text transform=\"translate(16 170.0) rotate(-90)\" text-anchor=\"middle\" font-style=\"italic\">Water (gallons)</text></svg>",
+    "stem": "Two tanks, tank P and tank Q, are being filled with water at constant rates. The graph shows the amount of water y, in gallons, in each tank x minutes after filling began. According to the graph, how many more gallons does tank P gain than tank Q during each 20-minute period?",
+    "choices": {
+      "A": "4",
+      "B": "80",
+      "C": "160",
+      "D": "240"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Hard] [Subject: Math]\nGoal: Answer exactly what it asks: how many more gallons does tank P gain than tank Q during each 20-minute period?\nKey idea: Find each line's slope (rise ÷ run), then subtract: the difference of the slopes is how much more one grows for each unit of x. Multiply by the length of the period if the question asks about several units.\nStep 1: Tank P: from (0, 0) to (20, 160), it changes 160 in 20, a rate of 8 per minute.\nStep 2: Tank Q: from (0, 80) to (20, 160), it changes 80 in 20, a rate of 4 per minute.\nStep 3: The difference is 4 per minute, so over 20 minutes it is 20 × 4 = 80.\nAnswer: B (80)\nWhy the other choices are wrong:\nChoice A (4): This is the difference for one minute, not 20 minutes.\nChoice C (160): This is the amount for tank P alone.\nChoice D (240): This adds the two amounts.\nTip: Use the key to tell which line is which.",
+    "family": "two_lines_graph",
+    "id": "alg-032"
+  },
+  {
+    "type": "evaluate_function_easy",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "The function g is defined by g(x) = −4x − 4. What is the value of g(2)?",
+    "choices": {},
+    "answer": "-12",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Easy] [Subject: Math]\nGoal: Find the value of g(2).\nKey idea: f(6) means: replace every x with 6 and compute.\nStep 1: g(2) = −4(2) − 4 = −12.\nAnswer: -12\nCommon wrong answers:\n-8: This leaves out the −4.\n-4: This uses 4 instead of −4.\n-6: This adds 2 instead of multiplying it by −4.\nTip: f(6) gives you an input; f(k) = 31 gives you an output. Know which one you have.",
+    "family": "evaluate_function",
+    "id": "alg-033"
+  },
+  {
+    "type": "graph_slope_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 380\" width=\"460\" height=\"380\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"Water in pool (gallons) versus Time (minutes)\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"70.0\" y1=\"325.0\" x2=\"70.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"70.0\" y=\"341.0\" text-anchor=\"middle\">0</text><line x1=\"101.2\" y1=\"325.0\" x2=\"101.2\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"132.5\" y1=\"325.0\" x2=\"132.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"132.5\" y=\"341.0\" text-anchor=\"middle\">10</text><line x1=\"163.8\" y1=\"325.0\" x2=\"163.8\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"195.0\" y1=\"325.0\" x2=\"195.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"195.0\" y=\"341.0\" text-anchor=\"middle\">20</text><line x1=\"226.2\" y1=\"325.0\" x2=\"226.2\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"257.5\" y1=\"325.0\" x2=\"257.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"257.5\" y=\"341.0\" text-anchor=\"middle\">30</text><line x1=\"288.8\" y1=\"325.0\" x2=\"288.8\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"320.0\" y1=\"325.0\" x2=\"320.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"320.0\" y=\"341.0\" text-anchor=\"middle\">40</text><line x1=\"351.2\" y1=\"325.0\" x2=\"351.2\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"382.5\" y1=\"325.0\" x2=\"382.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"382.5\" y=\"341.0\" text-anchor=\"middle\">50</text><line x1=\"413.8\" y1=\"325.0\" x2=\"413.8\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"445.0\" y1=\"325.0\" x2=\"445.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"445.0\" y=\"341.0\" text-anchor=\"middle\">60</text><line x1=\"70.0\" y1=\"325.0\" x2=\"445.0\" y2=\"325.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"294.0\" x2=\"445.0\" y2=\"294.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"263.0\" x2=\"445.0\" y2=\"263.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"267.0\" text-anchor=\"end\">400</text><line x1=\"70.0\" y1=\"232.0\" x2=\"445.0\" y2=\"232.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"201.0\" x2=\"445.0\" y2=\"201.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"205.0\" text-anchor=\"end\">800</text><line x1=\"70.0\" y1=\"170.0\" x2=\"445.0\" y2=\"170.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"139.0\" x2=\"445.0\" y2=\"139.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"143.0\" text-anchor=\"end\">1,200</text><line x1=\"70.0\" y1=\"108.0\" x2=\"445.0\" y2=\"108.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"77.0\" x2=\"445.0\" y2=\"77.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"81.0\" text-anchor=\"end\">1,600</text><line x1=\"70.0\" y1=\"46.0\" x2=\"445.0\" y2=\"46.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"15.0\" x2=\"445.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"19.0\" text-anchor=\"end\">2,000</text><line x1=\"70.0\" y1=\"325.0\" x2=\"445.0\" y2=\"325.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"70.0\" y1=\"325.0\" x2=\"70.0\" y2=\"15.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"70.0\" y1=\"232.0\" x2=\"445.0\" y2=\"139.0\" stroke=\"black\" stroke-width=\"2.2\"/><text x=\"257.5\" y=\"370\" text-anchor=\"middle\" font-style=\"italic\">Time (minutes)</text><text transform=\"translate(16 170.0) rotate(-90)\" text-anchor=\"middle\" font-style=\"italic\">Water in pool (gallons)</text></svg>",
+    "stem": "A swimming pool is being filled with water at a constant rate. The graph shows the amount of water y, in gallons, in the pool x minutes after filling began. According to the graph, what is the change in the amount of water in the pool for each additional minute?",
+    "choices": {
+      "A": "The amount of water in the pool increases by 10 gallons.",
+      "B": "The amount of water in the pool increases by 600 gallons.",
+      "C": "The amount of water in the pool decreases by 10 gallons.",
+      "D": "The amount of water in the pool increases by 0.1 gallons."
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Easy] [Subject: Math]\nGoal: Find the change in the amount of water in the pool for each additional minute.\nKey idea: The change in y for each additional unit of x is the slope: rise ÷ run between two points on the line. A line that goes down from left to right means the amount decreases.\nStep 1: Pick two points on the line where it crosses grid lines, such as (0, 600) and (20, 800).\nStep 2: Slope = (800 − 600) ÷ 20 = 10.\nStep 3: So the amount of water in the pool increases by 10 gallons.\nAnswer: A (The amount of water in the pool increases by 10 gallons.)\nWhy the other choices are wrong:\nChoice B: 600 is the value when x = 0, not the change for each minute.\nChoice C: The line goes up from left to right, so it increases.\nChoice D: This flips the rate: 0.1 minutes for each gallon.\nTip: Pick two points exactly on grid intersections so the reading is exact.",
+    "family": "graph_slope",
+    "id": "alg-034"
+  },
+  {
+    "type": "cost_function_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A gym charges a one-time sign-up fee of $55 plus $35 per month. Which function C gives the total cost, in dollars, of a gym membership for m months?",
+    "choices": {
+      "A": "C(m) = 55m + 35",
+      "B": "C(m) = 35(m + 55)",
+      "C": "C(m) = 35m + 55",
+      "D": "C(m) = 90m"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Easy] [Subject: Math]\nGoal: Find which function C gives the total cost, in dollars, of a gym membership for m months.\nKey idea: Cost = one-time fee + (monthly charge × number of months), so the monthly charge is multiplied by the variable and the fee is added on its own.\nStep 1: Each month costs $35, so m months cost 35m. The $55 fee is paid once.\nStep 2: So C(m) = 35m + 55.\nAnswer: C (C(m) = 35m + 55)\nWhy the other choices are wrong:\nChoice A: This swaps the one-time fee and the monthly charge.\nChoice B: This multiplies the fee by $35.\nChoice D: This charges the one-time fee every month.\nTip: Test a value: put in a number of hours (or months) and compare with the story.",
+    "family": "cost_function",
+    "id": "alg-035"
+  },
+  {
+    "type": "graph_which_equation_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 420\" width=\"460\" height=\"420\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"y versus x\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"30.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"55.6\" y1=\"400.0\" x2=\"55.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"81.2\" y1=\"400.0\" x2=\"81.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"78.2\" y=\"226.0\" text-anchor=\"end\">−6</text><line x1=\"106.9\" y1=\"400.0\" x2=\"106.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"132.5\" y1=\"400.0\" x2=\"132.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"129.5\" y=\"226.0\" text-anchor=\"end\">−4</text><line x1=\"158.1\" y1=\"400.0\" x2=\"158.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"183.8\" y1=\"400.0\" x2=\"183.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"180.8\" y=\"226.0\" text-anchor=\"end\">−2</text><line x1=\"209.4\" y1=\"400.0\" x2=\"209.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"260.6\" y1=\"400.0\" x2=\"260.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"286.2\" y1=\"400.0\" x2=\"286.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"283.2\" y=\"226.0\" text-anchor=\"end\">2</text><line x1=\"311.9\" y1=\"400.0\" x2=\"311.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"337.5\" y1=\"400.0\" x2=\"337.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"334.5\" y=\"226.0\" text-anchor=\"end\">4</text><line x1=\"363.1\" y1=\"400.0\" x2=\"363.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"388.8\" y1=\"400.0\" x2=\"388.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"385.8\" y=\"226.0\" text-anchor=\"end\">6</text><line x1=\"414.4\" y1=\"400.0\" x2=\"414.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"440.0\" y1=\"400.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"440.0\" y2=\"400.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"376.2\" x2=\"440.0\" y2=\"376.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"352.5\" x2=\"440.0\" y2=\"352.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"356.5\" text-anchor=\"end\">−6</text><line x1=\"30.0\" y1=\"328.8\" x2=\"440.0\" y2=\"328.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"305.0\" x2=\"440.0\" y2=\"305.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"309.0\" text-anchor=\"end\">−4</text><line x1=\"30.0\" y1=\"281.2\" x2=\"440.0\" y2=\"281.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"257.5\" x2=\"440.0\" y2=\"257.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"261.5\" text-anchor=\"end\">−2</text><line x1=\"30.0\" y1=\"233.8\" x2=\"440.0\" y2=\"233.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"186.2\" x2=\"440.0\" y2=\"186.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"162.5\" x2=\"440.0\" y2=\"162.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"166.5\" text-anchor=\"end\">2</text><line x1=\"30.0\" y1=\"138.8\" x2=\"440.0\" y2=\"138.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"115.0\" x2=\"440.0\" y2=\"115.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"119.0\" text-anchor=\"end\">4</text><line x1=\"30.0\" y1=\"91.2\" x2=\"440.0\" y2=\"91.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"67.5\" x2=\"440.0\" y2=\"67.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"71.5\" text-anchor=\"end\">6</text><line x1=\"30.0\" y1=\"43.8\" x2=\"440.0\" y2=\"43.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"20.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"119.7\" y1=\"20.0\" x2=\"324.7\" y2=\"400.0\" stroke=\"black\" stroke-width=\"2.2\"/><text x=\"436.0\" y=\"204.0\" text-anchor=\"end\" font-style=\"italic\" font-size=\"14\">x</text><text x=\"241.0\" y=\"32.0\" font-style=\"italic\" font-size=\"14\">y</text><text x=\"230.0\" y=\"225.0\" text-anchor=\"end\" font-style=\"italic\">O</text></svg>",
+    "stem": "What is an equation of the line shown?",
+    "choices": {
+      "A": "y = −(1/2)x − 1",
+      "B": "y = −2x + 1",
+      "C": "y = 2x + 1",
+      "D": "y = −2x − 1"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Easy] [Subject: Math]\nGoal: Find an equation of the line shown.\nKey idea: Read the y-intercept where the line crosses the y-axis, and the slope as rise ÷ run between two grid points on the line. A line that falls from left to right has a negative slope.\nStep 1: The line crosses the y-axis at (0, −1), so the y-intercept is −1.\nStep 2: From (0, −1), the line goes down 2 for every 1 to the right, so the slope is −2.\nStep 3: So the line is y = −2x − 1.\nAnswer: D (y = −2x − 1)\nWhy the other choices are wrong:\nChoice A: This flips the slope (run over rise).\nChoice B: This uses the y-intercept with the wrong sign.\nChoice C: This uses both signs backward.\nTip: Use points exactly at grid intersections to find the slope.",
+    "family": "graph_which_equation",
+    "id": "alg-036"
+  },
+  {
+    "type": "rate_total_function_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Aaliyah reads at a rate of 24 pages per hour. On Monday, Aaliyah read for 5 hours, and on Tuesday, Aaliyah read for x hours. Which function f gives the total number of pages Aaliyah read on Monday and Tuesday?",
+    "choices": {
+      "A": "f(x) = 29x",
+      "B": "f(x) = 24x + 120",
+      "C": "f(x) = 120x",
+      "D": "f(x) = 24x + 5"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Medium] [Subject: Math]\nGoal: Find which function f gives the total number of pages Aaliyah read on Monday and Tuesday.\nKey idea: Total earned = rate × total hours. The known day's hours give a fixed amount (rate × those hours), and x more hours earn rate × x, so f(x) = rate·x + rate·(known hours), which is the same as rate(x + known hours).\nStep 1: The first day gives 24 × 5 = 120; the second gives 24x.\nStep 2: Together: f(x) = 24x + 120.\nAnswer: B (f(x) = 24x + 120)\nWhy the other choices are wrong:\nChoice A: This adds 5 to the rate.\nChoice C: This multiplies the 5 hours into the rate instead of adding.\nChoice D: This adds the 5 hours instead of what was done in them (24 × 5).\nTip: Test x = 0: the function should give just the known day's earnings.",
+    "family": "rate_total_function",
+    "id": "alg-037"
+  },
+  {
+    "type": "interpret_models_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Two friends, Omar and Priya, started saving money for a trip in the same week. Each of them adds the same amount to a savings account every week. The equation j = 40w + 380 models the amount of money j, in dollars, in Omar's account w weeks after they started saving, and the equation k = 45w + 110 models the amount of money k, in dollars, in Priya's account w weeks after they started saving. Neither friend withdrew any money during this time. Which of the following is the best interpretation of 110 in this context?",
+    "choices": {
+      "A": "Priya had $110 in the account when they started saving.",
+      "B": "Priya saved $110 in all during the weeks they saved.",
+      "C": "Priya added $110 to the account each week.",
+      "D": "Omar had $110 in the account when they started saving."
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Hard] [Subject: Math]\nGoal: Find which of the following is the best interpretation of 110 in this context.\nKey idea: In y = mx + b, m is the rate (the change in y for each 1-unit increase in x) and b is the starting value (y when x = 0). With two models, also make sure the number belongs to the model the question names.\nStep 1: In k = 45w + 110, 110 is the constant term, so it is the value when w = 0, at the start.\nStep 2: So: Priya had $110 in the account when they started saving.\nAnswer: A (Priya had $110 in the account when they started saving.)\nWhy the other choices are wrong:\nChoice B: 110 is the starting value, not a total change.\nChoice C: This describes a rate; 110 is the constant term, the value when w = 0.\nChoice D: 110 is in the equation for Priya, not Omar.\nTip: Say the units out loud: '2.5 centimeters per week' tells you it is a rate.",
+    "family": "interpret_models",
+    "id": "alg-038"
+  },
+  {
+    "type": "intercept_from_slope_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "In the xy-plane, a line has a slope of −4 and a y-intercept of (0, −8). What is the x-coordinate of the x-intercept of the line?",
+    "choices": {
+      "A": "−32",
+      "B": "−8",
+      "C": "−2",
+      "D": "2"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Medium] [Subject: Math]\nGoal: Find the x-coordinate of the x-intercept of the line.\nKey idea: Write the line as y = mx + b. The y-intercept gives b directly (or the x-intercept lets you find b). The x-intercept is where y = 0, so solve 0 = mx + b.\nStep 1: The line is y = −4x − 8. At the x-intercept, y = 0: 0 = −4x − 8.\nStep 2: So x = −(−8) ÷ −4 = −2.\nAnswer: C (−2)\nWhy the other choices are wrong:\nChoice A (−32): This multiplies by the slope instead of dividing.\nChoice B (−8): This is the y-intercept.\nChoice D (2): This has the right size but the wrong sign.\nTip: Intercepts are points: the x-intercept has y = 0, and the y-intercept has x = 0.",
+    "family": "intercept_from_slope",
+    "id": "alg-039"
+  },
+  {
+    "type": "table_mb_hard",
+    "format": "mcq",
+    "passage": "Cost of concert tickets\n| Number of tickets | Total cost (dollars) |\n|---|---|\n| 1 | 47 |\n| 3 | 127 |\n| 5 | 207 |\n| 7 | 287 |",
+    "figure": "",
+    "stem": "The table shows values of x, the number of tickets bought, and f(x), the total cost, in dollars, including a one-time service fee, for a linear function f defined by f(x) = mx + b, where m and b are constants. What is the value of b?",
+    "choices": {
+      "A": "−33",
+      "B": "7",
+      "C": "40",
+      "D": "47"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear functions] [Difficulty: Hard] [Subject: Math]\nGoal: Find the value of b.\nKey idea: m is the slope: the change in f(x) divided by the change in x between two rows. b is f(0): once you know m, put one row into f(x) = mx + b and solve for b.\nStep 1: m = (127 − 47) ÷ (3 − 1) = 40.\nStep 2: b: 47 = 40(1) + b, so b = 7.\nStep 3: So b = 7.\nAnswer: B (7)\nWhy the other choices are wrong:\nChoice A (−33): This works back using the change between rows.\nChoice C (40): This is the value of m, not b.\nChoice D (47): This is the y-value at x = 1, not at x = 0.\nTip: Check your m and b with a second row of the table.",
+    "family": "table_mb",
+    "id": "alg-040"
+  },
+  {
+    "type": "table_for_equation_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Which table gives three values of x and their corresponding values of y for the equation y = 3x − 2?",
+    "choices": {
+      "A": "| x | y |\n|---|---|\n| 1 | 1 |\n| 2 | 4 |\n| 4 | 10 |",
+      "B": "| x | y |\n|---|---|\n| 1 | 1 |\n| 2 | −1 |\n| 4 | −5 |",
+      "C": "| x | y |\n|---|---|\n| 1 | 1 |\n| 4 | 2 |\n| 10 | 4 |",
+      "D": "| x | y |\n|---|---|\n| 1 | 5 |\n| 2 | 8 |\n| 4 | 14 |"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find which table gives three values of x and their corresponding values of y for the equation y = 3x − 2.\nKey idea: Put each x-value of a table into the equation; the right table gives exactly the matching y-value in every row. One row that fails rules a table out.\nStep 1: Substitute each x-value into y = 3x − 2 and solve for y.\nStep 2: Only one table has every pair correct: (1, 1), (2, 4), (4, 10).\nAnswer: A\nWhy the other choices are wrong:\nChoice B: These values swap the slope and the y-intercept.\nChoice C: This table swaps the x- and y-values.\nChoice D: These values use the y-intercept with the wrong sign.\nTip: Check every row, not just the first: wrong tables often match one row.",
+    "family": "table_for_equation",
+    "id": "alg-041"
+  },
+  {
+    "type": "perpendicular_lines_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "In the xy-plane, line k is perpendicular to the line y = (5/4)x + 8 and passes through the point (5, −2). Which equation defines line k?",
+    "choices": {
+      "A": "y = −(5/4)x + 17/4",
+      "B": "y = (5/4)x − 33/4",
+      "C": "y = −(4/5)x − 2",
+      "D": "y = −(4/5)x + 2"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which equation defines line k.\nKey idea: Perpendicular slopes are negative reciprocals (flip and change the sign). Then put the given point into y = mx + b to find b.\nStep 1: The given slope is 5/4, so line k has slope −4/5.\nStep 2: −2 = (−4/5)(5) + b, so b = 2: y = −(4/5)x + 2.\nAnswer: D (y = −(4/5)x + 2)\nWhy the other choices are wrong:\nChoice A: This changes the sign of the slope but does not flip it.\nChoice B: This line is parallel to the given line, not perpendicular.\nChoice C: This uses −2, the point's y-value, as the y-intercept.\nTip: Check: perpendicular slopes multiply to −1.",
+    "family": "perpendicular_lines",
+    "id": "alg-042"
+  },
+  {
+    "type": "interpret_coefficients_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A store sells notebooks for $4 each and binders for $9 each. The equation 4x + 9y = 72 represents the numbers of notebooks, x, and binders, y, a teacher can buy for $72. What is the best interpretation of 9 in this context?",
+    "choices": {
+      "A": "The number of notebooks the teacher buys",
+      "B": "The price, in dollars, of each notebook",
+      "C": "The total amount, in dollars, the teacher spends",
+      "D": "The price, in dollars, of each binder"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find the best interpretation of 9 in this context.\nKey idea: In ax + by = total, a and b are what ONE unit of each thing contributes (a price, a weight, a time), and the total is what everything adds up to. A point like (20, 0) is the case where y is 0, so all of the total comes from x.\nStep 1: In 4x + 9y = 72, x and y are counts, 4 and 9 are the amounts for each one, and 72 is the total.\nStep 2: So the best interpretation is: the price, in dollars, of each binder.\nAnswer: D (The price, in dollars, of each binder)\nWhy the other choices are wrong:\nChoice A: This describes x, the variable, not its coefficient.\nChoice B: This describes the other coefficient.\nChoice C: This describes 72.\nTip: Read each term as (amount per unit) × (number of units).",
+    "family": "interpret_coefficients",
+    "id": "alg-043"
+  },
+  {
+    "type": "slope_point_line_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A line in the xy-plane has a slope of −3 and passes through the point (1, 4). Which equation defines the line?",
+    "choices": {
+      "A": "y = −3x + 7",
+      "B": "y = −3x + 1",
+      "C": "y = −3x + 4",
+      "D": "y = 3x + 1"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which equation defines the line.\nKey idea: With the slope m, write y = mx + b, then put the point into the equation to find b (watch the signs with negative coordinates).\nStep 1: Write y = −3x + b and substitute (1, 4): 4 = (−3)(1) + b, so b = 7.\nStep 2: So y = −3x + 7.\nAnswer: A (y = −3x + 7)\nWhy the other choices are wrong:\nChoice B: This adds the slope times x instead of subtracting it when finding b.\nChoice C: This uses 4, the point's y-value, as the y-intercept.\nChoice D: This uses the slope with the wrong sign.\nTip: Check: the point should make your equation true.",
+    "family": "slope_point_line",
+    "id": "alg-044"
+  },
+  {
+    "type": "parallel_lines_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "In the xy-plane, which line is parallel to the line y = −5x − 2?",
+    "choices": {
+      "A": "y = −(1/5)x − 6",
+      "B": "y = −5x − 6",
+      "C": "y = 5x − 2",
+      "D": "y = (1/5)x − 6"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find which line is parallel to the line y = −5x − 2.\nKey idea: Parallel lines have the same slope (and different y-intercepts). Match the given line's slope.\nStep 1: The given line has slope −5.\nStep 2: Parallel lines have the same slope and different y-intercepts, so y = −5x − 6.\nAnswer: B (y = −5x − 6)\nWhy the other choices are wrong:\nChoice A: This slope is flipped.\nChoice C: This slope has the wrong sign (the same y-intercept doesn't make it parallel).\nChoice D: This slope is the negative reciprocal: that line is perpendicular.\nTip: Parallel means the same slope; perpendicular means the negative reciprocal slope.",
+    "family": "parallel_lines",
+    "id": "alg-045"
+  },
+  {
+    "type": "intercepts_std_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "In the xy-plane, the graph of kx + 7y = 35, where k is a constant, has an x-intercept at (7, 0). What is the value of k?",
+    "choices": {
+      "A": "5",
+      "B": "7",
+      "C": "28",
+      "D": "245"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find the value of k.\nKey idea: An x-intercept at (6, 0) means x = 6 and y = 0 make the equation true: put them in and solve for k.\nStep 1: At (7, 0), y = 0, so k(7) = 35.\nStep 2: So k = 35 ÷ 7 = 5.\nAnswer: A (5)\nWhy the other choices are wrong:\nChoice B (7): This is the x-intercept itself, not k.\nChoice C (28): This subtracts 7 instead of dividing.\nChoice D (245): This multiplies instead of dividing.\nTip: Write intercepts as points: (x, 0) or (0, y).",
+    "family": "intercepts_std",
+    "id": "alg-046"
+  },
+  {
+    "type": "table_unknowns_medium",
+    "format": "mcq",
+    "passage": "| x | y |\n|---|---|\n| 0 | 10 |\n| 3 | −2 |\n| 5 | k |",
+    "figure": "",
+    "stem": "The table shows three values of x and their corresponding values of y. There is a linear relationship between x and y. What is the value of k?",
+    "choices": {
+      "A": "−14",
+      "B": "−10",
+      "C": "−6",
+      "D": "6"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find the value of k.\nKey idea: Find the rate (change in y ÷ change in x) from two known rows, then multiply it by the actual change in x to reach k (the steps aren't even here).\nStep 1: The slope is (−2 − 10) / (3 − 0) = −4.\nStep 2: From x = 0 to x = 5, x changes by 5, so y changes by −4 × 5 = −20.\nStep 3: k = 10 − 20 = −10.\nAnswer: B (−10)\nWhy the other choices are wrong:\nChoice A (−14): This repeats the last change in y, but the x-values do not change by the same amount.\nChoice C (−6): This adds the slope once instead of once for each step in x.\nChoice D (6): This uses the slope with the wrong sign.\nTip: Rate = change in y ÷ change in x. Use the real change in x, not the number of rows.",
+    "family": "table_unknowns",
+    "id": "alg-047"
+  },
+  {
+    "type": "two_var_equation_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A volunteer has at most 12 hours to spend at a food bank this month. Sorting one crate of cans takes 20 minutes, and packing one box of groceries takes 5 minutes. Which inequality represents the numbers of crates sorted, x, and boxes packed, y, the volunteer can complete this month?",
+    "choices": {
+      "A": "1,200x + 300y ≤ 12",
+      "B": "20x + 5y ≤ 12",
+      "C": "20x + 5y ≤ 720",
+      "D": "5x + 20y ≤ 720"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find which inequality represents the numbers of crates sorted, x, and boxes packed, y, the volunteer can complete this month.\nKey idea: Put everything in the same unit first: convert the limit (for example pounds to ounces) before writing the equation.\nStep 1: Each of the x items accounts for 20 and each of the y items for 5, so the total is 20x + 5y.\nStep 2: The limit in minutes is 12 × 60 = 720.\nStep 3: So 20x + 5y ≤ 720.\nAnswer: C (20x + 5y ≤ 720)\nWhy the other choices are wrong:\nChoice A: This converts the wrong way (multiplies the minutes by 60).\nChoice B: This leaves the limit in hours.\nChoice D: This swaps the two amounts.\nTip: Check that each term has the same units: dollars + dollars = dollars.",
+    "family": "two_var_equation",
+    "id": "alg-048"
+  },
+  {
+    "type": "tradeoff_easy",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "A caterer has a budget of $672 for meat. The equation 8x + 12y = 672 represents the possible numbers of pounds of chicken, x, and pounds of beef, y, the caterer can buy. If the caterer buys 6 more pounds of chicken, how many fewer pounds of beef can the caterer buy?",
+    "choices": {},
+    "answer": "4",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find how many fewer pounds of beef the caterer can buy.\nKey idea: In ax + by = total, each extra unit of x costs a, and that money has to come out of y, which costs b per unit. So k more of x means (a × k) ÷ b fewer of y.\nStep 1: 6 more pounds of chicken account for 8 × 6 = 48 of the 672.\nStep 2: Each pound of beef costs $12, so that is 48 ÷ 12 = 4 fewer pounds of beef.\nAnswer: 4\nCommon wrong answers:\n9: This flips the ratio (12 × 6 ÷ 8).\n48: This is 8 × 6, the amount the extra pounds of chicken account for.\n6: This trades one for one.\nTip: Think in money: how much money moves, then how many units that money buys.",
+    "family": "tradeoff",
+    "id": "alg-049"
+  },
+  {
+    "type": "perpendicular_vertical_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "In the xy-plane, line k is perpendicular to the line x = −5 and passes through the point (−7, −1). Which equation defines line k?",
+    "choices": {
+      "A": "x = −7",
+      "B": "x = −1",
+      "C": "y = 1",
+      "D": "y = −1"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which equation defines line k.\nKey idea: A line perpendicular to a vertical line is horizontal, so its equation is y = (the point's y-coordinate). A line perpendicular to a horizontal line is vertical: x = (the point's x-coordinate).\nStep 1: The line x = −5 is vertical, so line k is horizontal.\nStep 2: A horizontal line through (−7, −1) is y = −1.\nAnswer: D (y = −1)\nWhy the other choices are wrong:\nChoice A: This line passes through the point but is parallel to the given line.\nChoice B: This uses the wrong coordinate and the wrong direction.\nChoice C: This uses the coordinate with the wrong sign.\nTip: Picture it: x = number is a vertical line; y = number is a horizontal line.",
+    "family": "perpendicular_vertical",
+    "id": "alg-050"
+  },
+  {
+    "type": "line_two_points_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A line in the xy-plane passes through the points (2, −10) and (3, −12). Which equation defines the line?",
+    "choices": {
+      "A": "y = −(1/2)x − 9",
+      "B": "y = −2x − 14",
+      "C": "y = −2x − 6",
+      "D": "y = 2x − 14"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which equation defines the line.\nKey idea: Slope = (change in y) ÷ (change in x) between the two points (watch the negative signs); then put one point into y = mx + b to find b.\nStep 1: Slope: (−12 − (−10)) ÷ (3 − 2) = −2.\nStep 2: Use (2, −10): −10 = (−2)(2) + b, so b = −6.\nAnswer: C (y = −2x − 6)\nWhy the other choices are wrong:\nChoice A: This uses run over rise for the slope.\nChoice B: This adds the slope times x instead of subtracting it.\nChoice D: This subtracts the coordinates in mixed order, so the slope's sign is wrong.\nTip: Subtract in the same order in the top and the bottom.",
+    "family": "line_two_points",
+    "id": "alg-051"
+  },
+  {
+    "type": "point_on_line_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Which point lies on the graph of y = −3x + 6 in the xy-plane?",
+    "choices": {
+      "A": "(4, −18)",
+      "B": "(4, 18)",
+      "C": "(−4, −6)",
+      "D": "(4, −6)"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find which point lies on the graph of y = −3x + 6 in the xy-plane.\nKey idea: A point is on a line when its coordinates make the equation true. Put each choice's x and y into the equation.\nStep 1: Substitute each point into y = −3x + 6.\nStep 2: Only (4, −6) makes the equation true.\nAnswer: D ((4, −6))\nWhy the other choices are wrong:\nChoice A: This point uses the y-intercept with the wrong sign.\nChoice B: This point is on the line with the slope's sign flipped.\nChoice C: This has the wrong sign on x.\nTip: Keep the order: (x, y), x first.",
+    "family": "point_on_line",
+    "id": "alg-052"
+  },
+  {
+    "type": "isosceles_perimeter_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "An isosceles triangle has two sides that are each x inches long and a third side that is y feet long. The perimeter of the triangle is 37 inches. Which equation represents this situation? (1 foot = 12 inches)",
+    "choices": {
+      "A": "2x + y = 37",
+      "B": "2x + 12y = 37",
+      "C": "2x + 24y = 37",
+      "D": "2x + y/12 = 37"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find which equation represents this situation.\nKey idea: The perimeter is the sum of all three sides, all in the same unit. The third side is in feet, so in inches it is 12y: 2x + 12y = perimeter.\nStep 1: A side of y feet is 12y inches.\nStep 2: The perimeter in inches is x + x + 12y, so 2x + 12y = 37.\nAnswer: B (2x + 12y = 37)\nWhy the other choices are wrong:\nChoice A: This leaves the third side in feet.\nChoice C: This doubles the third side too.\nChoice D: This divides by 12 instead of multiplying.\nTip: Isosceles means two sides are equal, so x counts twice.",
+    "family": "isosceles_perimeter",
+    "id": "alg-053"
+  },
+  {
+    "type": "table_for_equation_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Which table gives three values of x and their corresponding values of y for the equation y = −(1/2)x + 6?",
+    "choices": {
+      "A": "| x | y |\n|---|---|\n| −2 | 7 |\n| 0 | 6 |\n| 2 | 5 |",
+      "B": "| x | y |\n|---|---|\n| −2 | −5 |\n| 0 | −6 |\n| 2 | −7 |",
+      "C": "| x | y |\n|---|---|\n| −2 | 5 |\n| 0 | 6 |\n| 2 | 7 |",
+      "D": "| x | y |\n|---|---|\n| 7 | −2 |\n| 6 | 0 |\n| 5 | 2 |"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which table gives three values of x and their corresponding values of y for the equation y = −(1/2)x + 6.\nKey idea: Put each x-value of a table into the equation; the right table gives exactly the matching y-value in every row. One row that fails rules a table out.\nStep 1: Substitute each x-value into y = −(1/2)x + 6 and solve for y.\nStep 2: Only one table has every pair correct: (−2, 7), (0, 6), (2, 5).\nAnswer: A\nWhy the other choices are wrong:\nChoice B: These values use the y-intercept with the wrong sign.\nChoice C: These values use the slope with the wrong sign.\nChoice D: This table swaps the x- and y-values.\nTip: Check every row, not just the first: wrong tables often match one row.",
+    "family": "table_for_equation",
+    "id": "alg-054"
+  },
+  {
+    "type": "perpendicular_lines_easy",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "In the xy-plane, line k is perpendicular to the line y = −2x − 8. What is the slope of line k?",
+    "choices": {},
+    "answer": "1/2",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find the slope of line k.\nKey idea: Perpendicular lines have slopes that are negative reciprocals: flip the fraction and change the sign (2 becomes −1/2).\nStep 1: The given line has slope −2.\nStep 2: A perpendicular slope is the negative reciprocal: 1/2.\nAnswer: 1/2\nCommon wrong answers:\n-2: This is the slope of a parallel line.\n-1/2: This flips the slope but keeps its sign.\n2: This changes the sign but does not flip the slope.\nTip: Check: perpendicular slopes multiply to −1.",
+    "family": "perpendicular_lines",
+    "id": "alg-055"
+  },
+  {
+    "type": "interpret_coefficients_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A hiking club plans trips on two trails. The equation 8x + 11y = 264 represents the numbers of trips, x, on a trail that is 8 miles long and the number of trips, y, on a trail that is 11 miles long that the club can take to hike a total of 264 miles. The graph of this equation in the xy-plane passes through the point (33, 0). What is the best interpretation of this point in this context?",
+    "choices": {
+      "A": "The second trail is 33 miles long",
+      "B": "The club hikes 33 miles on each trip",
+      "C": "If the club hikes only the first trail, it takes 33 trips",
+      "D": "If the club hikes only the second trail, it takes 33 trips"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find the best interpretation of this point in this context.\nKey idea: In ax + by = total, a and b are what ONE unit of each thing contributes (a price, a weight, a time), and the total is what everything adds up to. A point like (20, 0) is the case where y is 0, so all of the total comes from x.\nStep 1: In 8x + 11y = 264, x and y are counts, 8 and 11 are the amounts for each one, and 264 is the total.\nStep 2: At (33, 0), one of the two counts is 0, so the other alone makes the total of 264.\nStep 3: So the best interpretation is: if the club hikes only the first trail, it takes 33 trips.\nAnswer: C (If the club hikes only the first trail, it takes 33 trips)\nWhy the other choices are wrong:\nChoice A: This treats 33 as a rate.\nChoice B: This gives 33 the wrong meaning.\nChoice D: This switches the two variables.\nTip: Read each term as (amount per unit) × (number of units).",
+    "family": "interpret_coefficients",
+    "id": "alg-056"
+  },
+  {
+    "type": "slope_point_line_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Line k is parallel to the line 3x + y = −5 and passes through the point (−1, 6). Which equation defines k?",
+    "choices": {
+      "A": "y = −3x − 1",
+      "B": "y = −3x + 9",
+      "C": "y = 3x + 9",
+      "D": "y = −3x + 3"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find which equation defines k.\nKey idea: Parallel lines have the same slope. Solve the given line for y to get its slope, then put the point into y = mx + b to find b.\nStep 1: Solving 3x + y = −5 for y gives a slope of −3; parallel lines have the same slope.\nStep 2: Write y = −3x + b and substitute (−1, 6): 6 = (−3)(−1) + b, so b = 3.\nStep 3: So y = −3x + 3.\nAnswer: D (y = −3x + 3)\nWhy the other choices are wrong:\nChoice A: This uses −1, the point's x-value, as the y-intercept.\nChoice B: This adds the slope times x instead of subtracting it when finding b.\nChoice C: This reads the slope from the standard form with the wrong sign.\nTip: Check: the point should make your equation true.",
+    "family": "slope_point_line",
+    "id": "alg-057"
+  },
+  {
+    "type": "parallel_lines_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "In the xy-plane, which line is parallel to the line 3x − 4y = −12?",
+    "choices": {
+      "A": "y = (3/4)x − 4",
+      "B": "y = −(3/4)x + 3",
+      "C": "y = −(4/3)x − 4",
+      "D": "y = (4/3)x − 4"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which line is parallel to the line 3x − 4y = −12.\nKey idea: Parallel lines have the same slope. Solve the given standard form equation for y to find its slope, then match it.\nStep 1: The given line has slope 3/4 (solve 3x − 4y = −12 for y).\nStep 2: Parallel lines have the same slope and different y-intercepts, so y = (3/4)x − 4.\nAnswer: A (y = (3/4)x − 4)\nWhy the other choices are wrong:\nChoice B: This slope has the wrong sign (the same y-intercept doesn't make it parallel).\nChoice C: This slope is the negative reciprocal: that line is perpendicular.\nChoice D: This slope is flipped.\nTip: Parallel means the same slope; perpendicular means the negative reciprocal slope.",
+    "family": "parallel_lines",
+    "id": "alg-058"
+  },
+  {
+    "type": "intercepts_std_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "What is the x-intercept of the graph of 7x − 4y = 28 in the xy-plane?",
+    "choices": {
+      "A": "(−7, 0)",
+      "B": "(0, −7)",
+      "C": "(4, 0)",
+      "D": "(28, 0)"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find the x-intercept of the graph of 7x − 4y = 28 in the xy-plane.\nKey idea: The x-intercept is where y = 0: put 0 in for y and solve for x.\nStep 1: The x-intercept is where y = 0.\nStep 2: 7x = 28, so x = 4: (4, 0).\nAnswer: C ((4, 0))\nWhy the other choices are wrong:\nChoice A: This divides by the wrong coefficient.\nChoice B: This is the y-intercept.\nChoice D: This forgets to divide by the x-coefficient.\nTip: Write intercepts as points: (x, 0) or (0, y).",
+    "family": "intercepts_std",
+    "id": "alg-059"
+  },
+  {
+    "type": "table_unknowns_easy",
+    "format": "mcq",
+    "passage": "| x | y |\n|---|---|\n| 2 | 10 |\n| 5 | 28 |\n| 8 | k |",
+    "figure": "",
+    "stem": "The table shows three values of x and their corresponding values of y. There is a linear relationship between x and y. What is the value of k?",
+    "choices": {
+      "A": "31",
+      "B": "34",
+      "C": "46",
+      "D": "48"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find the value of k.\nKey idea: In a linear relationship, y changes by the same amount every time x goes up by the same amount. Find that change from two known rows, then use it to fill in k.\nStep 1: The slope is (28 − 10) / (5 − 2) = 6.\nStep 2: From x = 2 to x = 8, x changes by 6, so y changes by 6 × 6 = 36.\nStep 3: k = 10 + 36 = 46.\nAnswer: C (46)\nWhy the other choices are wrong:\nChoice A (31): This adds the change in x instead of the change in y.\nChoice B (34): This adds the slope once instead of once for each step in x.\nChoice D (48): This multiplies x by the slope but leaves out the y-intercept.\nTip: Rate = change in y ÷ change in x. Use the real change in x, not the number of rows.",
+    "family": "table_unknowns",
+    "id": "alg-060"
+  },
+  {
+    "type": "system_graph_equations_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 404\" width=\"460\" height=\"404\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"Height (centimeters) versus Time (weeks)\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"70.0\" y1=\"325.0\" x2=\"70.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"70.0\" y=\"341.0\" text-anchor=\"middle\">0</text><line x1=\"107.5\" y1=\"325.0\" x2=\"107.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"107.5\" y=\"341.0\" text-anchor=\"middle\">1</text><line x1=\"145.0\" y1=\"325.0\" x2=\"145.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"145.0\" y=\"341.0\" text-anchor=\"middle\">2</text><line x1=\"182.5\" y1=\"325.0\" x2=\"182.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"182.5\" y=\"341.0\" text-anchor=\"middle\">3</text><line x1=\"220.0\" y1=\"325.0\" x2=\"220.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"220.0\" y=\"341.0\" text-anchor=\"middle\">4</text><line x1=\"257.5\" y1=\"325.0\" x2=\"257.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"257.5\" y=\"341.0\" text-anchor=\"middle\">5</text><line x1=\"295.0\" y1=\"325.0\" x2=\"295.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"295.0\" y=\"341.0\" text-anchor=\"middle\">6</text><line x1=\"332.5\" y1=\"325.0\" x2=\"332.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"332.5\" y=\"341.0\" text-anchor=\"middle\">7</text><line x1=\"370.0\" y1=\"325.0\" x2=\"370.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"370.0\" y=\"341.0\" text-anchor=\"middle\">8</text><line x1=\"407.5\" y1=\"325.0\" x2=\"407.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"407.5\" y=\"341.0\" text-anchor=\"middle\">9</text><line x1=\"445.0\" y1=\"325.0\" x2=\"445.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"445.0\" y=\"341.0\" text-anchor=\"middle\">10</text><line x1=\"70.0\" y1=\"325.0\" x2=\"445.0\" y2=\"325.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"294.0\" x2=\"445.0\" y2=\"294.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"263.0\" x2=\"445.0\" y2=\"263.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"267.0\" text-anchor=\"end\">10</text><line x1=\"70.0\" y1=\"232.0\" x2=\"445.0\" y2=\"232.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"201.0\" x2=\"445.0\" y2=\"201.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"205.0\" text-anchor=\"end\">20</text><line x1=\"70.0\" y1=\"170.0\" x2=\"445.0\" y2=\"170.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"139.0\" x2=\"445.0\" y2=\"139.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"143.0\" text-anchor=\"end\">30</text><line x1=\"70.0\" y1=\"108.0\" x2=\"445.0\" y2=\"108.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"77.0\" x2=\"445.0\" y2=\"77.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"81.0\" text-anchor=\"end\">40</text><line x1=\"70.0\" y1=\"46.0\" x2=\"445.0\" y2=\"46.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"15.0\" x2=\"445.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"19.0\" text-anchor=\"end\">50</text><line x1=\"70.0\" y1=\"325.0\" x2=\"445.0\" y2=\"325.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"70.0\" y1=\"325.0\" x2=\"70.0\" y2=\"15.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"70.0\" y1=\"294.0\" x2=\"238.8\" y2=\"15.0\" stroke=\"black\" stroke-width=\"2.2\"/><line x1=\"70.0\" y1=\"201.0\" x2=\"295.0\" y2=\"15.0\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><line x1=\"120.0\" y1=\"390\" x2=\"154.0\" y2=\"390\" stroke=\"black\" stroke-width=\"2.2\"/><text x=\"162.0\" y=\"394\" font-weight=\"bold\">Plant A</text><line x1=\"260.0\" y1=\"390\" x2=\"294.0\" y2=\"390\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><text x=\"302.0\" y=\"394\" font-weight=\"bold\">Plant B</text><text x=\"257.5\" y=\"370\" text-anchor=\"middle\" font-style=\"italic\">Time (weeks)</text><text transform=\"translate(16 170.0) rotate(-90)\" text-anchor=\"middle\" font-style=\"italic\">Height (centimeters)</text></svg>",
+    "stem": "Two plants, plant A and plant B, were measured each week. The graph shows linear models of their heights y, in centimeters, x weeks after the first measurement. Which system of equations could represent the two lines shown?",
+    "choices": {
+      "A": "y = 5x + 10\ny = 20x + 5",
+      "B": "y = 10x + 5\ny = 5x + 20",
+      "C": "y = 10x + 20\ny = 5x + 5",
+      "D": "y = 5x + 5\ny = (5/2)x + 20"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which system of equations could represent the two lines shown.\nKey idea: Read each line's starting value (y-intercept) and rate (slope) from the graph, write y = mx + b for both, and find the choice with both equations.\nStep 1: Plant A starts at 5 and rises 10 for each 1 unit of x: y = 10x + 5.\nStep 2: Plant B starts at 20 and rises 5 for each 1 unit of x: y = 5x + 20.\nAnswer: B\nWhy the other choices are wrong:\nChoice A: This swaps each line's rate and starting value.\nChoice C: This trades the starting values between the two lines.\nChoice D: This reads each rise over two grid lines as the change for one.\nTip: Check the crossing point in both equations of your choice.",
+    "family": "system_graph_equations",
+    "id": "alg-061"
+  },
+  {
+    "type": "system_solve_pair_medium",
+    "format": "mcq",
+    "passage": "−4x + 2y = 14\n3x + 4y = 6",
+    "figure": "",
+    "stem": "What is the solution (x, y) to the given system of equations?",
+    "choices": {
+      "A": "(2, −3)",
+      "B": "(−2, 3)",
+      "C": "(3, −2)",
+      "D": "(−2, −3)"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find the solution (x, y) to the given system of equations.\nKey idea: Multiply one equation so a variable cancels when you add or subtract, solve, then substitute back to find the other variable.\nStep 1: Multiply the first equation by −2: 8x − 4y = −28.\nStep 2: Add it to the second; y cancels: 11x = −22, so x = −2.\nStep 3: Substitute to get y = 3.\nAnswer: B ((−2, 3))\nWhy the other choices are wrong:\nChoice A: This reverses both signs.\nChoice C: This swaps x and y.\nChoice D: This has the wrong sign on y.\nTip: Check: the right pair makes BOTH equations true. In Desmos, graph both and click the intersection.",
+    "family": "system_solve_pair",
+    "id": "alg-062"
+  },
+  {
+    "type": "system_which_property_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Which system of linear equations has no solution?",
+    "choices": {
+      "A": "y = −5x − 9\n10x − 2y = −18",
+      "B": "y = −5x − 9\n10x + 2y = −18",
+      "C": "y = −5x − 9\n2x + 10y = −18",
+      "D": "y = −5x − 9\n10x + 2y = −23"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find which system of linear equations has no solution.\nKey idea: Compare each second equation with the first. No solution: same x- and y-coefficients (or a multiple of them) but a constant that doesn't match, so the lines are parallel. Infinitely many: the whole equation is a multiple of the first, so it is the same line. Exactly one: the coefficients aren't proportional, so the lines cross.\nStep 1: The first equation is the line y = −5x − 9: slope −5, y-intercept −9.\nStep 2: Rewrite each second equation as y = mx + b. The same slope and the same intercept mean the same line (infinitely many solutions); the same slope and a different intercept mean parallel lines (no solution); different slopes mean exactly one solution.\nStep 3: Only the correct choice has no solution.\nAnswer: D\nWhy the other choices are wrong:\nChoice A: These lines have different slopes, so they cross once: exactly one solution.\nChoice B: These equations describe the same line, so the system has infinitely many solutions.\nChoice C: These lines have different slopes, so they cross once: exactly one solution.\nTip: Graph the choices in Desmos: parallel lines, the same line, or crossing lines.",
+    "family": "system_which_property",
+    "id": "alg-063"
+  },
+  {
+    "type": "system_word_setup_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A farm stand sold 67 baskets of fruit. Small baskets cost $4 each, and large baskets cost $13 each. The stand earned $538 from the baskets. If x is the number of small baskets sold and y is the number of large baskets sold, which system of equations represents this situation?",
+    "choices": {
+      "A": "x + y = 67\n4x + 13y = 538",
+      "B": "x + y = 67\n17(x + y) = 538",
+      "C": "x + y = 538\n4x + 13y = 67",
+      "D": "x + y = 67\n4x = 538"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which system of equations represents this situation.\nKey idea: One equation counts the things (x + y = total number). The other adds up their values: each price (or percent, written as a decimal) times its count, equal to the total value.\nStep 1: The two parts add up to 67: x + y = 67.\nStep 2: Each one contributes its own amount to the total of 538: 4x + 13y = 538.\nAnswer: A\nWhy the other choices are wrong:\nChoice B: This uses 4 + 13 for each one.\nChoice C: This swaps the two totals.\nChoice D: This leaves out the second kind.\nTip: Percents become decimals: 30% = 0.3.",
+    "family": "system_word_setup",
+    "id": "alg-064"
+  },
+  {
+    "type": "system_times_more_hard",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "At a bake sale, the number of cookies sold was 4 more than three times the number of brownies sold. The bake sale sold 28 more cookies than brownies. How many cookies were sold?",
+    "choices": {},
+    "answer": "40",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Answer exactly what it asks: how many cookies were sold?\nKey idea: Turn each sentence into an equation: 'three times as many' means a = 3b; '40 more' means a − b = 40 (a total means a + b = total). Substitute the first into the second and solve.\nStep 1: Let a be the number of cookies and b the number of brownies: a = 3b + 4 and a − b = 28.\nStep 2: Substitute: 3b + 4 − b = 28, so 2b = 24 and b = 12; then a = 40.\nAnswer: 40\nCommon wrong answers:\n12: This is the number of brownies.\n46: This leaves out the extra 4, which gives 46 cookies.\n88: This is the difference, 28, which gives 88 cookies.\nTip: Golden rule: which group does the question ask about?",
+    "family": "system_times_more",
+    "id": "alg-065"
+  },
+  {
+    "type": "system_cancel_letters_medium",
+    "format": "spr",
+    "passage": "7x + ky = 28 + 3k\n4x + ky = 16 + 3k",
+    "figure": "",
+    "stem": "In the given system of equations, k is a nonzero constant. If (x, y) is the solution to the system, what is the value of x?",
+    "choices": {},
+    "answer": "4",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find the value of x.\nKey idea: When the same letter term appears in both equations, add or subtract the equations so it cancels; the constant terms with letters cancel too, leaving a plain equation in x. Then substitute back to find y.\nStep 1: Subtract one equation from the other; ky and 3k cancel: 3x = 12.\nStep 2: So x = 4 (and then ky = 3k gives y = 3).\nAnswer: 4\nCommon wrong answers:\n3: This is the value of y, not x.\n12: This stops before dividing by 3.\n7: This is the value of x + y.\nTip: Line up like terms in columns before you add or subtract.",
+    "family": "system_cancel_letters",
+    "id": "alg-066"
+  },
+  {
+    "type": "system_constant_r_hard",
+    "format": "spr",
+    "passage": "4x + ay = −9\n6x + 9y = 3",
+    "figure": "",
+    "stem": "In the given system of equations, a is a constant. For what value of a does the system have no solution?",
+    "choices": {},
+    "answer": "6",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find the value of a for which the system has no solution.\nKey idea: No solution: the x- and y-coefficients are proportional (parallel lines) but the constants aren't. Infinitely many: everything, constants included, is proportional (the same line). Find the multiplier from the coefficients you know, then apply it.\nStep 1: No solution means the lines are parallel: the coefficients are in the same ratio, 4/6 = a/9.\nStep 2: So a = 9 × 4/6 = 6; the constants −9 and 3 are not in that ratio, so the lines are parallel, not the same.\nAnswer: 6\nCommon wrong answers:\n27/2: This flips the ratio (9 × 6 ÷ 4).\n-6: This has the wrong sign.\n9: This copies 9.\nTip: Find the scale factor between the two equations first.",
+    "family": "system_constant_r",
+    "id": "alg-067"
+  },
+  {
+    "type": "system_coordinate_easy",
+    "format": "spr",
+    "passage": "y = 5x + 2\n3x + 2y = 82",
+    "figure": "",
+    "stem": "The solution to the given system of equations is (x, y). What is the value of x?",
+    "choices": {},
+    "answer": "6",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find the value of x.\nKey idea: Substitute the expression for one variable into the other equation and solve; then answer the variable the question asks for.\nStep 1: Substitute y = 5x + 2 into 3x + 2y = 82: 3x + 2(5x + 2) = 82.\nStep 2: So 13x = 78, x = 6, and y = 32.\nAnswer: 6\nCommon wrong answers:\n32: This is the value of y, not x.\n-6: This has the wrong sign.\n78: This stops before dividing by 13.\nTip: Golden rule: does the question ask for x or y? In Desmos, graph both equations and click the intersection.",
+    "family": "system_coordinate",
+    "id": "alg-068"
+  },
+  {
+    "type": "system_graph_equations_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 420\" width=\"460\" height=\"420\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"y versus x\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"30.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"55.6\" y1=\"400.0\" x2=\"55.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"81.2\" y1=\"400.0\" x2=\"81.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"78.2\" y=\"226.0\" text-anchor=\"end\">−6</text><line x1=\"106.9\" y1=\"400.0\" x2=\"106.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"132.5\" y1=\"400.0\" x2=\"132.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"129.5\" y=\"226.0\" text-anchor=\"end\">−4</text><line x1=\"158.1\" y1=\"400.0\" x2=\"158.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"183.8\" y1=\"400.0\" x2=\"183.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"180.8\" y=\"226.0\" text-anchor=\"end\">−2</text><line x1=\"209.4\" y1=\"400.0\" x2=\"209.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"260.6\" y1=\"400.0\" x2=\"260.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"286.2\" y1=\"400.0\" x2=\"286.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"283.2\" y=\"226.0\" text-anchor=\"end\">2</text><line x1=\"311.9\" y1=\"400.0\" x2=\"311.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"337.5\" y1=\"400.0\" x2=\"337.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"334.5\" y=\"226.0\" text-anchor=\"end\">4</text><line x1=\"363.1\" y1=\"400.0\" x2=\"363.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"388.8\" y1=\"400.0\" x2=\"388.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"385.8\" y=\"226.0\" text-anchor=\"end\">6</text><line x1=\"414.4\" y1=\"400.0\" x2=\"414.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"440.0\" y1=\"400.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"440.0\" y2=\"400.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"376.2\" x2=\"440.0\" y2=\"376.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"352.5\" x2=\"440.0\" y2=\"352.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"356.5\" text-anchor=\"end\">−6</text><line x1=\"30.0\" y1=\"328.8\" x2=\"440.0\" y2=\"328.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"305.0\" x2=\"440.0\" y2=\"305.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"309.0\" text-anchor=\"end\">−4</text><line x1=\"30.0\" y1=\"281.2\" x2=\"440.0\" y2=\"281.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"257.5\" x2=\"440.0\" y2=\"257.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"261.5\" text-anchor=\"end\">−2</text><line x1=\"30.0\" y1=\"233.8\" x2=\"440.0\" y2=\"233.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"186.2\" x2=\"440.0\" y2=\"186.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"162.5\" x2=\"440.0\" y2=\"162.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"166.5\" text-anchor=\"end\">2</text><line x1=\"30.0\" y1=\"138.8\" x2=\"440.0\" y2=\"138.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"115.0\" x2=\"440.0\" y2=\"115.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"119.0\" text-anchor=\"end\">4</text><line x1=\"30.0\" y1=\"91.2\" x2=\"440.0\" y2=\"91.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"67.5\" x2=\"440.0\" y2=\"67.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"71.5\" text-anchor=\"end\">6</text><line x1=\"30.0\" y1=\"43.8\" x2=\"440.0\" y2=\"43.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"20.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"68.4\" y1=\"400.0\" x2=\"273.4\" y2=\"20.0\" stroke=\"black\" stroke-width=\"2.2\"/><line x1=\"47.1\" y1=\"400.0\" x2=\"320.4\" y2=\"20.0\" stroke=\"black\" stroke-width=\"2.2\"/><text x=\"436.0\" y=\"204.0\" text-anchor=\"end\" font-style=\"italic\" font-size=\"14\">x</text><text x=\"241.0\" y=\"32.0\" font-style=\"italic\" font-size=\"14\">y</text><text x=\"230.0\" y=\"225.0\" text-anchor=\"end\" font-style=\"italic\">O</text></svg>",
+    "stem": "Which system of equations is represented by the lines shown in the xy-plane?",
+    "choices": {
+      "A": "y = 2x + 5\ny = −(3/2)x − 3",
+      "B": "y = 2x + 5\ny = (3/2)x + 3",
+      "C": "y = 2x + 3\ny = (3/2)x + 5",
+      "D": "y = 2x − 5\ny = (3/2)x + 3"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find which system of equations is represented by the lines shown in the xy-plane.\nKey idea: Read each line's y-intercept and slope from the graph, write y = mx + b for both, and find the choice with both equations.\nStep 1: One line crosses the y-axis at 5 and has slope 2: y = 2x + 5.\nStep 2: The other crosses at 3 and has slope 3/2: y = (3/2)x + 3.\nAnswer: B\nWhy the other choices are wrong:\nChoice A: This gives the other line the opposite slope and intercept.\nChoice C: This trades the y-intercepts between the two lines.\nChoice D: This gives one line's y-intercept the wrong sign.\nTip: Check the crossing point in both equations of your choice.",
+    "family": "system_graph_equations",
+    "id": "alg-069"
+  },
+  {
+    "type": "system_solve_pair_hard",
+    "format": "mcq",
+    "passage": "x/4 + y/3 = −4\nx + 3y = −31",
+    "figure": "",
+    "stem": "What is the solution (x, y) to the given system of equations?",
+    "choices": {
+      "A": "(4, 9)",
+      "B": "(−9, −4)",
+      "C": "(−4, −9)",
+      "D": "(−4, 9)"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find the solution (x, y) to the given system of equations.\nKey idea: Clear any fractions, then eliminate one variable by multiplying and adding or subtracting; substitute back to find the other one.\nStep 1: Multiply the first equation by 12: 3x + 4y = −48.\nStep 2: Solve the system: x = −4 and y = −9.\nAnswer: C ((−4, −9))\nWhy the other choices are wrong:\nChoice A: This reverses both signs.\nChoice B: This swaps x and y.\nChoice D: This has the wrong sign on y.\nTip: Check: the right pair makes BOTH equations true. In Desmos, graph both and click the intersection.",
+    "family": "system_solve_pair",
+    "id": "alg-070"
+  },
+  {
+    "type": "system_which_property_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Which system of linear equations has exactly one solution?",
+    "choices": {
+      "A": "2x − 3y = −21\n6x − 9y = −69",
+      "B": "2x − 3y = −21\n6x − 9y = −63",
+      "C": "2x − 3y = −21\n6x − 9y = −70",
+      "D": "2x − 3y = −21\n−9x + 6y = −63"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which system of linear equations has exactly one solution.\nKey idea: Compare each second equation with the first. No solution: same x- and y-coefficients (or a multiple of them) but a constant that doesn't match, so the lines are parallel. Infinitely many: the whole equation is a multiple of the first, so it is the same line. Exactly one: the coefficients aren't proportional, so the lines cross.\nStep 1: The first equation is the line y = (2/3)x + 7: slope 2/3, y-intercept 7.\nStep 2: Rewrite each second equation as y = mx + b. The same slope and the same intercept mean the same line (infinitely many solutions); the same slope and a different intercept mean parallel lines (no solution); different slopes mean exactly one solution.\nStep 3: Only the correct choice has exactly one solution.\nAnswer: D\nWhy the other choices are wrong:\nChoice A: These lines are parallel (same slope, different y-intercepts), so the system has no solution.\nChoice B: These equations describe the same line, so the system has infinitely many solutions.\nChoice C: These lines are parallel (same slope, different y-intercepts), so the system has no solution.\nTip: Graph the choices in Desmos: parallel lines, the same line, or crossing lines.",
+    "family": "system_which_property",
+    "id": "alg-071"
+  },
+  {
+    "type": "system_word_setup_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Maria invested a total of $8,500 in two accounts. One account earns 2% simple interest per year, and the other earns 6% simple interest per year. After one year, she earned $350 in interest. If x is the amount, in dollars, invested in the first account and y is the amount, in dollars, invested in the second account, which system of equations represents this situation?",
+    "choices": {
+      "A": "x + y = 8,500\n0.02x + 0.06y = 350",
+      "B": "x + y = 8,500\n0.06x + 0.02y = 350",
+      "C": "x + y = 8,500\n0.2x + 0.6y = 350",
+      "D": "x + y = 8,500\n2x + 6y = 350"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find which system of equations represents this situation.\nKey idea: One equation counts the things (x + y = total number). The other adds up their values: each price (or percent, written as a decimal) times its count, equal to the total value.\nStep 1: The two parts add up to 8,500: x + y = 8,500.\nStep 2: 2% is 0.02 and 6% is 0.06.\nStep 3: Each one contributes its own amount to the total of 350: 0.02x + 0.06y = 350.\nAnswer: A\nWhy the other choices are wrong:\nChoice B: This swaps the two rates.\nChoice C: This moves the decimal point one place too far.\nChoice D: This writes the percents as whole numbers.\nTip: Percents become decimals: 30% = 0.3.",
+    "family": "system_word_setup",
+    "id": "alg-072"
+  },
+  {
+    "type": "system_times_more_medium",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "A plant nursery has twice as many pine seedlings as oak seedlings. The nursery has 16 more pine seedlings than oak seedlings. How many pine seedlings does the nursery have?",
+    "choices": {},
+    "answer": "32",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Answer exactly what it asks: how many pine seedlings does the nursery have?\nKey idea: Turn each sentence into an equation: 'three times as many' means a = 3b; '40 more' means a − b = 40 (a total means a + b = total). Substitute the first into the second and solve.\nStep 1: Let a be the number of pine seedlings and b the number of oak seedlings: a = 2b and a − b = 16.\nStep 2: Substitute: 2b − b = 16, so b = 16 and b = 16; then a = 32.\nAnswer: 32\nCommon wrong answers:\n16: This is the number of oak seedlings.\nTip: Golden rule: which group does the question ask about?",
+    "family": "system_times_more",
+    "id": "alg-073"
+  },
+  {
+    "type": "system_cancel_letters_hard",
+    "format": "mcq",
+    "passage": "ax + by = 2a + 5b\n6x − by = 12 − 5b",
+    "figure": "",
+    "stem": "In the given system of equations, a and b are positive constants. If (x, y) is the solution to the system, what is the value of y?",
+    "choices": {
+      "A": "−5",
+      "B": "2",
+      "C": "5",
+      "D": "12"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find the value of y.\nKey idea: When the same letter term appears in both equations, add or subtract the equations so it cancels; the constant terms with letters cancel too, leaving a plain equation in x. Then substitute back to find y.\nStep 1: Add the equations; by cancels: ax + 6x = 2a + 12.\nStep 2: Factor: (a + 6)x = 2(a + 6). Since a is positive, a + 6 is not 0, so x = 2.\nStep 3: Substitute into the second equation: 6(2) − by = 12 − 5b, so by = 5b and y = 5.\nAnswer: C (5)\nWhy the other choices are wrong:\nChoice A (−5): This has the wrong sign (−by = −5b means y = 5).\nChoice B (2): This is the value of x, which comes first, not y.\nChoice D (12): This is the value of 6x, not y.\nTip: Line up like terms in columns before you add or subtract.",
+    "family": "system_cancel_letters",
+    "id": "alg-074"
+  },
+  {
+    "type": "system_constant_r_medium",
+    "format": "spr",
+    "passage": "3x − 7y = 10\n12x − 28y = r",
+    "figure": "",
+    "stem": "In the given system of equations, r is a constant. For what value of r does the system have infinitely many solutions?",
+    "choices": {},
+    "answer": "40",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find the value of r for which the system has infinitely many solutions.\nKey idea: No solution: the x- and y-coefficients are proportional (parallel lines) but the constants aren't. Infinitely many: everything, constants included, is proportional (the same line). Find the multiplier from the coefficients you know, then apply it.\nStep 1: The second equation's coefficients are 4 times the first's.\nStep 2: For the same line, the constant must be 4 times as well: r = 4 × 10 = 40.\nAnswer: 40\nCommon wrong answers:\n10: This copies 10, but the second equation is 4 times the first.\n-40: This has the wrong sign.\n4: This is the multiplier, not the constant.\nTip: Find the scale factor between the two equations first.",
+    "family": "system_constant_r",
+    "id": "alg-075"
+  },
+  {
+    "type": "system_coordinate_medium",
+    "format": "spr",
+    "passage": "x + 5y = −51\n5x − 5y = 15",
+    "figure": "",
+    "stem": "The solution to the given system of equations is (x, y). What is the value of y?",
+    "choices": {},
+    "answer": "-9",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find the value of y.\nKey idea: Add (or subtract) the two equations so one variable cancels, solve, and answer the variable or expression the question asks for.\nStep 1: Add the equations; the y-terms cancel: 6x = −36, so x = −6.\nStep 2: Substitute into the first equation: 1(−6) + 5y = −51, so y = −9.\nAnswer: -9\nCommon wrong answers:\n-6: This is the value of x, not y.\n9: This has the wrong sign.\n-36: This stops before dividing by 6.\nTip: Golden rule: does the question ask for x or y? In Desmos, graph both equations and click the intersection.",
+    "family": "system_coordinate",
+    "id": "alg-076"
+  },
+  {
+    "type": "system_graph_equations_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 404\" width=\"460\" height=\"404\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"Amount saved (dollars) versus Time (weeks)\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"70.0\" y1=\"325.0\" x2=\"70.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"70.0\" y=\"341.0\" text-anchor=\"middle\">0</text><line x1=\"107.5\" y1=\"325.0\" x2=\"107.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"107.5\" y=\"341.0\" text-anchor=\"middle\">1</text><line x1=\"145.0\" y1=\"325.0\" x2=\"145.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"145.0\" y=\"341.0\" text-anchor=\"middle\">2</text><line x1=\"182.5\" y1=\"325.0\" x2=\"182.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"182.5\" y=\"341.0\" text-anchor=\"middle\">3</text><line x1=\"220.0\" y1=\"325.0\" x2=\"220.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"220.0\" y=\"341.0\" text-anchor=\"middle\">4</text><line x1=\"257.5\" y1=\"325.0\" x2=\"257.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"257.5\" y=\"341.0\" text-anchor=\"middle\">5</text><line x1=\"295.0\" y1=\"325.0\" x2=\"295.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"295.0\" y=\"341.0\" text-anchor=\"middle\">6</text><line x1=\"332.5\" y1=\"325.0\" x2=\"332.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"332.5\" y=\"341.0\" text-anchor=\"middle\">7</text><line x1=\"370.0\" y1=\"325.0\" x2=\"370.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"370.0\" y=\"341.0\" text-anchor=\"middle\">8</text><line x1=\"407.5\" y1=\"325.0\" x2=\"407.5\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"407.5\" y=\"341.0\" text-anchor=\"middle\">9</text><line x1=\"445.0\" y1=\"325.0\" x2=\"445.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"445.0\" y=\"341.0\" text-anchor=\"middle\">10</text><line x1=\"70.0\" y1=\"325.0\" x2=\"445.0\" y2=\"325.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"294.0\" x2=\"445.0\" y2=\"294.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"263.0\" x2=\"445.0\" y2=\"263.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"267.0\" text-anchor=\"end\">40</text><line x1=\"70.0\" y1=\"232.0\" x2=\"445.0\" y2=\"232.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"201.0\" x2=\"445.0\" y2=\"201.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"205.0\" text-anchor=\"end\">80</text><line x1=\"70.0\" y1=\"170.0\" x2=\"445.0\" y2=\"170.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"139.0\" x2=\"445.0\" y2=\"139.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"143.0\" text-anchor=\"end\">120</text><line x1=\"70.0\" y1=\"108.0\" x2=\"445.0\" y2=\"108.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"77.0\" x2=\"445.0\" y2=\"77.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"81.0\" text-anchor=\"end\">160</text><line x1=\"70.0\" y1=\"46.0\" x2=\"445.0\" y2=\"46.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"70.0\" y1=\"15.0\" x2=\"445.0\" y2=\"15.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"64.0\" y=\"19.0\" text-anchor=\"end\">200</text><line x1=\"70.0\" y1=\"325.0\" x2=\"445.0\" y2=\"325.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"70.0\" y1=\"325.0\" x2=\"70.0\" y2=\"15.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"70.0\" y1=\"294.0\" x2=\"238.8\" y2=\"15.0\" stroke=\"black\" stroke-width=\"2.2\"/><line x1=\"70.0\" y1=\"201.0\" x2=\"295.0\" y2=\"15.0\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><line x1=\"120.0\" y1=\"390\" x2=\"154.0\" y2=\"390\" stroke=\"black\" stroke-width=\"2.2\"/><text x=\"162.0\" y=\"394\" font-weight=\"bold\">Lucia</text><line x1=\"260.0\" y1=\"390\" x2=\"294.0\" y2=\"390\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><text x=\"302.0\" y=\"394\" font-weight=\"bold\">Kenji</text><text x=\"257.5\" y=\"370\" text-anchor=\"middle\" font-style=\"italic\">Time (weeks)</text><text transform=\"translate(16 170.0) rotate(-90)\" text-anchor=\"middle\" font-style=\"italic\">Amount saved (dollars)</text></svg>",
+    "stem": "Two friends, Lucia and Kenji, each put money into a savings account every week. The graph shows the amount of money y, in dollars, in each account x weeks after they started. Which system of equations could represent the two lines shown?",
+    "choices": {
+      "A": "y = 20x + 20\ny = 10x + 80",
+      "B": "y = 40x + 20\ny = 20x + 80",
+      "C": "y = 40x + 80\ny = 20x + 20",
+      "D": "y = −40x + 20\ny = −20x + 80"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which system of equations could represent the two lines shown.\nKey idea: Read each line's starting value (y-intercept) and rate (slope) from the graph, write y = mx + b for both, and find the choice with both equations.\nStep 1: Lucia starts at 20 and rises 40 for each 1 unit of x: y = 40x + 20.\nStep 2: Kenji starts at 80 and rises 20 for each 1 unit of x: y = 20x + 80.\nAnswer: B\nWhy the other choices are wrong:\nChoice A: This reads each rise over two grid lines as the change for one.\nChoice C: This trades the starting values between the two lines.\nChoice D: This gives both lines negative slopes, but both rise.\nTip: Check the crossing point in both equations of your choice.",
+    "family": "system_graph_equations",
+    "id": "alg-077"
+  },
+  {
+    "type": "system_solve_pair_easy",
+    "format": "mcq",
+    "passage": "x + y = −5\nx − y = −3",
+    "figure": "",
+    "stem": "What is the solution (x, y) to the given system of equations?",
+    "choices": {
+      "A": "(−3, −2)",
+      "B": "(−1, −4)",
+      "C": "(4, 1)",
+      "D": "(−4, −1)"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find the solution (x, y) to the given system of equations.\nKey idea: The solution is the point where the lines cross. (Or add the equations so y cancels, solve for x, and substitute back.)\nStep 1: Add the equations: 2x = −8, so x = −4.\nStep 2: Then y = −5 − (−4) = −1.\nAnswer: D ((−4, −1))\nWhy the other choices are wrong:\nChoice A: This point makes the first equation true but not the second.\nChoice B: This swaps x and y.\nChoice C: This reverses both signs.\nTip: Check: the right pair makes BOTH equations true. In Desmos, graph both and click the intersection.",
+    "family": "system_solve_pair",
+    "id": "alg-078"
+  },
+  {
+    "type": "system_which_property_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Which system of linear equations has no solution?",
+    "choices": {
+      "A": "y = 5x − 4\ny = 5x − 3",
+      "B": "y = 5x − 4\n2y = 10x − 8",
+      "C": "y = 5x − 4\ny = −5x − 4",
+      "D": "y = 5x − 4\ny = −4x + 5"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find which system of linear equations has no solution.\nKey idea: Compare each second equation with the first. No solution: same x- and y-coefficients (or a multiple of them) but a constant that doesn't match, so the lines are parallel. Infinitely many: the whole equation is a multiple of the first, so it is the same line. Exactly one: the coefficients aren't proportional, so the lines cross.\nStep 1: The first equation is the line y = 5x − 4: slope 5, y-intercept −4.\nStep 2: Rewrite each second equation as y = mx + b. The same slope and the same intercept mean the same line (infinitely many solutions); the same slope and a different intercept mean parallel lines (no solution); different slopes mean exactly one solution.\nStep 3: Only the correct choice has no solution.\nAnswer: A\nWhy the other choices are wrong:\nChoice B: These equations describe the same line, so the system has infinitely many solutions.\nChoice C: These lines have different slopes, so they cross once: exactly one solution.\nChoice D: These lines have different slopes, so they cross once: exactly one solution.\nTip: Graph the choices in Desmos: parallel lines, the same line, or crossing lines.",
+    "family": "system_which_property",
+    "id": "alg-079"
+  },
+  {
+    "type": "system_word_setup_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A farm stand sold 95 baskets of fruit. Small baskets cost $6 each, and large baskets cost $10 each. The stand earned $930 from the baskets. If x is the number of small baskets sold and y is the number of large baskets sold, which system of equations represents this situation?",
+    "choices": {
+      "A": "x + y = 95\n6x = 930",
+      "B": "x + y = 95\n16(x + y) = 930",
+      "C": "x + y = 95\n6x + 10y = 930",
+      "D": "x + y = 95\n10x + 6y = 930"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Systems of two linear equations in two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which system of equations represents this situation.\nKey idea: One equation counts the things (x + y = total number). The other adds up their values: each price (or percent, written as a decimal) times its count, equal to the total value.\nStep 1: The two parts add up to 95: x + y = 95.\nStep 2: Each one contributes its own amount to the total of 930: 6x + 10y = 930.\nAnswer: C\nWhy the other choices are wrong:\nChoice A: This leaves out the second kind.\nChoice B: This uses 6 + 10 for each one.\nChoice D: This swaps the two rates.\nTip: Percents become decimals: 30% = 0.3.",
+    "family": "system_word_setup",
+    "id": "alg-080"
+  },
+  {
+    "type": "ineq_setup_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A food bank has 208 cans and receives 55 more cans each day. It needs at least 1,750 cans for a holiday drive. Which inequality represents the number of days, x, after which the food bank will have enough cans?",
+    "choices": {
+      "A": "208 + 55x ≥ 1,750",
+      "B": "55 + 208x ≥ 1,750",
+      "C": "208 + 55x > 1,750",
+      "D": "55x ≥ 1,750"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find which inequality represents the number of days, x, after which the food bank will have enough cans.\nKey idea: Fixed part + (rate × x) compared with the limit: 'at most' is ≤ and 'at least' is ≥.\nStep 1: The total is 208 + 55x.\nStep 2: The words mean ≥: 208 + 55x ≥ 1,750.\nAnswer: A (208 + 55x ≥ 1,750)\nWhy the other choices are wrong:\nChoice B: This swaps the starting amount and the amount for each one.\nChoice C: This has the wrong kind of inequality: 'at least' and 'at most' include the limit itself.\nChoice D: This leaves out the starting 208.\nTip: 'At most' = no more than = ≤. 'At least' = no less than = ≥.",
+    "family": "ineq_setup",
+    "id": "alg-081"
+  },
+  {
+    "type": "ineq_graph_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 420\" width=\"460\" height=\"420\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"y versus x\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"30.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"55.6\" y1=\"400.0\" x2=\"55.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"81.2\" y1=\"400.0\" x2=\"81.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"78.2\" y=\"226.0\" text-anchor=\"end\">−6</text><line x1=\"106.9\" y1=\"400.0\" x2=\"106.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"132.5\" y1=\"400.0\" x2=\"132.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"129.5\" y=\"226.0\" text-anchor=\"end\">−4</text><line x1=\"158.1\" y1=\"400.0\" x2=\"158.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"183.8\" y1=\"400.0\" x2=\"183.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"180.8\" y=\"226.0\" text-anchor=\"end\">−2</text><line x1=\"209.4\" y1=\"400.0\" x2=\"209.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"260.6\" y1=\"400.0\" x2=\"260.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"286.2\" y1=\"400.0\" x2=\"286.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"283.2\" y=\"226.0\" text-anchor=\"end\">2</text><line x1=\"311.9\" y1=\"400.0\" x2=\"311.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"337.5\" y1=\"400.0\" x2=\"337.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"334.5\" y=\"226.0\" text-anchor=\"end\">4</text><line x1=\"363.1\" y1=\"400.0\" x2=\"363.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"388.8\" y1=\"400.0\" x2=\"388.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"385.8\" y=\"226.0\" text-anchor=\"end\">6</text><line x1=\"414.4\" y1=\"400.0\" x2=\"414.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"440.0\" y1=\"400.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"440.0\" y2=\"400.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"376.2\" x2=\"440.0\" y2=\"376.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"352.5\" x2=\"440.0\" y2=\"352.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"356.5\" text-anchor=\"end\">−6</text><line x1=\"30.0\" y1=\"328.8\" x2=\"440.0\" y2=\"328.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"305.0\" x2=\"440.0\" y2=\"305.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"309.0\" text-anchor=\"end\">−4</text><line x1=\"30.0\" y1=\"281.2\" x2=\"440.0\" y2=\"281.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"257.5\" x2=\"440.0\" y2=\"257.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"261.5\" text-anchor=\"end\">−2</text><line x1=\"30.0\" y1=\"233.8\" x2=\"440.0\" y2=\"233.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"186.2\" x2=\"440.0\" y2=\"186.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"162.5\" x2=\"440.0\" y2=\"162.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"166.5\" text-anchor=\"end\">2</text><line x1=\"30.0\" y1=\"138.8\" x2=\"440.0\" y2=\"138.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"115.0\" x2=\"440.0\" y2=\"115.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"119.0\" text-anchor=\"end\">4</text><line x1=\"30.0\" y1=\"91.2\" x2=\"440.0\" y2=\"91.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"67.5\" x2=\"440.0\" y2=\"67.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"71.5\" text-anchor=\"end\">6</text><line x1=\"30.0\" y1=\"43.8\" x2=\"440.0\" y2=\"43.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"20.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"black\" stroke-width=\"1.5\"/><polygon points=\"440.0,400.0 440.0,400.0 440.0,20.0 166.7,20.0\" fill=\"#8c8c8c\" fill-opacity=\"0.35\" stroke=\"none\"/><line x1=\"166.7\" y1=\"20.0\" x2=\"440.0\" y2=\"400.0\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><text x=\"436.0\" y=\"204.0\" text-anchor=\"end\" font-style=\"italic\" font-size=\"14\">x</text><text x=\"241.0\" y=\"32.0\" font-style=\"italic\" font-size=\"14\">y</text><text x=\"230.0\" y=\"225.0\" text-anchor=\"end\" font-style=\"italic\">O</text></svg>",
+    "stem": "The shaded region shown represents the solutions to which inequality?",
+    "choices": {
+      "A": "−3x − 2y ≤ −8",
+      "B": "−3x − 2y < −8",
+      "C": "−3x − 2y ≥ −8",
+      "D": "−3x − 2y > −8"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find the inequality whose solutions are the shaded region.\nKey idea: Solve each choice for y first. Dividing by a negative y-coefficient flips the inequality sign. Then match the boundary, solid or dashed, and the side that is shaded.\nStep 1: The line is y = −(3/2)x + 4 (y-intercept 4, slope −3/2).\nStep 2: The line is dashed, so the sign is strict; the shading is above the line, so y > −(3/2)x + 4.\nStep 3: Written in standard form, that is −3x − 2y < −8 (the sign flips because the y-coefficient is negative).\nAnswer: B (−3x − 2y < −8)\nWhy the other choices are wrong:\nChoice A: A dashed line means the points on the line are not included, so the sign must be strict.\nChoice C: This has the sign backward and the wrong kind of line.\nChoice D: This does not flip the sign when dividing by a negative number.\nTip: Test a point in the shaded region, such as (0, 0) if it is shaded.",
+    "family": "ineq_graph",
+    "id": "alg-082"
+  },
+  {
+    "type": "ineq_system_points_medium",
+    "format": "mcq",
+    "passage": "y > 3x + 5\ny ≥ 2x − 4",
+    "figure": "",
+    "stem": "Which point (x, y) is a solution to the given system of inequalities?",
+    "choices": {
+      "A": "(1, 7)",
+      "B": "(−4, −7)",
+      "C": "(−2, −1)",
+      "D": "(−6, 1)"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which point (x, y) is a solution to the given system of inequalities.\nKey idea: A solution has to satisfy BOTH inequalities. Put each point into each inequality; a point exactly on a dashed boundary is not a solution, because < and > don't include equal.\nStep 1: Substitute each point into both inequalities: y > 3x + 5 and y ≥ 2x − 4.\nStep 2: Only (−6, 1) makes both true.\nAnswer: D ((−6, 1))\nWhy the other choices are wrong:\nChoice A: This point satisfies only one of the inequalities.\nChoice B: This point is on the dashed line, so it does not satisfy the strict inequality.\nChoice C: This point satisfies only the second inequality.\nTip: For < and >, equal is not enough: a point on a dashed line doesn't count.",
+    "family": "ineq_system_points",
+    "id": "alg-083"
+  },
+  {
+    "type": "ineq_fence_range_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A farmer will use at most 102 yards of fencing to enclose a rectangular pen. One side of the pen is 24 yards long, and the area of the pen must be at least 534 square yards. Which inequality represents the possible lengths x, in yards, of the other side of the pen?",
+    "choices": {
+      "A": "22.25 ≤ x ≤ 27",
+      "B": "22.25 ≤ x ≤ 39",
+      "C": "22.25 ≤ x ≤ 54",
+      "D": "x ≤ 27"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find which inequality represents the possible lengths x, in yards, of the other side of the pen.\nKey idea: Two limits: the fencing (2 × the known side + 2x is at most the fencing) and the area (the known side × x meets the area limit). The possible lengths satisfy both.\nStep 1: Fencing: 2(24) + 2x ≤ 102, so x ≤ 27.\nStep 2: Area: 24x ≥ 534, so x ≥ 22.25.\nStep 3: Together: 22.25 ≤ x ≤ 27.\nAnswer: A (22.25 ≤ x ≤ 27)\nWhy the other choices are wrong:\nChoice B: This counts the 24-yard side only once in the fencing.\nChoice C: This counts the unknown side once in the fencing.\nChoice D: This leaves out the area limit.\nTip: Watch whether the limit says 'at least' (≥) or 'more than' (>).",
+    "family": "ineq_fence_range",
+    "id": "alg-084"
+  },
+  {
+    "type": "ineq_system_graph_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 420\" width=\"460\" height=\"420\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"y versus x\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"30.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"55.6\" y1=\"400.0\" x2=\"55.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"81.2\" y1=\"400.0\" x2=\"81.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"78.2\" y=\"226.0\" text-anchor=\"end\">−6</text><line x1=\"106.9\" y1=\"400.0\" x2=\"106.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"132.5\" y1=\"400.0\" x2=\"132.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"129.5\" y=\"226.0\" text-anchor=\"end\">−4</text><line x1=\"158.1\" y1=\"400.0\" x2=\"158.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"183.8\" y1=\"400.0\" x2=\"183.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"180.8\" y=\"226.0\" text-anchor=\"end\">−2</text><line x1=\"209.4\" y1=\"400.0\" x2=\"209.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"260.6\" y1=\"400.0\" x2=\"260.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"286.2\" y1=\"400.0\" x2=\"286.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"283.2\" y=\"226.0\" text-anchor=\"end\">2</text><line x1=\"311.9\" y1=\"400.0\" x2=\"311.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"337.5\" y1=\"400.0\" x2=\"337.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"334.5\" y=\"226.0\" text-anchor=\"end\">4</text><line x1=\"363.1\" y1=\"400.0\" x2=\"363.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"388.8\" y1=\"400.0\" x2=\"388.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"385.8\" y=\"226.0\" text-anchor=\"end\">6</text><line x1=\"414.4\" y1=\"400.0\" x2=\"414.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"440.0\" y1=\"400.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"440.0\" y2=\"400.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"376.2\" x2=\"440.0\" y2=\"376.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"352.5\" x2=\"440.0\" y2=\"352.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"356.5\" text-anchor=\"end\">−6</text><line x1=\"30.0\" y1=\"328.8\" x2=\"440.0\" y2=\"328.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"305.0\" x2=\"440.0\" y2=\"305.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"309.0\" text-anchor=\"end\">−4</text><line x1=\"30.0\" y1=\"281.2\" x2=\"440.0\" y2=\"281.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"257.5\" x2=\"440.0\" y2=\"257.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"261.5\" text-anchor=\"end\">−2</text><line x1=\"30.0\" y1=\"233.8\" x2=\"440.0\" y2=\"233.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"186.2\" x2=\"440.0\" y2=\"186.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"162.5\" x2=\"440.0\" y2=\"162.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"166.5\" text-anchor=\"end\">2</text><line x1=\"30.0\" y1=\"138.8\" x2=\"440.0\" y2=\"138.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"115.0\" x2=\"440.0\" y2=\"115.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"119.0\" text-anchor=\"end\">4</text><line x1=\"30.0\" y1=\"91.2\" x2=\"440.0\" y2=\"91.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"67.5\" x2=\"440.0\" y2=\"67.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"71.5\" text-anchor=\"end\">6</text><line x1=\"30.0\" y1=\"43.8\" x2=\"440.0\" y2=\"43.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"20.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"black\" stroke-width=\"1.5\"/><polygon points=\"149.6,400.0 440.0,400.0 440.0,20.0 286.2,20.0\" fill=\"#8c8c8c\" fill-opacity=\"0.35\" stroke=\"none\"/><polygon points=\"106.9,400.0 440.0,400.0 440.0,91.2\" fill=\"#8c8c8c\" fill-opacity=\"0.35\" stroke=\"none\"/><line x1=\"149.6\" y1=\"400.0\" x2=\"286.2\" y2=\"20.0\" stroke=\"black\" stroke-width=\"2.2\"/><line x1=\"106.9\" y1=\"400.0\" x2=\"440.0\" y2=\"91.2\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><text x=\"436.0\" y=\"204.0\" text-anchor=\"end\" font-style=\"italic\" font-size=\"14\">x</text><text x=\"241.0\" y=\"32.0\" font-style=\"italic\" font-size=\"14\">y</text><text x=\"230.0\" y=\"225.0\" text-anchor=\"end\" font-style=\"italic\">O</text></svg>",
+    "stem": "Which point (x, y) is a solution to the system of inequalities shown?",
+    "choices": {
+      "A": "(1, 3)",
+      "B": "(0, −3)",
+      "C": "(3, 1)",
+      "D": "(3, −3)"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find which point (x, y) is a solution to the system of inequalities shown.\nKey idea: Solutions to the system are in the region where both shadings overlap (the darkest part). Points on a solid boundary count; points on a dashed boundary don't.\nStep 1: The solutions are where both shaded regions overlap: y ≤ 3x + 2 and y < x − 3.\nStep 2: Points on the dashed line are not included. Only (3, −3) is in the overlap.\nAnswer: D ((3, −3))\nWhy the other choices are wrong:\nChoice A: This point is in only the region shaded for the solid line.\nChoice B: This point is on the dashed line, which is not part of the solution.\nChoice C: This point is in only one of the shaded regions.\nTip: Test the point in both inequalities.",
+    "family": "ineq_system_graph",
+    "id": "alg-085"
+  },
+  {
+    "type": "ineq_max_word_easy",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "Isabela's phone plan costs $31 each month plus $4.50 for each gigabyte of data used. Isabela wants to spend at most $70 on the plan this month. What is the greatest number of whole gigabytes of data Isabela can use this month?",
+    "choices": {},
+    "answer": "8",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find the greatest number of whole gigabytes of data Isabela can use this month.\nKey idea: Fixed cost + (cost per item × items) ≤ budget. Solve for the number of items and round DOWN, because going over the budget isn't allowed.\nStep 1: 31 + 4.50n ≤ 70, so 4.50n ≤ 39 and n ≤ 8.67....\nStep 2: n must be a whole number, so the greatest is 8.\nAnswer: 8\nCommon wrong answers:\n9: This rounds 8.67... up, but then the total is over the limit.\n15: This leaves out the 31 at the start.\n22: This adds the 31 instead of subtracting it.\nTip: Check your answer and the next whole number: the answer should work, the next one shouldn't.",
+    "family": "ineq_max_word",
+    "id": "alg-086"
+  },
+  {
+    "type": "ineq_setup_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A student has 793 points in a class and earns 15 points for each extra-credit project. The student needs more than 870 points to earn an A. Which inequality represents the number of projects, x, that would earn the student an A?",
+    "choices": {
+      "A": "15x > 870",
+      "B": "793 + 15x > 870",
+      "C": "15 + 793x > 870",
+      "D": "793 + 15x ≥ 870"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which inequality represents the number of projects, x, that would earn the student an A.\nKey idea: Fixed part + (rate × x) compared with the limit: 'at most' is ≤, 'at least' is ≥, 'more than' is >, and 'less than' is <.\nStep 1: The total is 793 + 15x.\nStep 2: The words mean >: 793 + 15x > 870.\nAnswer: B (793 + 15x > 870)\nWhy the other choices are wrong:\nChoice A: This leaves out the starting 793.\nChoice C: This swaps the starting amount and the amount for each one.\nChoice D: This has the wrong kind of inequality: 'more than' and 'less than' leave out the limit itself.\nTip: 'At most' = no more than = ≤. 'At least' = no less than = ≥.",
+    "family": "ineq_setup",
+    "id": "alg-087"
+  },
+  {
+    "type": "ineq_graph_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 420\" width=\"460\" height=\"420\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"y versus x\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"30.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"55.6\" y1=\"400.0\" x2=\"55.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"81.2\" y1=\"400.0\" x2=\"81.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"78.2\" y=\"226.0\" text-anchor=\"end\">−6</text><line x1=\"106.9\" y1=\"400.0\" x2=\"106.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"132.5\" y1=\"400.0\" x2=\"132.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"129.5\" y=\"226.0\" text-anchor=\"end\">−4</text><line x1=\"158.1\" y1=\"400.0\" x2=\"158.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"183.8\" y1=\"400.0\" x2=\"183.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"180.8\" y=\"226.0\" text-anchor=\"end\">−2</text><line x1=\"209.4\" y1=\"400.0\" x2=\"209.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"260.6\" y1=\"400.0\" x2=\"260.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"286.2\" y1=\"400.0\" x2=\"286.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"283.2\" y=\"226.0\" text-anchor=\"end\">2</text><line x1=\"311.9\" y1=\"400.0\" x2=\"311.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"337.5\" y1=\"400.0\" x2=\"337.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"334.5\" y=\"226.0\" text-anchor=\"end\">4</text><line x1=\"363.1\" y1=\"400.0\" x2=\"363.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"388.8\" y1=\"400.0\" x2=\"388.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"385.8\" y=\"226.0\" text-anchor=\"end\">6</text><line x1=\"414.4\" y1=\"400.0\" x2=\"414.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"440.0\" y1=\"400.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"440.0\" y2=\"400.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"376.2\" x2=\"440.0\" y2=\"376.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"352.5\" x2=\"440.0\" y2=\"352.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"356.5\" text-anchor=\"end\">−6</text><line x1=\"30.0\" y1=\"328.8\" x2=\"440.0\" y2=\"328.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"305.0\" x2=\"440.0\" y2=\"305.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"309.0\" text-anchor=\"end\">−4</text><line x1=\"30.0\" y1=\"281.2\" x2=\"440.0\" y2=\"281.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"257.5\" x2=\"440.0\" y2=\"257.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"261.5\" text-anchor=\"end\">−2</text><line x1=\"30.0\" y1=\"233.8\" x2=\"440.0\" y2=\"233.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"186.2\" x2=\"440.0\" y2=\"186.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"162.5\" x2=\"440.0\" y2=\"162.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"166.5\" text-anchor=\"end\">2</text><line x1=\"30.0\" y1=\"138.8\" x2=\"440.0\" y2=\"138.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"115.0\" x2=\"440.0\" y2=\"115.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"119.0\" text-anchor=\"end\">4</text><line x1=\"30.0\" y1=\"91.2\" x2=\"440.0\" y2=\"91.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"67.5\" x2=\"440.0\" y2=\"67.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"71.5\" text-anchor=\"end\">6</text><line x1=\"30.0\" y1=\"43.8\" x2=\"440.0\" y2=\"43.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"20.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"black\" stroke-width=\"1.5\"/><polygon points=\"30.0,400.0 158.1,400.0 294.8,20.0 30.0,20.0\" fill=\"#8c8c8c\" fill-opacity=\"0.35\" stroke=\"none\"/><line x1=\"158.1\" y1=\"400.0\" x2=\"294.8\" y2=\"20.0\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><text x=\"436.0\" y=\"204.0\" text-anchor=\"end\" font-style=\"italic\" font-size=\"14\">x</text><text x=\"241.0\" y=\"32.0\" font-style=\"italic\" font-size=\"14\">y</text><text x=\"230.0\" y=\"225.0\" text-anchor=\"end\" font-style=\"italic\">O</text></svg>",
+    "stem": "The shaded region shown represents the solutions to which inequality?",
+    "choices": {
+      "A": "y ≤ 3x + 1",
+      "B": "y ≥ 3x + 1",
+      "C": "y > 3x + 1",
+      "D": "y < 3x + 1"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find the inequality whose solutions are the shaded region.\nKey idea: A solid boundary line is included (≤ or ≥); a dashed one is not (< or >). Shading above the line means y is greater; shading below means y is less.\nStep 1: The line is y = 3x + 1 (y-intercept 1, slope 3).\nStep 2: The line is dashed, so the sign is strict; the shading is above the line, so y > 3x + 1.\nAnswer: C (y > 3x + 1)\nWhy the other choices are wrong:\nChoice A: This has the sign backward and the wrong kind of line.\nChoice B: A dashed line means the points on the line are not included, so the sign must be strict.\nChoice D: This has the sign backward: the shading is on the other side of the line.\nTip: Test a point in the shaded region, such as (0, 0) if it is shaded.",
+    "family": "ineq_graph",
+    "id": "alg-088"
+  },
+  {
+    "type": "ineq_system_points_hard",
+    "format": "mcq",
+    "passage": "y ≥ 0.5x − 2\ny < −0.5x − 4",
+    "figure": "",
+    "stem": "Which point (x, y) is NOT a solution to the given system of inequalities?",
+    "choices": {
+      "A": "(−6, −1)",
+      "B": "(−4, −3)",
+      "C": "(−6, −3)",
+      "D": "(−6, −2)"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find which point (x, y) is NOT a solution to the given system of inequalities.\nKey idea: A solution has to satisfy BOTH inequalities. Put each point into each inequality; a point exactly on a dashed boundary is not a solution, because < and > don't include equal.\nStep 1: Substitute each point into both inequalities: y ≥ 0.5x − 2 and y < −0.5x − 4.\nStep 2: Only (−6, −1) fails at least one.\nAnswer: A ((−6, −1))\nWhy the other choices are wrong:\nChoice B: This point makes both inequalities true.\nChoice C: This point makes both inequalities true.\nChoice D: This point makes both inequalities true.\nTip: For < and >, equal is not enough: a point on a dashed line doesn't count.",
+    "family": "ineq_system_points",
+    "id": "alg-089"
+  },
+  {
+    "type": "ineq_fence_range_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A farmer will use at most 58 yards of fencing to enclose a rectangular pen. One side of the pen is 12 yards long. Which inequality represents the possible lengths x, in yards, of the other side of the pen?",
+    "choices": {
+      "A": "0 < x ≤ 46",
+      "B": "x ≥ 17",
+      "C": "0 < x ≤ 17",
+      "D": "0 < x ≤ 34"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which inequality represents the possible lengths x, in yards, of the other side of the pen.\nKey idea: Fencing goes around all four sides: 2 × (the known side) + 2x can be at most the fencing. Solve for x, and remember a length has to be positive.\nStep 1: Perimeter: 2(12) + 2x ≤ 58, so 2x ≤ 34 and x ≤ 17.\nStep 2: A length must be positive, so 0 < x ≤ 17.\nAnswer: C (0 < x ≤ 17)\nWhy the other choices are wrong:\nChoice A: This counts each side only once.\nChoice B: This has the inequality sign backward.\nChoice D: This counts the unknown side once but both 12-yard sides.\nTip: Watch whether the limit says 'at least' (≥) or 'more than' (>).",
+    "family": "ineq_fence_range",
+    "id": "alg-090"
+  },
+  {
+    "type": "ineq_system_graph_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 420\" width=\"460\" height=\"420\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"y versus x\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"30.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"55.6\" y1=\"400.0\" x2=\"55.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"81.2\" y1=\"400.0\" x2=\"81.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"78.2\" y=\"226.0\" text-anchor=\"end\">−6</text><line x1=\"106.9\" y1=\"400.0\" x2=\"106.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"132.5\" y1=\"400.0\" x2=\"132.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"129.5\" y=\"226.0\" text-anchor=\"end\">−4</text><line x1=\"158.1\" y1=\"400.0\" x2=\"158.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"183.8\" y1=\"400.0\" x2=\"183.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"180.8\" y=\"226.0\" text-anchor=\"end\">−2</text><line x1=\"209.4\" y1=\"400.0\" x2=\"209.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"260.6\" y1=\"400.0\" x2=\"260.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"286.2\" y1=\"400.0\" x2=\"286.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"283.2\" y=\"226.0\" text-anchor=\"end\">2</text><line x1=\"311.9\" y1=\"400.0\" x2=\"311.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"337.5\" y1=\"400.0\" x2=\"337.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"334.5\" y=\"226.0\" text-anchor=\"end\">4</text><line x1=\"363.1\" y1=\"400.0\" x2=\"363.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"388.8\" y1=\"400.0\" x2=\"388.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"385.8\" y=\"226.0\" text-anchor=\"end\">6</text><line x1=\"414.4\" y1=\"400.0\" x2=\"414.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"440.0\" y1=\"400.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"440.0\" y2=\"400.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"376.2\" x2=\"440.0\" y2=\"376.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"352.5\" x2=\"440.0\" y2=\"352.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"356.5\" text-anchor=\"end\">−6</text><line x1=\"30.0\" y1=\"328.8\" x2=\"440.0\" y2=\"328.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"305.0\" x2=\"440.0\" y2=\"305.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"309.0\" text-anchor=\"end\">−4</text><line x1=\"30.0\" y1=\"281.2\" x2=\"440.0\" y2=\"281.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"257.5\" x2=\"440.0\" y2=\"257.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"261.5\" text-anchor=\"end\">−2</text><line x1=\"30.0\" y1=\"233.8\" x2=\"440.0\" y2=\"233.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"186.2\" x2=\"440.0\" y2=\"186.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"162.5\" x2=\"440.0\" y2=\"162.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"166.5\" text-anchor=\"end\">2</text><line x1=\"30.0\" y1=\"138.8\" x2=\"440.0\" y2=\"138.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"115.0\" x2=\"440.0\" y2=\"115.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"119.0\" text-anchor=\"end\">4</text><line x1=\"30.0\" y1=\"91.2\" x2=\"440.0\" y2=\"91.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"67.5\" x2=\"440.0\" y2=\"67.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"71.5\" text-anchor=\"end\">6</text><line x1=\"30.0\" y1=\"43.8\" x2=\"440.0\" y2=\"43.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"20.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"black\" stroke-width=\"1.5\"/><polygon points=\"350.3,400.0 440.0,400.0 440.0,20.0 145.3,20.0\" fill=\"#8c8c8c\" fill-opacity=\"0.35\" stroke=\"none\"/><polygon points=\"30.0,328.8 363.1,20.0 30.0,20.0\" fill=\"#8c8c8c\" fill-opacity=\"0.35\" stroke=\"none\"/><line x1=\"145.3\" y1=\"20.0\" x2=\"350.3\" y2=\"400.0\" stroke=\"black\" stroke-width=\"2.2\"/><line x1=\"30.0\" y1=\"328.8\" x2=\"363.1\" y2=\"20.0\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><text x=\"436.0\" y=\"204.0\" text-anchor=\"end\" font-style=\"italic\" font-size=\"14\">x</text><text x=\"241.0\" y=\"32.0\" font-style=\"italic\" font-size=\"14\">y</text><text x=\"230.0\" y=\"225.0\" text-anchor=\"end\" font-style=\"italic\">O</text></svg>",
+    "stem": "Which point (x, y) is a solution to the system of inequalities shown?",
+    "choices": {
+      "A": "(3, 6)",
+      "B": "(−3, 1)",
+      "C": "(5, −5)",
+      "D": "(2, 6)"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which point (x, y) is a solution to the system of inequalities shown.\nKey idea: Solutions to the system are in the region where both shadings overlap. Points on a solid boundary count; points on a dashed boundary don't.\nStep 1: The solutions are where both shaded regions overlap: y ≥ −2x + 1 and y > x + 3.\nStep 2: Points on the dashed line are not included. Only (2, 6) is in the overlap.\nAnswer: D ((2, 6))\nWhy the other choices are wrong:\nChoice A: This point is on the dashed line, which is not part of the solution.\nChoice B: This point is in only the region shaded for the dashed line.\nChoice C: This point is in only the region shaded for the solid line.\nTip: Test the point in both inequalities.",
+    "family": "ineq_system_graph",
+    "id": "alg-091"
+  },
+  {
+    "type": "ineq_max_word_hard",
+    "format": "spr",
+    "passage": "",
+    "figure": "",
+    "stem": "Mateo can spend at most $100 on x notebooks and y binders. Each notebook costs $3, and each binder costs $6. If Mateo buys 12 binders, what is the greatest number of notebooks Mateo can buy?",
+    "choices": {},
+    "answer": "9",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find the greatest number of notebooks Mateo can buy.\nKey idea: Put in the known number of one item first, then solve for the other and round so you stay within the limit.\nStep 1: 3x + 6(12) ≤ 100, so 3x ≤ 28 and x ≤ 28/3.\nStep 2: x must be a whole number, so the greatest is 9.\nAnswer: 9\nCommon wrong answers:\n10: This rounds 28/3 up, but then the cost is over $100.\n33: This leaves out the 12 binders.\n4: This divides by $6, the price of a binder.\nTip: Check your answer and the next whole number: the answer should work, the next one shouldn't.",
+    "family": "ineq_max_word",
+    "id": "alg-092"
+  },
+  {
+    "type": "ineq_setup_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A food bank has 232 cans and receives 55 more cans each day. It needs at least 1,620 cans for a holiday drive. Which inequality represents the number of days, x, after which the food bank will have enough cans?",
+    "choices": {
+      "A": "55x ≥ 1,620",
+      "B": "232 + 55x ≥ 1,620",
+      "C": "232 + 55x ≤ 1,620",
+      "D": "232 + 55x > 1,620"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find which inequality represents the number of days, x, after which the food bank will have enough cans.\nKey idea: Fixed part + (rate × x) compared with the limit: 'at most' is ≤ and 'at least' is ≥.\nStep 1: The total is 232 + 55x.\nStep 2: The words mean ≥: 232 + 55x ≥ 1,620.\nAnswer: B (232 + 55x ≥ 1,620)\nWhy the other choices are wrong:\nChoice A: This leaves out the starting 232.\nChoice C: This has the inequality sign backward.\nChoice D: This has the wrong kind of inequality: 'at least' and 'at most' include the limit itself.\nTip: 'At most' = no more than = ≤. 'At least' = no less than = ≥.",
+    "family": "ineq_setup",
+    "id": "alg-093"
+  },
+  {
+    "type": "ineq_graph_medium",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 420\" width=\"460\" height=\"420\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"y versus x\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"30.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"55.6\" y1=\"400.0\" x2=\"55.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"81.2\" y1=\"400.0\" x2=\"81.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"78.2\" y=\"226.0\" text-anchor=\"end\">−6</text><line x1=\"106.9\" y1=\"400.0\" x2=\"106.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"132.5\" y1=\"400.0\" x2=\"132.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"129.5\" y=\"226.0\" text-anchor=\"end\">−4</text><line x1=\"158.1\" y1=\"400.0\" x2=\"158.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"183.8\" y1=\"400.0\" x2=\"183.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"180.8\" y=\"226.0\" text-anchor=\"end\">−2</text><line x1=\"209.4\" y1=\"400.0\" x2=\"209.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"260.6\" y1=\"400.0\" x2=\"260.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"286.2\" y1=\"400.0\" x2=\"286.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"283.2\" y=\"226.0\" text-anchor=\"end\">2</text><line x1=\"311.9\" y1=\"400.0\" x2=\"311.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"337.5\" y1=\"400.0\" x2=\"337.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"334.5\" y=\"226.0\" text-anchor=\"end\">4</text><line x1=\"363.1\" y1=\"400.0\" x2=\"363.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"388.8\" y1=\"400.0\" x2=\"388.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"385.8\" y=\"226.0\" text-anchor=\"end\">6</text><line x1=\"414.4\" y1=\"400.0\" x2=\"414.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"440.0\" y1=\"400.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"440.0\" y2=\"400.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"376.2\" x2=\"440.0\" y2=\"376.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"352.5\" x2=\"440.0\" y2=\"352.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"356.5\" text-anchor=\"end\">−6</text><line x1=\"30.0\" y1=\"328.8\" x2=\"440.0\" y2=\"328.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"305.0\" x2=\"440.0\" y2=\"305.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"309.0\" text-anchor=\"end\">−4</text><line x1=\"30.0\" y1=\"281.2\" x2=\"440.0\" y2=\"281.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"257.5\" x2=\"440.0\" y2=\"257.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"261.5\" text-anchor=\"end\">−2</text><line x1=\"30.0\" y1=\"233.8\" x2=\"440.0\" y2=\"233.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"186.2\" x2=\"440.0\" y2=\"186.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"162.5\" x2=\"440.0\" y2=\"162.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"166.5\" text-anchor=\"end\">2</text><line x1=\"30.0\" y1=\"138.8\" x2=\"440.0\" y2=\"138.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"115.0\" x2=\"440.0\" y2=\"115.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"119.0\" text-anchor=\"end\">4</text><line x1=\"30.0\" y1=\"91.2\" x2=\"440.0\" y2=\"91.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"67.5\" x2=\"440.0\" y2=\"67.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"71.5\" text-anchor=\"end\">6</text><line x1=\"30.0\" y1=\"43.8\" x2=\"440.0\" y2=\"43.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"20.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"black\" stroke-width=\"1.5\"/><polygon points=\"30.0,210.0 30.0,400.0 440.0,400.0 440.0,20.0 440.0,20.0\" fill=\"#8c8c8c\" fill-opacity=\"0.35\" stroke=\"none\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"black\" stroke-width=\"2.2\"/><text x=\"436.0\" y=\"204.0\" text-anchor=\"end\" font-style=\"italic\" font-size=\"14\">x</text><text x=\"241.0\" y=\"32.0\" font-style=\"italic\" font-size=\"14\">y</text><text x=\"230.0\" y=\"225.0\" text-anchor=\"end\" font-style=\"italic\">O</text></svg>",
+    "stem": "The shaded region shown represents the solutions to which inequality?",
+    "choices": {
+      "A": "y ≤ −(1/2)x + 4",
+      "B": "y ≤ (1/2)x + 4",
+      "C": "y ≥ (1/2)x + 4",
+      "D": "y < (1/2)x + 4"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find the inequality whose solutions are the shaded region.\nKey idea: Read the boundary's slope and y-intercept. Solid line: ≤ or ≥; dashed: < or >. Shading above the line means y is greater; below means y is less.\nStep 1: The line is y = (1/2)x + 4 (y-intercept 4, slope 1/2).\nStep 2: The line is solid, so the sign is not strict; the shading is below the line, so y ≤ (1/2)x + 4.\nAnswer: B (y ≤ (1/2)x + 4)\nWhy the other choices are wrong:\nChoice A: This uses the slope with the wrong sign.\nChoice C: This has the sign backward: the shading is on the other side of the line.\nChoice D: A solid line means the points on the line are included, so the sign must include equality.\nTip: Test a point in the shaded region, such as (0, 0) if it is shaded.",
+    "family": "ineq_graph",
+    "id": "alg-094"
+  },
+  {
+    "type": "ineq_system_points_medium",
+    "format": "mcq",
+    "passage": "y ≥ −x + 2\ny > x − 5",
+    "figure": "",
+    "stem": "Which point (x, y) is NOT a solution to the given system of inequalities?",
+    "choices": {
+      "A": "(0, 5)",
+      "B": "(3, 6)",
+      "C": "(6, 1)",
+      "D": "(4, 7)"
+    },
+    "answer": "C",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Medium] [Subject: Math]\nGoal: Find which point (x, y) is NOT a solution to the given system of inequalities.\nKey idea: A solution has to satisfy BOTH inequalities. Put each point into each inequality; a point exactly on a dashed boundary is not a solution, because < and > don't include equal.\nStep 1: Substitute each point into both inequalities: y ≥ −x + 2 and y > x − 5.\nStep 2: Only (6, 1) fails at least one.\nAnswer: C ((6, 1))\nWhy the other choices are wrong:\nChoice A: This point makes both inequalities true.\nChoice B: This point makes both inequalities true.\nChoice D: This point makes both inequalities true.\nTip: For < and >, equal is not enough: a point on a dashed line doesn't count.",
+    "family": "ineq_system_points",
+    "id": "alg-095"
+  },
+  {
+    "type": "ineq_fence_range_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A farmer will use at most 78 yards of fencing to enclose a rectangular pen. One side of the pen is 16 yards long, and the area of the pen must be at least 264 square yards. Which inequality represents the possible lengths x, in yards, of the other side of the pen?",
+    "choices": {
+      "A": "16.5 ≤ x ≤ 23",
+      "B": "16.5 ≤ x ≤ 31",
+      "C": "16.5 < x ≤ 23",
+      "D": "x ≤ 23"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find which inequality represents the possible lengths x, in yards, of the other side of the pen.\nKey idea: Two limits: the fencing (2 × the known side + 2x is at most the fencing) and the area (the known side × x meets the area limit). The possible lengths satisfy both.\nStep 1: Fencing: 2(16) + 2x ≤ 78, so x ≤ 23.\nStep 2: Area: 16x ≥ 264, so x ≥ 16.5.\nStep 3: Together: 16.5 ≤ x ≤ 23.\nAnswer: A (16.5 ≤ x ≤ 23)\nWhy the other choices are wrong:\nChoice B: This counts the 16-yard side only once in the fencing.\nChoice C: This has the wrong kind of inequality at the area limit.\nChoice D: This leaves out the area limit.\nTip: Watch whether the limit says 'at least' (≥) or 'more than' (>).",
+    "family": "ineq_fence_range",
+    "id": "alg-096"
+  },
+  {
+    "type": "ineq_system_graph_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 420\" width=\"460\" height=\"420\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"y versus x\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"30.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"55.6\" y1=\"400.0\" x2=\"55.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"81.2\" y1=\"400.0\" x2=\"81.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"78.2\" y=\"226.0\" text-anchor=\"end\">−6</text><line x1=\"106.9\" y1=\"400.0\" x2=\"106.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"132.5\" y1=\"400.0\" x2=\"132.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"129.5\" y=\"226.0\" text-anchor=\"end\">−4</text><line x1=\"158.1\" y1=\"400.0\" x2=\"158.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"183.8\" y1=\"400.0\" x2=\"183.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"180.8\" y=\"226.0\" text-anchor=\"end\">−2</text><line x1=\"209.4\" y1=\"400.0\" x2=\"209.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"260.6\" y1=\"400.0\" x2=\"260.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"286.2\" y1=\"400.0\" x2=\"286.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"283.2\" y=\"226.0\" text-anchor=\"end\">2</text><line x1=\"311.9\" y1=\"400.0\" x2=\"311.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"337.5\" y1=\"400.0\" x2=\"337.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"334.5\" y=\"226.0\" text-anchor=\"end\">4</text><line x1=\"363.1\" y1=\"400.0\" x2=\"363.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"388.8\" y1=\"400.0\" x2=\"388.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"385.8\" y=\"226.0\" text-anchor=\"end\">6</text><line x1=\"414.4\" y1=\"400.0\" x2=\"414.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"440.0\" y1=\"400.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"440.0\" y2=\"400.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"376.2\" x2=\"440.0\" y2=\"376.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"352.5\" x2=\"440.0\" y2=\"352.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"356.5\" text-anchor=\"end\">−6</text><line x1=\"30.0\" y1=\"328.8\" x2=\"440.0\" y2=\"328.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"305.0\" x2=\"440.0\" y2=\"305.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"309.0\" text-anchor=\"end\">−4</text><line x1=\"30.0\" y1=\"281.2\" x2=\"440.0\" y2=\"281.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"257.5\" x2=\"440.0\" y2=\"257.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"261.5\" text-anchor=\"end\">−2</text><line x1=\"30.0\" y1=\"233.8\" x2=\"440.0\" y2=\"233.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"186.2\" x2=\"440.0\" y2=\"186.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"162.5\" x2=\"440.0\" y2=\"162.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"166.5\" text-anchor=\"end\">2</text><line x1=\"30.0\" y1=\"138.8\" x2=\"440.0\" y2=\"138.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"115.0\" x2=\"440.0\" y2=\"115.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"119.0\" text-anchor=\"end\">4</text><line x1=\"30.0\" y1=\"91.2\" x2=\"440.0\" y2=\"91.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"67.5\" x2=\"440.0\" y2=\"67.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"71.5\" text-anchor=\"end\">6</text><line x1=\"30.0\" y1=\"43.8\" x2=\"440.0\" y2=\"43.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"20.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"black\" stroke-width=\"1.5\"/><polygon points=\"30.0,400.0 337.5,400.0 200.8,20.0 30.0,20.0\" fill=\"#8c8c8c\" fill-opacity=\"0.35\" stroke=\"none\"/><polygon points=\"30.0,400.0 440.0,400.0 440.0,305.0 132.5,20.0 30.0,20.0\" fill=\"#8c8c8c\" fill-opacity=\"0.35\" stroke=\"none\"/><line x1=\"200.8\" y1=\"20.0\" x2=\"337.5\" y2=\"400.0\" stroke=\"black\" stroke-width=\"2.2\"/><line x1=\"132.5\" y1=\"20.0\" x2=\"440.0\" y2=\"305.0\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><text x=\"436.0\" y=\"204.0\" text-anchor=\"end\" font-style=\"italic\" font-size=\"14\">x</text><text x=\"241.0\" y=\"32.0\" font-style=\"italic\" font-size=\"14\">y</text><text x=\"230.0\" y=\"225.0\" text-anchor=\"end\" font-style=\"italic\">O</text></svg>",
+    "stem": "Which point (x, y) is a solution to the system of inequalities shown?",
+    "choices": {
+      "A": "(−1, 5)",
+      "B": "(−1, 6)",
+      "C": "(5, −6)",
+      "D": "(1, −3)"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find which point (x, y) is a solution to the system of inequalities shown.\nKey idea: Solutions to the system are in the region where both shadings overlap (the darkest part). Points on a solid boundary count; points on a dashed boundary don't.\nStep 1: The solutions are where both shaded regions overlap: y ≤ −3x + 4 and y < −x + 4.\nStep 2: Points on the dashed line are not included. Only (1, −3) is in the overlap.\nAnswer: D ((1, −3))\nWhy the other choices are wrong:\nChoice A: This point is on the dashed line, which is not part of the solution.\nChoice B: This point is in only the region shaded for the solid line.\nChoice C: This point is in only the region shaded for the dashed line.\nTip: Test the point in both inequalities.",
+    "family": "ineq_system_graph",
+    "id": "alg-097"
+  },
+  {
+    "type": "ineq_max_word_easy",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "Jamal has $45 to spend at an arcade. Admission costs $12, and each game costs $2.50. What is the greatest number of games Jamal can play?",
+    "choices": {
+      "A": "3",
+      "B": "13",
+      "C": "14",
+      "D": "18"
+    },
+    "answer": "B",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Easy] [Subject: Math]\nGoal: Find the greatest number of games Jamal can play.\nKey idea: Fixed cost + (cost per item × items) ≤ budget. Solve for the number of items and round DOWN, because going over the budget isn't allowed.\nStep 1: 12 + 2.50n ≤ 45, so 2.50n ≤ 33 and n ≤ 13.2.\nStep 2: n must be a whole number, so the greatest is 13.\nAnswer: B (13)\nWhy the other choices are wrong:\nChoice A (3): This adds the 12 to the cost of each one.\nChoice C (14): This rounds 13.2 up, but then the total is over the limit.\nChoice D (18): This leaves out the 12 at the start.\nTip: Check your answer and the next whole number: the answer should work, the next one shouldn't.",
+    "family": "ineq_max_word",
+    "id": "alg-098"
+  },
+  {
+    "type": "ineq_setup_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "",
+    "stem": "A caterer charges a $75 booking fee plus $12 for each guest. A family wants the total cost to be at least $400 and at most $750. Which inequality represents the possible numbers of guests, x?",
+    "choices": {
+      "A": "400 ≤ 75 + 12x ≤ 750",
+      "B": "400 ≤ 12x ≤ 750",
+      "C": "400 ≤ 12 + 75x ≤ 750",
+      "D": "325 ≤ 75 + 12x ≤ 675"
+    },
+    "answer": "A",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find which inequality represents the possible numbers of guests, x.\nKey idea: A range like 'at least 400 and at most 750' becomes one compound inequality: 400 ≤ (fixed part + rate × x) ≤ 750.\nStep 1: The total cost is 75 + 12x.\nStep 2: At least 400 and at most 750: 400 ≤ 75 + 12x ≤ 750.\nAnswer: A (400 ≤ 75 + 12x ≤ 750)\nWhy the other choices are wrong:\nChoice B: This leaves out the $75 booking fee.\nChoice C: This swaps the fee and the cost per guest.\nChoice D: This subtracts the fee from the limits as well.\nTip: 'At most' = no more than = ≤. 'At least' = no less than = ≥.",
+    "family": "ineq_setup",
+    "id": "alg-099"
+  },
+  {
+    "type": "ineq_graph_hard",
+    "format": "mcq",
+    "passage": "",
+    "figure": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 420\" width=\"460\" height=\"420\" font-family=\"Georgia, serif\" font-size=\"12\" role=\"img\" aria-label=\"y versus x\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"30.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"55.6\" y1=\"400.0\" x2=\"55.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"81.2\" y1=\"400.0\" x2=\"81.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"78.2\" y=\"226.0\" text-anchor=\"end\">−6</text><line x1=\"106.9\" y1=\"400.0\" x2=\"106.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"132.5\" y1=\"400.0\" x2=\"132.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"129.5\" y=\"226.0\" text-anchor=\"end\">−4</text><line x1=\"158.1\" y1=\"400.0\" x2=\"158.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"183.8\" y1=\"400.0\" x2=\"183.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"180.8\" y=\"226.0\" text-anchor=\"end\">−2</text><line x1=\"209.4\" y1=\"400.0\" x2=\"209.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"260.6\" y1=\"400.0\" x2=\"260.6\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"286.2\" y1=\"400.0\" x2=\"286.2\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"283.2\" y=\"226.0\" text-anchor=\"end\">2</text><line x1=\"311.9\" y1=\"400.0\" x2=\"311.9\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"337.5\" y1=\"400.0\" x2=\"337.5\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"334.5\" y=\"226.0\" text-anchor=\"end\">4</text><line x1=\"363.1\" y1=\"400.0\" x2=\"363.1\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"388.8\" y1=\"400.0\" x2=\"388.8\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"385.8\" y=\"226.0\" text-anchor=\"end\">6</text><line x1=\"414.4\" y1=\"400.0\" x2=\"414.4\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"440.0\" y1=\"400.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"400.0\" x2=\"440.0\" y2=\"400.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"376.2\" x2=\"440.0\" y2=\"376.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"352.5\" x2=\"440.0\" y2=\"352.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"356.5\" text-anchor=\"end\">−6</text><line x1=\"30.0\" y1=\"328.8\" x2=\"440.0\" y2=\"328.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"305.0\" x2=\"440.0\" y2=\"305.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"309.0\" text-anchor=\"end\">−4</text><line x1=\"30.0\" y1=\"281.2\" x2=\"440.0\" y2=\"281.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"257.5\" x2=\"440.0\" y2=\"257.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"261.5\" text-anchor=\"end\">−2</text><line x1=\"30.0\" y1=\"233.8\" x2=\"440.0\" y2=\"233.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"186.2\" x2=\"440.0\" y2=\"186.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"162.5\" x2=\"440.0\" y2=\"162.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"166.5\" text-anchor=\"end\">2</text><line x1=\"30.0\" y1=\"138.8\" x2=\"440.0\" y2=\"138.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"115.0\" x2=\"440.0\" y2=\"115.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"119.0\" text-anchor=\"end\">4</text><line x1=\"30.0\" y1=\"91.2\" x2=\"440.0\" y2=\"91.2\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"67.5\" x2=\"440.0\" y2=\"67.5\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><text x=\"229.0\" y=\"71.5\" text-anchor=\"end\">6</text><line x1=\"30.0\" y1=\"43.8\" x2=\"440.0\" y2=\"43.8\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"20.0\" x2=\"440.0\" y2=\"20.0\" stroke=\"#cfcfcf\" stroke-width=\"1\"/><line x1=\"30.0\" y1=\"210.0\" x2=\"440.0\" y2=\"210.0\" stroke=\"black\" stroke-width=\"1.5\"/><line x1=\"235.0\" y1=\"400.0\" x2=\"235.0\" y2=\"20.0\" stroke=\"black\" stroke-width=\"1.5\"/><polygon points=\"422.9,400.0 440.0,400.0 440.0,20.0 149.6,20.0\" fill=\"#8c8c8c\" fill-opacity=\"0.35\" stroke=\"none\"/><line x1=\"149.6\" y1=\"20.0\" x2=\"422.9\" y2=\"400.0\" stroke=\"black\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/><text x=\"436.0\" y=\"204.0\" text-anchor=\"end\" font-style=\"italic\" font-size=\"14\">x</text><text x=\"241.0\" y=\"32.0\" font-style=\"italic\" font-size=\"14\">y</text><text x=\"230.0\" y=\"225.0\" text-anchor=\"end\" font-style=\"italic\">O</text></svg>",
+    "stem": "The shaded region shown represents the solutions to which inequality?",
+    "choices": {
+      "A": "−3x − 2y ≤ −6",
+      "B": "−3x − 2y > −6",
+      "C": "−3x − 2y ≥ −6",
+      "D": "−3x − 2y < −6"
+    },
+    "answer": "D",
+    "explanation": "[Domain: Algebra] [Skill: Linear inequalities in one or two variables] [Difficulty: Hard] [Subject: Math]\nGoal: Find the inequality whose solutions are the shaded region.\nKey idea: Solve each choice for y first. Dividing by a negative y-coefficient flips the inequality sign. Then match the boundary, solid or dashed, and the side that is shaded.\nStep 1: The line is y = −(3/2)x + 3 (y-intercept 3, slope −3/2).\nStep 2: The line is dashed, so the sign is strict; the shading is above the line, so y > −(3/2)x + 3.\nStep 3: Written in standard form, that is −3x − 2y < −6 (the sign flips because the y-coefficient is negative).\nAnswer: D (−3x − 2y < −6)\nWhy the other choices are wrong:\nChoice A: A dashed line means the points on the line are not included, so the sign must be strict.\nChoice B: This does not flip the sign when dividing by a negative number.\nChoice C: This has the sign backward and the wrong kind of line.\nTip: Test a point in the shaded region, such as (0, 0) if it is shaded.",
+    "family": "ineq_graph",
+    "id": "alg-100"
+  }
+]
