@@ -424,6 +424,12 @@ construction" until their banks exist.
   540 solver calls, roughly $0.50 at Nov 2026 prices. Then upload `runs/algebra-500/questions.json` on the portal's
   Practice page (bank uploads take up to 2,000 questions). `tests/test_meza_reword.py` checks the locking with fake
   writers (a good one, one that drops a number, one that moves a marker, broken JSON, and a solver that disagrees).
+- **First AI run of the 400 (Nov 29, on Sebastian's Mac via `build_algebra_500.command`):** 126 of 129 word problems
+  reworded (12 attempts caught: numbers moved or changed, or the blind solver disagreed). Review of every limit-word
+  change: 12 were faithful ("at most" -> "no more than", "less than" -> "stay under"), but 2 `tradeoff` items turned
+  "has a budget of $480" into "can spend at most $480" next to an equation with "= 480". Those two were put back to the
+  template wording before upload. → rewording may no longer add a limit or comparison word the original setup didn't
+  have (`added_limit`). The math, answers, and choices of all 400 matched the code-built version exactly.
 - `tests/test_meza_bank.py` checks the spread, the ids, and that every question can be graded by code.
 - **Explanations (Sebastian, Nov 29).** He wanted detailed explanations of why the right answer is right and why each
   wrong answer is wrong, written once with AI and then filled in by code so the bank never depends on AI. →

@@ -74,6 +74,20 @@ def _is_math(tok: str) -> bool:
     )
 
 
+# Words that set a limit or a comparison. Rewording may restate one ("at most" -> "no more than") but may not add one
+# the plan didn't have: "a budget of $480" -> "can spend at most $480" contradicts an equation with "= 480" (seen in the
+# first 400-question run, Nov 29).
+LIMIT_WORDS = re.compile(
+    r"\b(at most|at least|no more than|no less than|maximum|minimum|limit|under|up to|more than|less than|fewer than|"
+    r"greater than|exceed\w*|over|below|above)\b",
+    re.I,
+)
+
+
+def added_limit(before: str, after: str) -> bool:
+    return bool(LIMIT_WORDS.search(after)) and not LIMIT_WORDS.search(before)
+
+
 def split_question(stem: str) -> tuple[str, str]:
     """(setup, question): the question is the last sentence, which ends with '?'."""
     parts = re.split(r"(?<=[.!?])\s+(?=[A-Z])", stem.strip())
@@ -160,6 +174,8 @@ class Reworder:
                 continue
             if numbers_in(got) != loose:
                 problems.append(f"numbers {numbers_in(got)} must be exactly {loose}, in order")
+            if added_limit(setup, got):
+                problems.append("the rewording adds a limit (like 'at most') that the original doesn't have")
             new_setup = restore(got, spans)
             if new_setup is None:
                 problems.append("a math marker was dropped, repeated, or moved")

@@ -96,3 +96,12 @@ def test_bank_extends_without_touching_existing_questions():
         1 for r in new if r["stem"].startswith("Here is the situation.")
     )  # only reworded stems differ from the template fingerprint; the math never repeats
     assert any(r["stem"].startswith("Here is the situation.") for r in new)
+
+
+def test_rewording_cannot_add_a_limit():
+    assert rw.added_limit("A caterer has a budget of $480 for meat.", "A caterer can spend at most $480 on meat.")
+    assert not rw.added_limit("An elevator can carry at most 1,120 pounds.", "An elevator is rated for no more than 1,120 pounds.")
+    item = next(make(f, lv, 2) for f, lv in CASES if f == "tradeoff")
+    stem = item.stem
+    sneaky = lambda p: json.dumps({"setup": masked_setup(p).replace("has a budget of", "can spend at most")})
+    assert "has a budget of" in stem and not rw.Reworder(sneaky).tell(item) and item.stem == stem
