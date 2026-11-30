@@ -20,6 +20,9 @@ Update it in the same pull request whenever you add a rule or change how somethi
 | `meza_context.txt` | The item-writing rulebook the writer model follows. |
 | `meza_export.py` | Builds `review.html` and `questions.csv` for human review. |
 | `meza_math.py` | Math questions built in code: numbers, answer, and wrong choices are computed, so every key is right. `python meza_math.py run --count 12` writes `runs/math-<date_time>/` with review.html and makes no API calls (template stories); `--ai-stories` lets the writer model word the word problems (uses credits); `--families linear_rate`. See "Math" below. |
+| `meza_bank.py` | Builds a fixed question bank for the portal. `python meza_bank.py algebra --count 100 --seed 2026 --out runs/algebra-bank` = 100 Algebra questions, 20 per skill, every type, no API calls. Upload its `questions.json` on the portal's Practice page. See "Question banks" below. |
+| `meza_explain.py` | Math explanations built by code from a template per question type: Goal (the golden rule), Key idea, numbered steps, Answer, why each wrong choice is wrong (grid-ins: common wrong answers), Tip. Written once; every question fills in its own numbers, so no AI or API credits are needed. See "Explanations" below. |
+| `meza_reword.py` | AI rewording for word problems built from templates (the families without a `story` plan): only the setup is reworded, equations/functions/variables are locked behind markers, every number must stay in order, a blind solver must agree, else the template wording stays. Used by `meza_bank.py --ai-stories`. |
 | `data/meza_vocab_bank.json` | 1,961 unique words merged from three public Anki decks Sebastian chose (words and parts of speech only), tiered by word frequency: 1,069 advanced, 691 mid, 201 common; 103 flagged as having a second meaning (used for underlined-word items). |
 
 Run tests with `pytest` (no network). Offline smoke run: `python meza_satgen.py run --offline --count 6`.
@@ -392,6 +395,47 @@ asking," Desmos tips) and example questions he described.
   batches, to save API credits; test changes offline). First runs: 15 of 16 stories passed on the
   first try. Runs: `runs/math-first`, `runs/math-stories`.
 
+## Question banks for the portal (Sebastian, Nov 29)
+
+Students practice from a fixed bank in the portal (Practice > Algebra), not from questions generated on the spot:
+the generator makes the questions ahead of time, an admin uploads them into the bank, and the bank is assigned to
+students. The portal checks answers with code (the key for multiple choice; any equal fraction or decimal for
+grid-ins, as the SAT accepts them), never with AI. Only Algebra is open; the other seven domains show as "under
+construction" until their banks exist.
+
+- `meza_bank.py algebra` builds the bank from `meza_math.py`: the same number per skill (100 -> 20 each for the five
+  Algebra skills), every type in a skill before any repeats, difficulty spread about 30/40/30 easy/medium/hard and
+  varied within each type, 25% grid-in (chosen among types that allow it at that level), no two questions with the
+  same text. Each question gets an id (`alg-001`) that the portal keeps, so re-uploading a bank updates questions
+  in place instead of duplicating them.
+- The first bank (100 questions, seed 2026) is tracked in `banks/algebra.json`; a copy ships with the portal as its
+  starter Algebra bank.
+- **Growing the bank to 500 with AI-worded stories (Sebastian, Nov 29).** He wants 400 more Algebra questions, with AI
+  varying the word problems but the concepts (the math) unchanged. → `python meza_bank.py algebra --extend
+  banks/algebra.json --count 400 --seed 2027 --ai-stories --out runs/algebra-500`: the existing questions stay as they
+  are (same ids, so students keep their answers), new ids continue (alg-101 to alg-500), and no new question repeats
+  the math of any existing one (judged before rewording). The 400 split 80 per skill and cover all 63 types. With
+  `--ai-stories`, word problems are reworded by the writer model (Sonnet): the ~16 with a `story` plan through
+  `meza_math.Story`, and the ~113 other word problems through `meza_reword.Reworder` (setup only; the exact question
+  is added back by code; equations, function names, and variable letters are locked behind ⟦n⟧ markers that must
+  come back exactly once and in order; every other number must appear exactly once, in order; a blind solver (Haiku)
+  must agree 2 of 3 times; otherwise the template wording stays). The other ~270 questions (equations, graphs,
+  tables) use no API. `--estimate` counts the calls without making any. Estimated cost for 400: about 180 writer and
+  540 solver calls, roughly $0.50 at Nov 2026 prices. Then upload `runs/algebra-500/questions.json` on the portal's
+  Practice page (bank uploads take up to 2,000 questions). `tests/test_meza_reword.py` checks the locking with fake
+  writers (a good one, one that drops a number, one that moves a marker, broken JSON, and a solver that disagrees).
+- `tests/test_meza_bank.py` checks the spread, the ids, and that every question can be graded by code.
+- **Explanations (Sebastian, Nov 29).** He wanted detailed explanations of why the right answer is right and why each
+  wrong answer is wrong, written once with AI and then filled in by code so the bank never depends on AI. →
+  `meza_explain.py` holds a Key idea and a Tip for every family (by level where the method changes; Claude wrote them
+  once in chat) and builds every math explanation the same way: `Goal:` (what the question asks for, read from the
+  stem; "(not just x)" when it asks for an expression), `Key idea:`, `Step 1:`..., `Answer:`, `Why the other choices
+  are wrong:` with one `Choice X (value): ...` line per wrong choice from the family's named mistakes, or for grid-ins
+  `Common wrong answers:` with the three most common mistakes and their values, then `Tip:`. Explanations draw no
+  random numbers, so rebuilding the bank with the same seed changes only the explanations and the portal updates the
+  questions in place (same ids). `tests/test_meza_explain.py` checks every family and level. A new family needs an
+  entry in IDEAS and TIPS (the test fails without one).
+
 ## Source rule (Sebastian, Nov 24; do not break)
 
 Allowed as source or training material, and nothing else:
@@ -443,7 +487,8 @@ Audit decisions (Nov 24):
 
 - Math: solving a formula for one variable ("A = ½h(b + c); which equation gives h?") belongs with Advanced Math
   (equivalent expressions), per Sebastian; build it there.
-- Math: graphs need image support in the portal when questions move there (the review page shows the SVG).
+- Math: the portal shows graphs from the `figure` SVG (as an image) and tables from markdown, so no extra work is needed
+  there for new families that use either.
 - Math: the rest of Algebra from his deck (absolute value, function notation and composite functions), then the
   other math domains. He describes question types; Claude builds them in code and tests offline
   (no API batches).
