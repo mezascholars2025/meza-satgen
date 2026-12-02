@@ -10,7 +10,8 @@ Update it in the same pull request whenever you add a rule or change how somethi
   key hidden, confirms any key change, and removes near-duplicates. **Don't edit `src/satgen/`.** Pull upstream
   fixes with `git fetch upstream && git merge upstream/main`.
 - Everything Meza-specific lives in the `meza_*` files, `data/meza_vocab_bank.json`, and `tests/test_meza_quality.py`.
-- Scope right now: **Reading and Writing**, and **Math, starting with Algebra** (`meza_math.py`, Nov 25).
+- Scope right now: **Reading and Writing**, and **Math: Algebra** (`meza_math.py`, Nov 25) and **Advanced Math**
+  (`meza_advmath.py`, Dec 2).
 
 | File | What it does |
 |---|---|
@@ -395,6 +396,34 @@ asking," Desmos tips) and example questions he described.
   batches, to save API credits; test changes offline). First runs: 15 of 16 stories passed on the
   first try. Runs: `runs/math-first`, `runs/math-stories`.
 
+## Advanced Math (Sebastian, Dec 1-2)
+
+Same method as Algebra: Sebastian describes question types; each is built in code with a computed key and wrong choices
+from named mistakes, tested offline. The families live in `meza_advmath.py`, which registers them into `meza_math`
+(`FAMILIES`, `FAMILY_LEVELS`, `DOMAIN_OF`); `MathItem.domain` tags explanations "[Domain: Advanced Math]".
+`python meza_math.py run --domain advanced-math` builds only these; `meza_bank.py algebra` skips them, so the Algebra bank
+rebuilds identically (checked after every batch). His own "501 Advanced Math Questions.pdf" is commercial prep
+material and was not used (source rule).
+
+- **Nonlinear functions (23):** rectangle_model, exp_percent, exp_crossings, scaled_input, exp_word_model,
+  graph_intercept_meaning, graph_point_meaning, table_combo, translate_function, func_extreme, func_y_intercept,
+  revenue_max, func_in_equation, model_feature_meaning, vertex_meaning, sequence_nth, exp_letter, table_to_function,
+  two_letter_exp, extreme_x_domain, graph_to_table, monthly_growth, shift_through_point.
+- **Nonlinear equations and systems (17):** integer_pair, quad_letter_intercept, rectangle_area_solve,
+  quad_no_solution_letter, solve_in_terms, quad_expression_value, quad_formula_root, curve_intersection,
+  system_letter_solution, which_quad_property, factored_solution, abs_equation, sum_product_solutions,
+  quad_rearrange_solution, system_graph_choice, graph_f_equals_g, factor_out_letter.
+- **Equivalent expressions (7):** equiv_expression (distribute and combine; exponent rules with several letters;
+  adding fractions), factor_letter ("one factor is x + k: the least/greatest k"; hard: all integer pairs for k = p + q),
+  identity_constants ("true for all x": match coefficients; medium asks a + b because ab is printed),
+  poly_subtract, factor_patterns, solve_formula (the "A = ½h(b + c), solve for h" item from Open next steps),
+  poly_division (factor theorem, remainder theorem, synthetic division).
+- `graph_svg(curves=...)` draws curves (sampled, cut at the grid edge); `_panel_grid` draws four labeled graphs for
+  graph choices. Grid-ins with a non-whole answer use `spr_decimal` (shown as a decimal, as students would enter it).
+- `exp_crossings` can only key A or B (0/1/2/3 crossings, never 3 with these shapes), so it is exempt from the
+  three-letter spread test (`TWO_LETTER_FAMILIES`).
+- Review rounds 1-5 were published as artifacts for Sebastian; he approved the direction ("look great").
+
 ## Question banks for the portal (Sebastian, Nov 29)
 
 Students practice from a fixed bank in the portal (Practice > Algebra), not from questions generated on the spot:
@@ -485,8 +514,7 @@ Audit decisions (Nov 24):
 
 ## Open next steps
 
-- Math: solving a formula for one variable ("A = ½h(b + c); which equation gives h?") belongs with Advanced Math
-  (equivalent expressions), per Sebastian; build it there.
+- Math: an Advanced Math bank for the portal (`meza_bank.py advanced-math`) and opening that practice domain.
 - Math: the portal shows graphs from the `figure` SVG (as an image) and tables from markdown, so no extra work is needed
   there for new families that use either.
 - Math: the rest of Algebra from his deck (absolute value, function notation and composite functions), then the

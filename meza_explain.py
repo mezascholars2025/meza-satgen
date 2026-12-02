@@ -497,7 +497,37 @@ IDEAS: dict[str, str | dict[str, str]] = {
     "graph_f_equals_g": "f(a) = g(a) asks where the two graphs meet: set f(x) = g(x) and solve; a is an x-value of an "
     "intersection point.",
     "factor_out_letter": "Move every term with the letter you want to one side and everything else to the other, factor "
-    "that letter out, then divide by what is left in the parentheses.",
+    "that letter out, then divide by what is left in the parentheses.",    # --- Equivalent expressions
+    "equiv_expression": {
+        "easy": "Distribute each outside term to every term inside its parentheses (a minus sign in front flips every "
+        "sign), then combine like terms: the same letters with the same exponents.",
+        "medium": "Power of a power: multiply exponents. Dividing the same base: subtract exponents. Numbers in front "
+        "are raised to the power and divided like any other numbers.",
+        "hard": "To add fractions, use a common denominator: multiply each top by the other fraction's denominator, then "
+        "add the tops over the product of the denominators.",
+    },
+    "factor_letter": {
+        "easy": "Factor the quadratic: two numbers that multiply to c and add to b. Each factor x + k gives one possible "
+        "k.",
+        "medium": "Factor the quadratic (with a ≠ 1, look for two numbers that multiply to a·c and add to b), then match "
+        "the factor with the form given.",
+        "hard": "(x + p)(x + q) = x² + (p + q)x + pq. The constant fixes pq; list the integer pairs and their sums to "
+        "find the greatest or least k = p + q.",
+    },
+    "identity_constants": "Equal for all values of x means the two sides are the same expression: multiply out, then "
+    "match the x² terms, the x-terms, and the constants. (A shortcut for a + b + c is plugging in x = 1.)",
+    "poly_subtract": "A minus sign in front of parentheses flips the sign of every term inside (and a number in front "
+    "multiplies every term). Then combine like terms.",
+    "factor_patterns": "Know the patterns: a² − b² = (a + b)(a − b); (a ± b)² = a² ± 2ab + b²; a³ + b³ = "
+    "(a + b)(a² − ab + b²); a³ − b³ = (a − b)(a² + ab + b²).",
+    "solve_formula": "Undo the formula step by step, in reverse order, doing the same thing to both sides, until the "
+    "letter you want is alone. Undo a square with a square root and a fraction by multiplying.",
+    "poly_division": {
+        "easy": "x − k is a factor of p(x) exactly when p(k) = 0.",
+        "medium": "The remainder when p(x) is divided by x − k is p(k) (or the last number of the synthetic division).",
+        "hard": "Synthetic division: list every coefficient (0 for a missing power), bring down, multiply by k, add; the "
+        "bottom row is the quotient, one degree lower, and the last number is the remainder.",
+    },
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -620,7 +650,13 @@ TIPS: dict[str, str | dict[str, str]] = {
     "quad_rearrange_solution": "Desmos: type the whole equation; it draws a vertical line at each solution.",
     "system_graph_choice": "Cross out a graph as soon as one feature is wrong.",
     "graph_f_equals_g": "Desmos: graph both and click where they cross.",
-    "factor_out_letter": "Check: pick numbers for the other letters, solve, and test each choice.",
+    "factor_out_letter": "Check: pick numbers for the other letters, solve, and test each choice.",    "equiv_expression": "Desmos check: graph the original and a choice; equivalent expressions give the same graph.",
+    "factor_letter": "Desmos: graph the quadratic; a factor x + k means a zero at x = −k.",
+    "identity_constants": "Plug in easy values of x (0 and 1) on both sides to get quick equations for the letters.",
+    "poly_subtract": "Rewrite the subtraction as adding the opposite of every term before combining.",
+    "factor_patterns": "Check by multiplying your answer back out.",
+    "solve_formula": "Check: pick numbers, find the letter from the formula, and test each choice.",
+    "poly_division": "Desmos: graph p(x); it crosses the x-axis at x = k exactly when x − k is a factor.",
 }
 
 

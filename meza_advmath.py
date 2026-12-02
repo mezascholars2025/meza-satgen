@@ -572,8 +572,9 @@ def poly_division(rng: random.Random, level: str, fmt: str) -> MathItem:
         cs = expand([1, -k], [1, u, v])
         key = poly([1, u, v])
         pool = [
-            (poly(synthetic(cs, -k)[0]), f"this uses {num(-k)}; for {mm.lin(1, -k)}, divide with k = {num(k)}"),
-            (poly(synthetic(cs, k, subtract=True)[0]), "this subtracts instead of adding in each column"),
+            (poly(synthetic(cs, -k)[0]), f"this uses {num(-k)} (or subtracts in each column); for {mm.lin(1, -k)}, "
+             f"divide with k = {num(k)} and add"),
+            (poly(cs[:3]), "this drops the last term instead of dividing"),
             (poly([1, u, v, 0]), "this starts the quotient at the same power as p(x); it is one degree lower"),
         ]
         if 0 in cs[1:]:
@@ -581,7 +582,13 @@ def poly_division(rng: random.Random, level: str, fmt: str) -> MathItem:
             row, _ = synthetic(short, k)
             pool.append((poly(row + [0] * (3 - len(row))) if len(row) < 3 else poly(row),
                          "this leaves out the 0 for the missing power, so every column after it shifts"))
-        if _distinct(key, pool) and all(c != 0 for c in cs[:1]):
+        seen, kept = {key}, []
+        for t_, w in pool:
+            if t_ not in seen:
+                seen.add(t_)
+                kept.append((t_, w))
+        pool = kept
+        if len(pool) >= 3:
             break
     stem = (f"The polynomial p is defined by p(x) = {poly(cs)}. Which of the following is the quotient when p(x) is "
             f"divided by {mm.lin(1, -k)}?")
@@ -4034,6 +4041,272 @@ def factor_out_letter(rng: random.Random, level: str, fmt: str) -> MathItem:
     return item
 
 
+# ============================================================================= Equivalent expressions (Sebastian, Dec 2)
+
+_SUP = str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
+
+
+def powr(var: str, e) -> str:
+    """powr('x', 5) -> 'x⁵'; powr('x', 1) -> 'x'; powr('x', 0) -> ''; powr('x', Fraction(3, 2)) -> 'x^(3/2)'."""
+    e = Fraction(e)
+    if e == 0:
+        return ""
+    if e == 1:
+        return var
+    if e.denominator == 1:
+        return var + str(int(e)).translate(_SUP)
+    return f"{var}^({num(e).replace(MINUS, '-')})".replace("-", MINUS)
+
+
+def mono2(c, ea, eb, a="a", b="b") -> str:
+    """A monomial in two letters: mono2(6, 1, 2) -> '6ab²'."""
+    body = powr(a, ea) + powr(b, eb)
+    if not body:
+        return num(c)
+    return (MINUS if c < 0 else "") + ("" if abs(c) == 1 else num(abs(c))) + body
+
+
+def poly2(terms, a="a", b="b") -> str:
+    """Sum of (coef, ea, eb) terms, in the given order, zeros dropped."""
+    out = ""
+    for c, ea, eb in terms:
+        if c == 0:
+            continue
+        t = mono2(abs(c), ea, eb, a, b)
+        out += (MINUS if c < 0 else "") + t if not out else (f" {MINUS} " if c < 0 else " + ") + t
+    return out or "0"
+
+
+def equiv_expression(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: 'which expression is equivalent?' with several letters, exponents, roots, and fractions. Easy:
+    distribute with two letters, 3a(2b − a) − a(b − 4a). Medium: exponent rules, (x³y²)⁴/(x⁵y), including a power of a
+    power. Hard: add two fractions, 2/(x − 1) + 3/(x + 2), or simplify a rational expression."""
+    if level == "easy":
+        a, b = rng.choice([("a", "b"), ("x", "y"), ("m", "n")])
+        while True:
+            p, q, r = rng.randint(2, 5), rng.randint(1, 6), rng.choice(nz(-3, 3))
+            u, v, w = rng.randint(1, 4), rng.randint(1, 5), rng.choice(nz(-5, 5))
+            # p·a(q·b + r·a) − u·a(v·b + w·a) = (pr − uw) a² + (pq − uv) ab
+            A2, AB = p * r - u * w, p * q - u * v
+            if A2 and AB and len({A2, AB}) == 2:
+                break
+        expr = f"{p}{a}({mono2(q, 0, 1, a, b)}{signed(r).replace(num(abs(r)), (num(abs(r)) if abs(r) != 1 else '')) }{a}) {MINUS} {u if u > 1 else ''}{a}({mono2(v, 0, 1, a, b)}{signed(w).replace(num(abs(w)), (num(abs(w)) if abs(w) != 1 else ''))}{a})"
+        key = poly2([(A2, 2, 0), (AB, 1, 1)], a, b)
+        pool = [(poly2([(p * r + u * w, 2, 0), (p * q + u * v, 1, 1)], a, b), "this doesn't distribute the minus sign to "
+                 "both terms in the second group"),
+                (poly2([(p * r - u * w, 2, 0), (p * q + u * v, 1, 1)], a, b), f"this distributes the minus sign to only the "
+                 "first term in the second group"),
+                (poly2([(p * r + u * w, 2, 0), (p * q - u * v, 1, 1)], a, b), "this distributes the minus sign to only the "
+                 "last term in the second group"),
+                (poly2([(r - w, 2, 0), (q - v, 1, 1)], a, b), "this forgets to multiply by the numbers in front")]
+        steps = [f"Distribute: {p}{a}({mono2(q, 0, 1, a, b)}{signed(r)}{a}) = {poly2([(p * q, 1, 1), (p * r, 2, 0)], a, b)} and "
+                 f"{MINUS}{u if u > 1 else ''}{a}({mono2(v, 0, 1, a, b)}{signed(w)}{a}) = "
+                 f"{poly2([(-u * v, 1, 1), (-u * w, 2, 0)], a, b)}.",
+                 f"Combine like terms: {key}."]
+    elif level == "medium":
+        x, y = rng.choice([("x", "y"), ("a", "b"), ("p", "q")])
+        while True:
+            e1, e2, k = rng.randint(1, 5), rng.randint(1, 5), rng.randint(2, 4)
+            d1, d2 = rng.randint(1, 8), rng.randint(1, 6)
+            X, Y = e1 * k - d1, e2 * k - d2
+            if X > 0 and Y >= 0 and e1 != e2 and (X, Y) != (e1 + k - d1, e2 + k - d2):
+                break
+        c = rng.choice([1, 2, 3])
+        num_c = c ** k
+        den_c = rng.choice([v for v in (1, 2, 3, 4, 6, 9, 8, 16) if num_c % v == 0])
+        top = f"({'' if c == 1 else c}{powr(x, e1)}{powr(y, e2)})" + str(k).translate(_SUP)
+        bot = f"{'' if den_c == 1 else den_c}{powr(x, d1)}{powr(y, d2)}"
+        expr = f"{top}/({bot})" if den_c > 1 or (d1 and d2) else f"{top}/{bot}"
+        coef = Fraction(num_c, den_c)
+
+        def m2(cf, ex, ey):
+            return mono2(cf, ex, ey, x, y) if cf.denominator == 1 else f"{num(cf)}{powr(x, ex)}{powr(y, ey)}"
+
+        key = m2(coef, X, Y)
+        pool = [(m2(coef, e1 + k - d1, e2 + k - d2), f"this adds the outside exponent {k} instead of multiplying "
+                 f"(a power of a power multiplies exponents)"),
+                (m2(coef, e1 * k + d1, e2 * k + d2), "this adds the exponents from the bottom instead of subtracting"),
+                (m2(Fraction(c * k, den_c), X, Y), f"this multiplies {c} by {k} instead of raising it to the power {k}")
+                if c > 1 else (m2(coef, e1 * k - d1, e2 - d2) if e2 - d2 >= 0 else m2(coef, X, Y + 1),
+                               f"this raises only {x} to the power {k}"),
+                (m2(coef, Fraction(e1 * k, d1) if d1 else e1 * k, Y), f"this divides the exponents of {x} instead of "
+                 "subtracting")]
+        steps = [f"Power of a power: multiply exponents. {top} = {m2(Fraction(num_c), e1 * k, e2 * k)}.",
+                 f"Divide: subtract exponents of the same letter and divide the numbers: "
+                 f"{x}: {e1 * k} {MINUS} {d1} = {X}, {y}: {e2 * k} {MINUS} {d2} = {Y}, {num_c}/{den_c} = {num(coef)}.",
+                 f"So the expression is equivalent to {key}."]
+        a, b = x, y
+    else:
+        while True:
+            A, B = rng.randint(1, 5), rng.randint(1, 5)
+            P, Q = rng.choice(nz(-6, 6)), rng.choice(nz(-6, 6))
+            if P != Q and (A * Q + B * P) and A + B:
+                break
+        expr = f"{A}/{factor(1, P)} + {B}/{factor(1, Q)}"
+        den = f"{factor(1, P)}{factor(1, Q)}"
+        key = f"({mm.lin(A + B, A * Q + B * P)})/({den})"
+        pool = [(f"{A + B}/(2x{signed(P + Q)})", "this adds the tops and adds the bottoms; fractions need a common "
+                 "denominator"),
+                (f"({mm.lin(A + B, A * P + B * Q)})/({den})", "this multiplies each top by its own denominator's number "
+                 "instead of the other one's"),
+                (f"{A + B}/({den})", "this adds the tops without multiplying each by the other denominator"),
+                (f"({mm.lin(A * B, A * Q + B * P)})/({den})", "this multiplies the x-coefficients instead of adding them")]
+        steps = [f"Use the common denominator {den}.",
+                 f"Rewrite: {A}{factor(1, Q)}/({den}) + {B}{factor(1, P)}/({den}).",
+                 f"Add the tops: {mm.lin(A, A * Q)} + {mm.lin(B, B * P)} = {mm.lin(A + B, A * Q + B * P)}. So {key}."]
+        a = b = "x"
+    seen, kept = {key}, []
+    for t_, w in pool:
+        if t_ not in seen:
+            seen.add(t_)
+            kept.append((t_, w))
+    if len(kept) < 3:
+        return equiv_expression(rng, level, fmt)
+    stem = "Which expression is equivalent to the given expression" + (
+        f", where {a} and {b} are positive?" if level == "medium" else
+        f", where x ≠ {num(-P)} and x ≠ {num(-Q)}?" if level == "hard" else "?")
+    item = _text_item("equiv_expression", EQUIV, level, stem, key, steps, kept, passage=expr)
+    item.truth = {"expr": expr, "key": key, "letters": (a, b)}
+    return item
+
+
+def factor_letter(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: one of the factors of this quadratic is x + k (or a similar factor with a letter); what is k, or the
+    greatest possible value of a letter? Easy: x² + 2x − 48 has a factor x + k; the greatest possible k. Medium: a ≠ 1,
+    3x² + 10x − 8 has a factor 3x − k; what is k? Hard: x² + kx − 24 factors into (x + p)(x + q) with integers p and q;
+    the greatest possible value of k."""
+    if level == "easy":
+        while True:
+            p, q = rng.choice(nz(-12, 12)), rng.choice(nz(-12, 12))
+            if p != q and p != -q and p + q:
+                break
+        cs = [1, p + q, p * q]
+        want = rng.choice(["greatest", "least"])
+        ans = max(p, q) if want == "greatest" else min(p, q)
+        expr = poly(cs)
+        stem = (f"One of the factors of the given expression is x + k, where k is a constant. What is the {want} possible "
+                "value of k?")
+        other = p + q - ans
+        mistakes = [(Fraction(other), f"x + {par(other)} is a factor too, but {num(other)} is not the {want} value"),
+                    (Fraction(-ans), "this is the solution of x + k = 0 (the zero), not k"),
+                    (Fraction(-other), "this flips the sign of the other factor's number"),
+                    (Fraction(cs[1]), "this is the x-coefficient"),
+                    (Fraction(cs[2]), "this is the constant term")]
+        steps = [f"Find two numbers that multiply to {num(p * q)} and add to {num(p + q)}: {num(p)} and {num(q)}.",
+                 f"So {expr} = {factor(1, p)}{factor(1, q)}: k = {num(p)} or k = {num(q)}. The {want} is {num(ans)}."]
+    elif level == "medium":
+        while True:
+            a, r = rng.randint(2, 5), rng.choice(nz(-9, 9))
+            s_ = rng.choice(nz(-9, 9))
+            if math.gcd(a, abs(s_)) == 1 and r:
+                break
+        cs = [a, a * r - s_, -s_ * r]  # (ax − s)(x + r)
+        expr = poly(cs)
+        ans = s_
+        stem = f"One of the factors of the given expression is {a}x {MINUS} k, where k is a constant. What is the value of k?"
+        mistakes = [(Fraction(-s_), f"this has the wrong sign: the factor is {mm.lin(a, -s_)}, so k = {num(s_)}"),
+                    (Fraction(-r), f"this comes from the other factor, {factor(1, r)}"),
+                    (Fraction(s_, a), "this is the zero of the factor (k/a), not k"),
+                    (Fraction(cs[2]), "this is the constant term")]
+        steps = [f"Factor: {expr} = {factor(a, -s_)}{factor(1, r)} (multiply it back out to check).",
+                 f"Match {a}x {MINUS} k with {mm.lin(a, -s_)}: k = {num(s_)}."]
+    else:
+        c = rng.choice([-24, -30, -36, -18, 24, 36, 30, 20, -20, 40])
+        pairs = [(d, c // d) for d in range(-abs(c), abs(c) + 1) if d and c % d == 0]
+        sums = sorted({p + q for p, q in pairs})
+        want = rng.choice(["greatest", "least"])
+        ans = sums[-1] if want == "greatest" else sums[0]
+        expr = f"x² + kx {'+' if c > 0 else MINUS} {abs(c)}"
+        stem = (f"The given expression can be written as (x + p)(x + q), where p and q are integers and k is a constant. "
+                f"What is the {want} possible value of k?")
+        mistakes = [(Fraction(c), "this is the constant term, pq; k is p + q"),
+                    (Fraction(-ans), "this has the wrong sign"),
+                    (Fraction(sums[-2] if want == "greatest" else sums[1]), "this comes from a factor pair, but not the "
+                     f"one that gives the {want} sum"),
+                    (Fraction(abs(c) // 2), f"this halves {abs(c)}")]
+        best = next(pq for pq in pairs if sum(pq) == ans)
+        steps = [f"(x + p)(x + q) = x² + (p + q)x + pq, so pq = {num(c)} and k = p + q.",
+                 f"Try the integer pairs that multiply to {num(c)}; the {want} sum comes from {num(best[0])} and "
+                 f"{num(best[1])}: k = {num(ans)}."]
+    mistakes = [(v, w) for v, w in mistakes if v != ans]
+    item = _item("factor_letter", EQUIV, level, fmt, stem, ans, steps, mistakes, passage=expr, positive_only=False,
+                 fractions_ok=True)
+    item.truth = {"expr": expr}
+    return item
+
+
+def identity_constants(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: two expressions are set equal for all values of x; solve for one or two letters; what is their sum or
+    product? Easy: (x − 3)(2x + 5) = ax² + bx + c; what is b (or a + b + c)? Medium: (2x + a)(3x + b) = 6x² + 19x + 10
+    with a and b positive integers; a + b or ab. Hard: a(x + 2)² + b = 3x² + 12x + 20; a + b or ab."""
+    ask = rng.choice(["sum", "product"])
+    if level == "easy":
+        p, q, r, s_ = rng.choice([1, 1, 2, 3]), rng.choice(nz(-9, 9)), rng.randint(1, 4), rng.choice(nz(-9, 9))
+        cs = expand([p, q], [r, s_])
+        target = rng.choice(["b", "abc"])
+        eq = f"{factor(p, q)}{factor(r, s_)} = ax² + bx + c"
+        if target == "b":
+            ans = cs[1]
+            stem = f"The given equation is true for all values of x, where a, b, and c are constants. What is the value of b?"
+            mistakes = [(Fraction(p * s_), "this is only one of the two x-terms"), (Fraction(q * r), "this is only one "
+                        "of the two x-terms"), (Fraction(cs[2]), "this is c, the constant"), (Fraction(-ans), "this has "
+                        "the wrong sign")]
+        else:
+            ans = sum(cs)
+            stem = ("The given equation is true for all values of x, where a, b, and c are constants. What is the value "
+                    "of a + b + c?")
+            mistakes = [(Fraction(cs[0] + cs[2]), "this leaves out b"), (Fraction(p * r + q * s_ + 1), "this skips the "
+                        "middle terms"), (Fraction(cs[0] + cs[1] - cs[2]), "this subtracts c"),
+                        (Fraction(cs[0] * cs[1] * cs[2]) if abs(cs[0] * cs[1] * cs[2]) < 2000 else Fraction(-ans),
+                         "this multiplies the constants instead of adding")]
+        steps = [f"Multiply out: {factor(p, q)}{factor(r, s_)} = {poly(cs)}.",
+                 f"So a = {cs[0]}, b = {num(cs[1])}, c = {num(cs[2])}." + (f" a + b + c = {num(ans)} (the same as plugging "
+                                                                             "in x = 1)." if target != "b" else "")]
+        ask = target
+    elif level == "medium":
+        while True:
+            m, n = rng.randint(2, 4), rng.randint(2, 5)
+            a_, b_ = rng.randint(1, 9), rng.randint(1, 9)
+            mid = m * b_ + n * a_
+            # unique positive integer pair (a, b) with ab = a_b_ and m·b + n·a = mid
+            sols = [(u, (a_ * b_) // u) for u in range(1, a_ * b_ + 1) if (a_ * b_) % u == 0
+                    and m * ((a_ * b_) // u) + n * u == mid]
+            if len(sols) == 1 and m != n and a_ != b_:
+                break
+        eq = f"({m}x + a)({n}x + b) = {poly([m * n, mid, a_ * b_])}"
+        ask = "sum"  # ab is the constant term itself, so only a + b takes work
+        ans = a_ + b_
+        stem = (f"The given equation is true for all values of x, where a and b are positive integer constants. What is "
+                f"the value of {'a + b' if ask == 'sum' else 'ab'}?")
+        mistakes = [(Fraction(a_ * b_ if ask == "sum" else a_ + b_), f"this is {'ab' if ask == 'sum' else 'a + b'}"),
+                    (Fraction(mid), "this is the x-coefficient"),
+                    (Fraction(b_ + a_ + 1) if ask == "sum" else Fraction(a_ * b_ + m * n), "this mixes in another term"),
+                    (Fraction(m + n), f"this adds {m} and {n}")]
+        steps = [f"Multiply out the left side: {m * n}x² + ({m}b + {n}a)x + ab.",
+                 f"Match: ab = {a_ * b_} and {m}b + {n}a = {mid}. Try factor pairs of {a_ * b_}: a = {a_}, b = {b_} works.",
+                 f"So {'a + b' if ask == 'sum' else 'ab'} = {ans}."]
+    else:
+        a_, h, b_ = rng.randint(2, 5), rng.choice(nz(-4, 4)), rng.choice(nz(-12, 12))
+        cs = [a_, 2 * a_ * h, a_ * h * h + b_]
+        eq = f"a{factor(1, h)}² + b = {poly(cs)}"
+        ans = a_ + b_ if ask == "sum" else a_ * b_
+        stem = (f"The given equation is true for all values of x, where a and b are constants. What is the value of "
+                f"{'a + b' if ask == 'sum' else 'ab'}?")
+        mistakes = [(Fraction(a_ + cs[2]) if ask == "sum" else Fraction(a_ * cs[2]), f"this uses the constant {num(cs[2])}"
+                     f" as b, but a{factor(1, h)}² adds {a_ * h * h} to the constant"),
+                    (Fraction(a_ * b_ if ask == "sum" else a_ + b_), f"this is {'ab' if ask == 'sum' else 'a + b'}"),
+                    (Fraction(a_ + b_ + 2 * a_ * h * 0 + a_ * h * h) if ask == "sum" else Fraction(-ans),
+                     "this adds the h² term to b instead of subtracting" if ask == "sum" else "this has the wrong sign"),
+                    (Fraction(cs[1] + b_), "this uses the x-coefficient as a")]
+        steps = [f"Multiply out: a{factor(1, h)}² + b = ax² + {num(2 * h)}ax + {num(h * h)}a + b.",
+                 f"Match x²: a = {a_}. Match the constants: {h * h}({a_}) + b = {num(cs[2])}, so b = {num(b_)}.",
+                 f"So {'a + b' if ask == 'sum' else 'ab'} = {num(ans)}."]
+    mistakes = [(v, w) for v, w in mistakes if v != ans]
+    item = _item("identity_constants", EQUIV, level, fmt, stem, ans, steps, mistakes, passage=eq, positive_only=False)
+    item.truth = {"eq": eq, "ask": ask}
+    return item
+
+
 # ----------------------------------------------------------------------------- registry
 
 # Sebastian's own types (Dec 2) are live; the deck drafts above are built but wait for his review (not registered).
@@ -4078,6 +4351,13 @@ FAMILY_LEVELS = {
     "system_graph_choice": LEVELS,
     "graph_f_equals_g": LEVELS,
     "factor_out_letter": LEVELS,
+    "equiv_expression": LEVELS,
+    "factor_letter": LEVELS,
+    "identity_constants": LEVELS,
+    "poly_subtract": LEVELS,
+    "factor_patterns": LEVELS,
+    "solve_formula": LEVELS,
+    "poly_division": LEVELS,
 }
 
 FAMILIES = {
@@ -4121,13 +4401,16 @@ FAMILIES = {
     "system_graph_choice": system_graph_choice,
     "graph_f_equals_g": graph_f_equals_g,
     "factor_out_letter": factor_out_letter,
-}
-
-DRAFT_FAMILIES = {
+    "equiv_expression": equiv_expression,
+    "factor_letter": factor_letter,
+    "identity_constants": identity_constants,
     "poly_subtract": poly_subtract,
     "factor_patterns": factor_patterns,
     "solve_formula": solve_formula,
     "poly_division": poly_division,
+}
+
+DRAFT_FAMILIES = {  # built from the deck, not registered: Sebastian's own types cover these topics
     "quadratic_solve": quadratic_solve,
     "extraneous": extraneous,
     "undefined_value": undefined_value,
