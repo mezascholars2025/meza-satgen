@@ -468,7 +468,36 @@ IDEAS: dict[str, str | dict[str, str]] = {
     "monthly_growth": "Growth of r% a month multiplies by 1 + r each month: after n months the amount is "
     "P(1 + r)^n. The increase is that amount minus the starting amount P.",
     "shift_through_point": "Write the new function: up k adds k outside; right h replaces x with x − h; left h with "
-    "x + h. Then put the given point into the new function and solve for the unknown.",
+    "x + h. Then put the given point into the new function and solve for the unknown.",    # --- Nonlinear equations in one variable and systems of equations in two variables
+    "quad_no_solution_letter": "A quadratic ax² + bx + c = 0 has no real solution exactly when b² − 4ac < 0 (zero gives "
+    "one solution, positive gives two). Write that inequality with the letter in it and solve; then pick the least or "
+    "greatest integer that fits.",
+    "solve_in_terms": "Treat the other letter like a number: clear parentheses or fractions, collect the x-terms on one "
+    "side and the rest on the other, then divide. A quadratic may factor with the letter inside each factor.",
+    "quad_expression_value": "Look for the expression inside the equation before solving for x: x² by itself, or a "
+    "multiple of the x-terms. Solve for that whole piece, then build the expression the question asks for.",
+    "quad_formula_root": "When b² − 4ac is not a perfect square, use x = (−b ± √(b² − 4ac))/(2a), simplify the square "
+    "root, and divide every term by any common factor. + gives the greater solution when a > 0.",
+    "curve_intersection": "Where two graphs intersect, their y-values are equal: set the two functions equal, move "
+    "everything to one side, and solve. Plug the x-value back in for the y-coordinate.",
+    "system_letter_solution": "A horizontal line y = c touches a parabola once at its vertex; for a slanted line, set the "
+    "equations equal and make b² − 4ac = 0 for exactly one solution (< 0 for none).",
+    "which_quad_property": "Check b² − 4ac for each equation: positive means two real solutions, zero means exactly one, "
+    "negative means none.",
+    "factored_solution": "A product is 0 when one of its factors is 0. Set each factor equal to 0 and solve; a factor "
+    "like x² + 4 is never 0 for a real x.",
+    "abs_equation": "|A| = B (with B ≥ 0) means A = B or A = −B. Get the absolute value by itself first, then solve both "
+    "equations and pick the solution the question asks for.",
+    "sum_product_solutions": "Move every term to one side to get ax² + bx + c = 0. The solutions add to −b/a and "
+    "multiply to c/a, so there is no need to find them.",
+    "quad_rearrange_solution": "Multiply out both sides, move everything to one side, and solve the quadratic (factor, "
+    "use the formula, or graph both sides in Desmos and read where they meet).",
+    "system_graph_choice": "Check each feature: does the parabola open the right way, is its vertex in the right place "
+    "(watch the sign inside the parentheses), does the line cross the y-axis at the right number and slant the right way?",
+    "graph_f_equals_g": "f(a) = g(a) asks where the two graphs meet: set f(x) = g(x) and solve; a is an x-value of an "
+    "intersection point.",
+    "factor_out_letter": "Move every term with the letter you want to one side and everything else to the other, factor "
+    "that letter out, then divide by what is left in the parentheses.",
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -578,7 +607,20 @@ TIPS: dict[str, str | dict[str, str]] = {
     "extreme_x_domain": "Graph it in Desmos with the domain {a ≤ x ≤ b} after the function, and look at both ends.",
     "graph_to_table": "Test one row at a time and cross out a table as soon as one row is off the graph.",
     "monthly_growth": "Golden rule: 'how much did it increase' means subtract the starting amount.",
-    "shift_through_point": "Check: put the point into your new function; both sides should match.",
+    "shift_through_point": "Check: put the point into your new function; both sides should match.",    "quad_no_solution_letter": "Check your answer and the next integer over: one should give no solution, the other not.",
+    "solve_in_terms": "Check: let the other letter be 1, solve for x, and compare with the choices.",
+    "quad_expression_value": "Golden rule: the question asks for the expression, not x.",
+    "quad_formula_root": "Desmos: graph y = (left side) and read the x-intercepts, then compare decimals with the choices.",
+    "curve_intersection": "Desmos: graph both functions and click the intersection points.",
+    "system_letter_solution": "Desmos: add a slider for the letter and move it until the graphs just touch.",
+    "which_quad_property": "Desmos: graph each one; no x-intercepts means no real solutions, touching once means one.",
+    "factored_solution": "Watch a number in front of x: 2x − 5 = 0 gives x = 5/2, not 5.",
+    "abs_equation": "Check both answers in the original equation; an absolute value can't equal a negative number.",
+    "sum_product_solutions": "Move every term to one side before using −b/a or c/a.",
+    "quad_rearrange_solution": "Desmos: type the whole equation; it draws a vertical line at each solution.",
+    "system_graph_choice": "Cross out a graph as soon as one feature is wrong.",
+    "graph_f_equals_g": "Desmos: graph both and click where they cross.",
+    "factor_out_letter": "Check: pick numbers for the other letters, solve, and test each choice.",
 }
 
 

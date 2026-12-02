@@ -264,3 +264,77 @@ def test_exponential_graph_points_are_on_the_curve():
         P, b = item.truth["P"], item.truth["b"]
         for x, y in re.findall(r"\((\d+), (\d+)\)", item.stem):
             assert P * b ** int(x) == int(y)
+
+
+# --- nonlinear equations: keys re-checked by substitution or by counting real solutions ---
+
+
+def test_no_solution_letter_is_the_boundary():
+    for fmt in ("mcq", "spr"):
+        for item in gen("quad_no_solution_letter", fmt=fmt):
+            eq, L = item.truth["eq"], item.truth["L"]
+            lhs = eq.split(" = ")[0]
+
+            def disc(v, lhs=lhs, L=L):
+                e = lhs.replace(L, f"({v})")
+                a = ev(e, x=Fraction(0))  # c
+                fx = [ev(e, x=Fraction(t)) for t in (-1, 0, 1)]
+                A = (fx[0] + fx[2] - 2 * fx[1]) / 2
+                B = (fx[2] - fx[0]) / 2
+                return B * B - 4 * A * a
+
+            v = item.answer
+            step = 1 if "least" in item.stem else -1
+            assert disc(v) < 0 and disc(v - step) >= 0, item.stem
+
+
+def test_curve_intersections_solve_both_functions():
+    for fmt in ("mcq", "spr"):
+        for item in gen("curve_intersection", fmt=fmt):
+            if item.key_text:
+                continue
+            f, g = item.truth["f"], item.truth["g"]
+            xs = [x for x in range(-20, 21) if ev(f, x=Fraction(x)) == ev(g, x=Fraction(x))]
+            want = max(xs) if "greater" in item.stem else min(xs)
+            if "y-coordinate" in item.stem:
+                assert item.answer == ev(g, x=Fraction(want))
+            else:
+                assert item.answer == want
+
+
+def test_factored_and_absolute_value_answers_satisfy_the_equation():
+    for fmt in ("mcq", "spr"):
+        for fam in ("factored_solution", "abs_equation"):
+            for item in gen(fam, fmt=fmt):
+                eq = item.passage.split(" = ")
+                lhs = eq[0].replace("|", "abs(", 1).replace("|", ")", 1) if "|" in eq[0] else eq[0]
+                left = eval(  # noqa: S307
+                    re.sub(
+                        r"\d+(?:\.\d+)?",
+                        lambda m: f'F("{m.group(0)}")',
+                        re.sub(
+                            r"(\d)\s*(?=[x(a])",
+                            r"\1*",
+                            lhs.replace(mm.MINUS, "-")
+                            .replace("²", "**2")
+                            .replace(")(", ")*(")
+                            .replace("abs*(", "abs("),
+                        ),
+                    ),
+                    {"__builtins__": {}},
+                    {"F": Fraction, "x": item.answer, "abs": abs},
+                )
+                assert left == value(eq[1]), (item.passage, item.answer)
+
+
+def test_sum_and_product_from_the_equation():
+    for fmt in ("mcq", "spr"):
+        for item in gen("sum_product_solutions", fmt=fmt):
+            A, B, C = item.truth["cs"]
+            want = Fraction(-B, A) if "sum" in item.stem else Fraction(C, A)
+            assert item.answer == want
+
+
+def test_graph_choice_key_is_the_unchanged_system():
+    for item in gen("system_graph_choice"):
+        assert item.truth["order"]["ABCD".index(item.key)] == "key"

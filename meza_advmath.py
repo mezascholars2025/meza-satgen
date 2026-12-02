@@ -3193,6 +3193,847 @@ def shift_through_point(rng: random.Random, level: str, fmt: str) -> MathItem:
     return item
 
 
+# ============================================================================= Nonlinear equations (Sebastian, Dec 2)
+
+
+def _disc_word(D) -> str:
+    return "two real solutions" if D > 0 else "exactly one real solution" if D == 0 else "no real solutions"
+
+
+def quad_no_solution_letter(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a quadratic with a letter for the constant or the x-coefficient; the letter is a positive integer and
+    the equation has no real solution; what is the least (or greatest) possible value? Easy: x² − 8x + c = 0, least c.
+    Medium: x² + kx + 10 = 0, greatest k. Hard: kx² − 6x + 2 = 0 (the letter in front), least k."""
+    if level == "easy":
+        m = rng.randint(2, 9)
+        b = rng.choice([2 * m, -2 * m])
+        eq = f"x²{' + ' if b > 0 else f' {MINUS} '}{abs(b)}x + c = 0"
+        L, ans = "c", m * m + 1
+        stem = (f"In the given equation, c is a positive integer. The equation has no real solution. What is the least "
+                "possible value of c?")
+        mistakes = [(Fraction(m * m), f"this gives b² {MINUS} 4ac = 0, exactly one solution; c must be greater than "
+                     f"{m * m}"),
+                    (Fraction(m * m - 1), "this makes b² − 4ac positive, so there are two solutions"),
+                    (Fraction(b * b + 1), "this forgets the 4 in 4ac"),
+                    (Fraction(abs(b) + 1), "this uses b instead of b²")]
+        steps = [f"No real solution means b² {MINUS} 4ac < 0: ({num(b)})² {MINUS} 4(1)(c) < 0.",
+                 f"{b * b} < 4c, so c > {m * m}. The least integer greater than {m * m} is {ans}."]
+    elif level == "medium":
+        c = rng.choice([v for v in range(3, 40) if math.isqrt(4 * v) ** 2 != 4 * v] + [4, 9, 16, 25])
+        L = "k"
+        bound = math.isqrt(4 * c)
+        ans = bound if bound * bound < 4 * c else bound - 1
+        eq = f"x² + kx + {c} = 0"
+        stem = ("In the given equation, k is a positive integer. The equation has no real solution. What is the greatest "
+                "possible value of k?")
+        mistakes = [(Fraction(ans + 1), f"with k = {ans + 1}, k² = {(ans + 1) ** 2} is not less than {4 * c}, so there "
+                     "is at least one solution"),
+                    (Fraction(4 * c), f"this is 4ac; k² must be less than {4 * c}, so k is less than its square root"),
+                    (Fraction(c), f"this is the constant term"),
+                    (Fraction(math.isqrt(c)), f"this forgets the 4 in 4ac")]
+        steps = [f"No real solution means k² {MINUS} 4(1)({c}) < 0, so k² < {4 * c}.",
+                 f"The greatest positive integer whose square is less than {4 * c} is {ans} ({ans}² = {ans * ans})."]
+    else:
+        b, c = rng.choice([4, 6, 8, 10]), rng.choice([2, 3, 5, 7])
+        sgn = rng.choice([1, -1])
+        L = "k"
+        q = Fraction(b * b, 4 * c)  # k must be greater than this
+        ans = math.floor(q) + 1
+        eq = f"kx²{' + ' if sgn > 0 else f' {MINUS} '}{b}x + {c} = 0"
+        stem = ("In the given equation, k is an integer. The equation has no real solution. What is the least possible "
+                "value of k?")
+        mistakes = [(Fraction(math.floor(q)) if math.floor(q) != ans else Fraction(ans - 1),
+                     f"this is not greater than {num(q)}, so the equation has real solutions"),
+                    (Fraction(b * b, c), "this forgets the 4 in 4ac"),
+                    (Fraction(b * b), "this is b², not the bound for k"),
+                    (Fraction(math.floor(Fraction(b * b, 2 * c))) + 1, "this uses 2c instead of 4c")]
+        steps = [f"No real solution means b² {MINUS} 4ac < 0: {b * b} {MINUS} 4(k)({c}) < 0.",
+                 f"{b * b} < {4 * c}k, so k > {num(q)}. The least integer greater than {num(q)} is {ans}."]
+    mistakes = [(v, w) for v, w in mistakes if v != ans and v > 0]
+    item = _item("quad_no_solution_letter", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes, passage=eq)
+    item.truth = {"eq": eq, "L": L}
+    return item
+
+
+def solve_in_terms(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a complicated equation with letters on both sides; express one variable in terms of the other.
+    Easy: 3(x + 2n) = 5x − 4n. Medium: fractions, (x + 4n)/3 = (2x − n)/5. Hard: a quadratic, x² − 5nx + 6n² = 0 with
+    x > 2n and n > 0, so x = 3n."""
+    n = rng.choice(["n", "k", "a", "t"])
+    if level == "easy":
+        while True:
+            a, b, c, d = rng.randint(2, 5), rng.choice(nz(-6, 6)), rng.randint(2, 9), rng.choice(nz(-9, 9))
+            if c != a and (a * b - d) % (c - a) == 0 and (a * b - d) // (c - a) not in (0, 1, -1):
+                break
+        k = (a * b - d) // (c - a)  # a(x + bn) = cx + dn  ->  (c − a)x = (ab − d)n
+        eq = f"{a}(x{signed(b)}{n}) = {c}x{signed(d)}{n}"
+        alt = [((a * b + d), (c - a)), ((a * b - d), (c + a)), (-(a * b - d), (c - a)), ((b - d), (c - a))]
+        steps = [f"Distribute: {a}x{signed(a * b)}{n} = {c}x{signed(d)}{n}.",
+                 f"Collect x on one side and {n} on the other: {num(a * b - d)}{n} = {c - a}x.",
+                 f"So x = {mono(k, 1, n) if k not in (1, -1) else (n if k == 1 else MINUS + n)}."]
+        whys = ["this adds the " + n + "-terms instead of subtracting", "this adds the x-terms instead of subtracting",
+                "this has the wrong sign", f"this forgets to multiply {num(b)}{n} by {a}"]
+    elif level == "medium":
+        while True:
+            p, q, r, s_, t = rng.choice(nz(-6, 6)), rng.choice([2, 3, 4]), rng.randint(2, 4), rng.choice(nz(-6, 6)), rng.choice([3, 5, 7])
+            den = q * r - t
+            num_ = q * s_ + t * p  # t(x + pn) = q(rx − sn)  ->  (qr − t)x = (qs + tp)n
+            if den and num_ % den == 0 and num_ // den not in (0, 1, -1) and q != t:
+                break
+        k = num_ // den
+        eq = f"(x{signed(p)}{n})/{q} = ({r}x{signed(-s_)}{n})/{t}"
+        alt = [(q * s_ - t * p, den), (num_, q * r + t), (-num_, den), (s_ + p, r - 1)]
+        steps = [f"Cross multiply: {t}(x{signed(p)}{n}) = {q}({r}x{signed(-s_)}{n}).",
+                 f"{t}x{signed(t * p)}{n} = {q * r}x{signed(-q * s_)}{n}, so {num(num_)}{n} = {num(den)}x.",
+                 f"So x = {mono(k, 1, n)}."]
+        whys = ["this gets the sign of one " + n + "-term wrong when moving it", "this adds the x-terms instead of "
+                "subtracting", "this has the wrong sign", "this forgets to cross multiply (ignores the denominators)"]
+    else:
+        while True:
+            r1, r2 = rng.sample(range(1, 7), 2)
+            if r1 < r2:
+                break
+        eq = f"x² {MINUS} {r1 + r2}{n}x + {r1 * r2}{n}² = 0".replace(f" 1{n}", f" {n}")
+        k = r2
+        alt = [(r1, 1), (-r2, 1), (r1 * r2, 1), (r1 + r2, 1)]
+        steps = [f"Factor: (x {MINUS} {mono(r1, 1, n)})(x {MINUS} {r2}{n}) = 0, so x = {mono(r1, 1, n)} or x = {r2}{n}.",
+                 f"x > {mono(r1, 1, n)} (and {n} > 0) rules out {mono(r1, 1, n)}, so x = {r2}{n}."]
+        whys = [f"this solution is not greater than {mono(r1, 1, n)}", "this has the wrong sign", "this is the constant's "
+                "coefficient, the product of the solutions", "this is the sum of the solutions"]
+    key = f"x = {mono(k, 1, n)}"
+    pool = []
+    for (u, v), w in zip(alt, whys, strict=True):
+        if v and Fraction(u, v) != k and Fraction(u, v).denominator == 1 and u:
+            pool.append((f"x = {mono(Fraction(u, v), 1, n)}", w))
+    if level == "hard":
+        cond = f", where x > {mono(r1, 1, n)} and {n} > 0"
+    else:
+        cond = f", where {n} is a constant"
+    stem = f"The given equation relates the variables x and {n}{cond}. Which equation correctly expresses x in terms of {n}?"
+    seen, kept = {key}, []
+    for t_, w in pool:
+        if t_ not in seen and "x = 0" not in t_:
+            seen.add(t_)
+            kept.append((t_, w))
+    if len(kept) < 3:
+        return solve_in_terms(rng, level, fmt)
+    item = _text_item("solve_in_terms", NONLIN_EQ, level, stem, key, steps, kept, passage=eq)
+    item.truth = {"eq": eq, "n": n, "k": k}
+    return item
+
+
+def quad_expression_value(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: if this quadratic equals 0, what is the value of x² + 5 (or another expression)? Find what the
+    question asks for, often without solving for x. Easy: x² − 16 = 0; what is x² + 5? Medium: 2x² + 3x − 7 = 0; what
+    is 6x² + 9x + 4? Hard: (x − 3)² = 25 with x < 0; what is x² + 4x?"""
+    if level == "easy":
+        k, m = rng.choice([4, 9, 16, 25, 36, 49, 64]), rng.choice(nz(-9, 12))
+        eq = f"x² {MINUS} {k} = 0"
+        target = f"x²{signed(m)}"
+        ans = k + m
+        mistakes = [(Fraction(math.isqrt(k) + m), f"this uses x = {math.isqrt(k)} instead of x² = {k}"),
+                    (Fraction(-k + m), f"this uses x² = {MINUS}{k}"), (Fraction(k), "this is x², not the expression"),
+                    (Fraction(math.isqrt(k)), "this is x")]
+        steps = [f"x² {MINUS} {k} = 0 means x² = {k}.", f"So {target} = {k}{signed(m)} = {ans}."]
+    elif level == "medium":
+        while True:
+            a, b, c = rng.randint(2, 5), rng.choice(nz(-9, 9)), rng.choice(nz(-12, 12))
+            if b * b - 4 * a * c >= 0:
+                break
+        k, m = rng.randint(2, 4), rng.choice(nz(-9, 9))
+        eq = f"{poly([a, b, c])} = 0"
+        target = poly([k * a, k * b, m])
+        ans = -k * c + m
+        mistakes = [(Fraction(-c + m), f"this forgets that the expression is {k} times {poly([a, b, 0])}"),
+                    (Fraction(-k * c), f"this leaves out the {num(m)}"),
+                    (Fraction(k * c + m), f"this uses {poly([a, b, 0])} = {num(c)}; moving {num(c)} across changes its "
+                     "sign"),
+                    (Fraction(-c), f"this is the value of {poly([a, b, 0])}")]
+        steps = [f"From the equation, {poly([a, b, 0])} = {num(-c)}.",
+                 f"{target} = {k}({poly([a, b, 0])}){signed(m)} = {k}({num(-c)}){signed(m)} = {num(ans)}."]
+    else:
+        while True:
+            p, r = rng.choice(nz(-6, 6)), rng.randint(2, 8)
+            neg = rng.random() < 0.5
+            x = (p - r) if neg else (p + r)
+            other = (p + r) if neg else (p - r)
+            if (x < 0) == neg and (other < 0) != neg and x and other:
+                break
+        m = rng.choice(nz(-6, 6))
+        eq = f"{factor(1, -p)}² = {r * r}"
+        target = poly([1, m, 0])
+        ans = x * x + m * x
+        stem_cond = "x < 0" if neg else "x > 0"
+        mistakes = [(Fraction(other * other + m * other), f"this uses the other solution, x = {num(other)}, which "
+                     f"doesn't satisfy {stem_cond}"),
+                    (Fraction(x), "this is x, not the expression"),
+                    (Fraction(r * r), f"this is {factor(1, -p)}², not the expression"),
+                    (Fraction(x * x - m * x), f"this uses the wrong sign on {mono(m, 1)}")]
+        steps = [f"Take square roots: x {MINUS if p > 0 else '+'} {abs(p)} = ±{r}, so x = {num(p + r)} or x = "
+                 f"{num(p - r)}.", f"Since {stem_cond}, x = {num(x)}.",
+                 f"{target} = ({num(x)})²{signed(m)}({num(x)}) = {num(ans)}."]
+    if level == "hard":
+        stem = f"If {stem_cond}, what is the value of {target} for the solution to the given equation?"
+    else:
+        stem = f"If x is a solution to the given equation, what is the value of {target}?"
+    mistakes = [(v, w) for v, w in mistakes if v != ans]
+    item = _item("quad_expression_value", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes, passage=eq,
+                 positive_only=False)
+    item.truth = {"eq": eq, "target": target}
+    return item
+
+
+def _root_text(p: int, D: int, den: int, sign: int) -> str:
+    """One root (p + √D)/den or (p − √D)/den, simplified: _root_text(−6, 20, 2, 1) -> '−3 + √5'."""
+    s_, d = surd(D)
+    g = math.gcd(math.gcd(abs(p), s_), abs(den))
+    p, s_, den = p // g, s_ // g, den // g
+    rad = (str(s_) if s_ != 1 else "") + f"√{d}"
+    top = (f"{num(p)} {'+' if sign > 0 else MINUS} {rad}" if p else (rad if sign > 0 else MINUS + rad))
+    return top if den == 1 else f"({top})/{den}"
+
+
+def quad_formula_root(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: what is the greatest (or least) solution to the given equation, built so the quadratic formula is
+    needed (irrational answers). Easy: x² + 6x + 4 = 0 (even b: −3 ± √5). Medium: x² − 5x + 3 = 0 (odd b). Hard: a ≠ 1
+    and terms on both sides, 3x² + 2x = x² + 7."""
+    while True:
+        if level == "easy":
+            a, b, c = 1, 2 * rng.choice(nz(-6, 6)), rng.choice(nz(-12, 12))
+        elif level == "medium":
+            a, b, c = 1, rng.choice([v for v in nz(-9, 9) if v % 2]), rng.choice(nz(-12, 12))
+        else:
+            a, b, c = rng.randint(2, 4), rng.choice(nz(-8, 8)), rng.choice(nz(-9, 9))
+        D = b * b - 4 * a * c
+        if D > 0 and math.isqrt(D) ** 2 != D:
+            break
+    want = rng.choice(["greatest", "least"])
+    sign = 1 if want == "greatest" else -1
+    key = _root_text(-b, D, 2 * a, sign)
+    pool = [(_root_text(-b, D, 2 * a, -sign), f"this is the {'least' if sign > 0 else 'greatest'} solution"),
+            (_root_text(b, D, 2 * a, sign), "this uses b instead of −b")]
+    D2 = b * b - a * c
+    if D2 > 0 and math.isqrt(D2) ** 2 != D2:
+        pool.append((_root_text(-b, D2, 2 * a, sign), "this forgets the 4 in b² − 4ac"))
+    pool.append((_root_text(-b, D, 2 if a > 1 else 1, sign), f"this divides by {2 if a > 1 else 1} instead of 2a = "
+                 f"{2 * a}"))
+    if level == "hard":  # shown with terms on both sides
+        e, f_ = rng.randint(1, 3), rng.choice(nz(-6, 6))
+        eq = f"{poly([a + e, b, 0])} = {poly([e, 0, -c + f_ * 0])}".replace(" + 0", "")
+        eq = f"{poly([a + e, b])}x".replace("xx", "x") if False else f"{poly([a + e, b, 0])} = {poly([e, 0, -c])}"
+        steps0 = [f"Move everything to one side: {poly([a, b, c])} = 0."]
+    else:
+        eq = f"{poly([a, b, c])} = 0"
+        steps0 = []
+    stem = f"What is the {want} solution to the given equation?"
+    s_, d = surd(D)
+    steps = steps0 + [
+        f"a = {a}, b = {num(b)}, c = {num(c)}; b² {MINUS} 4ac = {D}, not a perfect square, so use the formula.",
+        f"x = ({num(-b)} ± √{D})/{2 * a}" + (f"; √{D} = {s_}√{d}" if s_ > 1 else "") + ", simplified: "
+        f"{_root_text(-b, D, 2 * a, 1)} or {_root_text(-b, D, 2 * a, -1)}.",
+        f"The {want} one uses the {'+' if sign > 0 else MINUS} sign: {key}."]
+    seen, kept = {key}, []
+    for t_, w in pool:
+        if t_ not in seen:
+            seen.add(t_)
+            kept.append((t_, w))
+    if len(kept) < 3:
+        return quad_formula_root(rng, level, fmt)
+    item = _text_item("quad_formula_root", NONLIN_EQ, level, stem, key, steps, kept, passage=eq)
+    item.truth = {"cs": [a, b, c], "want": want}
+    return item
+
+
+def curve_intersection(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: two functions; what is the x- or y-coordinate of a point where their graphs intersect? Easy: a
+    parabola and a line meeting at whole-number points, the greater (or lesser) x-coordinate. Medium: the y-coordinate
+    of one intersection point (x is the trap). Hard: the intersection needs the quadratic formula."""
+    fn, gn = "f", "g"
+    if level in ("easy", "medium"):
+        while True:
+            r1, r2 = rng.sample(range(-6, 8), 2)
+            m, d = rng.choice(nz(-4, 4)), rng.choice(nz(-9, 9))
+            # f(x) − g(x) = (x − r1)(x − r2) with f = x² + bx + c
+            b, c = -(r1 + r2) + m, r1 * r2 + d
+            if r1 != r2 and b and c:
+                break
+        f_txt, g_txt = poly([1, b, c]), mm.lin(m, d)
+        hi, lo = max(r1, r2), min(r1, r2)
+        want = rng.choice(["greater", "lesser"])
+        xv = hi if want == "greater" else lo
+        if level == "easy":
+            stem = (f"The functions {fn} and {gn} are defined by {fn}(x) = {f_txt} and {gn}(x) = {g_txt}. The graphs of "
+                    f"y = {fn}(x) and y = {gn}(x) intersect at two points. What is the {want} of the x-coordinates of "
+                    "these points?")
+            ans = xv
+            other = lo if xv == hi else hi
+            mistakes = [(Fraction(other), f"this is the {'lesser' if want == 'greater' else 'greater'} x-coordinate"),
+                        (Fraction(m * xv + d), "this is the y-coordinate of that point"),
+                        (Fraction(-xv), "this has the wrong sign"),
+                        (Fraction(-other), "this reads the other factor's number with the wrong sign")]
+        else:
+            stem = (f"The functions {fn} and {gn} are defined by {fn}(x) = {f_txt} and {gn}(x) = {g_txt}. The graphs of "
+                    f"y = {fn}(x) and y = {gn}(x) intersect at two points. What is the y-coordinate of the intersection "
+                    f"point with the {want} x-coordinate?")
+            ans = m * xv + d
+            other = lo if xv == hi else hi
+            mistakes = [(Fraction(xv), "this is the x-coordinate of the point; the question asks for y"),
+                        (Fraction(m * other + d), f"this is the y-coordinate of the other point"),
+                        (Fraction(xv * xv + c), f"this leaves out the {mono(b, 1)} when finding f(x)"),
+                        (Fraction(-ans), "this has the wrong sign")]
+        steps = [f"Set them equal: {f_txt} = {g_txt}, so {poly([1, b - m, c - d])} = 0.",
+                 f"Factor: {factor(1, -r1)}{factor(1, -r2)} = 0, so x = {num(r1)} or x = {num(r2)}."]
+        if level == "medium":
+            steps.append(f"At x = {num(xv)}: y = {gn}({num(xv)}) = {num(ans)}.")
+        else:
+            steps.append(f"The {want} x-coordinate is {num(xv)}.")
+        mistakes = [(v, w) for v, w in mistakes if v != ans]
+        item = _item("curve_intersection", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes, positive_only=False)
+        item.truth = {"f": f_txt, "g": g_txt}
+        return item
+    while True:
+        b, c = rng.choice(nz(-8, 8)), rng.choice(nz(-9, 9))
+        m, d = rng.choice(nz(-4, 4)), rng.choice(nz(-9, 9))
+        B, C = b - m, c - d
+        D = B * B - 4 * C
+        if D > 0 and math.isqrt(D) ** 2 != D and B:
+            break
+    f_txt, g_txt = poly([1, b, c]), mm.lin(m, d)
+    want = rng.choice(["greater", "lesser"])
+    sign = 1 if want == "greater" else -1
+    key = _root_text(-B, D, 2, sign)
+    pool = [(_root_text(-B, D, 2, -sign), f"this is the {'lesser' if sign > 0 else 'greater'} x-coordinate"),
+            (_root_text(B, D, 2, sign), "this uses b instead of −b"),
+            (_root_text(-b, b * b - 4 * c, 2, sign) if b * b - 4 * c > 0 and math.isqrt(b * b - 4 * c) ** 2 != b * b - 4 * c
+             else _root_text(-B, D, 1, sign), "this solves f(x) = 0, not f(x) = g(x)" if b * b - 4 * c > 0 and
+             math.isqrt(b * b - 4 * c) ** 2 != b * b - 4 * c else "this forgets to divide by 2a = 2")]
+    stem = (f"The functions {fn} and {gn} are defined by {fn}(x) = {f_txt} and {gn}(x) = {g_txt}. The graphs of y = "
+            f"{fn}(x) and y = {gn}(x) intersect at two points. What is the x-coordinate of the intersection point with "
+            f"the {want} x-coordinate?")
+    steps = [f"Set them equal: {f_txt} = {g_txt}, so {poly([1, B, C])} = 0.",
+             f"b² {MINUS} 4ac = {D}, not a perfect square, so use the quadratic formula: x = ({num(-B)} ± √{D})/2.",
+             f"The {want} one: {key}."]
+    seen, kept = {key}, []
+    for t_, w in pool:
+        if t_ not in seen:
+            seen.add(t_)
+            kept.append((t_, w))
+    if len(kept) < 3:
+        return curve_intersection(rng, level, fmt)
+    item = _text_item("curve_intersection", NONLIN_EQ, level, stem, key, steps, kept)
+    item.truth = {"f": f_txt, "g": g_txt, "want": want}
+    return item
+
+
+def system_letter_solution(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a system of equations with a letter; the system has exactly one real solution (or no solution); what
+    is the letter? Easy: y = (x − 3)² + 5 and y = c, exactly one solution: c = 5. Medium: y = x² − 6x + 11 and y = c,
+    or the greatest integer c with no solution. Hard: y = 3x + c and y = x² + 5x + 7, exactly one solution (the
+    discriminant is 0)."""
+    L = rng.choice(["c", "k", "p"])
+    a = rng.choice([1, 1, 2]) if level != "hard" else 1
+    up = rng.random() < 0.6 or level == "hard"
+    a = a if up else -a
+    if level == "easy":
+        h, k = rng.choice(nz(-6, 6)), rng.choice(nz(-12, 12))
+        eqs = f"y = {lead(a)}{factor(1, -h)}²{signed(k)}\ny = {L}"
+        ask_none = False
+        ans = k
+        mistakes = [(Fraction(h), "this is the x-coordinate of the vertex"), (Fraction(-k), "this has the wrong sign"),
+                    (Fraction(a * h * h + k), "this is the y-intercept of the parabola"),
+                    (Fraction(-h), "this is the x-coordinate of the vertex with the wrong sign")]
+        steps = [f"y = {L} is a horizontal line. It touches the parabola exactly once when it passes through the vertex, "
+                 f"({num(h)}, {num(k)}).", f"So {L} = {num(k)}."]
+    elif level == "medium":
+        h, k = rng.choice(nz(-6, 6)), rng.choice(nz(-12, 12))
+        cs = [a, -2 * a * h, a * h * h + k]
+        eqs = f"y = {poly(cs)}\ny = {L}"
+        ask_none = rng.random() < 0.5
+        if ask_none:
+            ans = k - 1 if a > 0 else k + 1
+        else:
+            ans = k
+        mistakes = [(Fraction(cs[2]), "this is the y-intercept of the parabola, not the vertex"),
+                    (Fraction(h), "this is the x-coordinate of the vertex"),
+                    (Fraction(k), f"with {L} = {num(k)}, the line touches the vertex: exactly one solution") if ask_none
+                    else (Fraction(-k), "this has the wrong sign"),
+                    (Fraction(k + 1 if a > 0 else k - 1) if ask_none else Fraction(k - 1),
+                     "this line crosses the parabola twice" if ask_none else "this line misses or crosses the parabola")]
+        steps = [f"The vertex is at x = {MINUS}b/(2a) = {num(h)}, and y = {num(k)} there.",
+                 (f"The parabola opens {'up' if a > 0 else 'down'}, so a horizontal line {'below' if a > 0 else 'above'} "
+                  f"y = {num(k)} never meets it. The greatest such integer is {num(ans)}." if ask_none and a > 0 else
+                  f"The parabola opens down, so a horizontal line above y = {num(k)} never meets it. The least such "
+                  f"integer is {num(ans)}." if ask_none else
+                  f"y = {L} meets the parabola exactly once at its vertex, so {L} = {num(k)}.")]
+    else:
+        while True:
+            b, d, m = rng.choice(nz(-8, 8)), rng.choice(nz(-12, 12)), rng.choice(nz(-6, 6))
+            if (b - m) % 2 == 0 and b != m:
+                break
+        eqs = f"y = {mm.lin(m, 0)} + {L}\ny = {poly([1, b, d])}"
+        ask_none = False
+        ans = d - ((b - m) // 2) ** 2
+        mistakes = [(Fraction(d), "this is the parabola's constant term"),
+                    (Fraction(d + ((b - m) // 2) ** 2), "this has the wrong sign on (b/2)²"),
+                    (Fraction(d - (b - m) ** 2), "this forgets to halve before squaring"),
+                    (Fraction(d - ((b + m) // 2) ** 2) if (b + m) % 2 == 0 else Fraction(-ans),
+                     "this adds the x-coefficients instead of subtracting" if (b + m) % 2 == 0 else "this has the wrong sign")]
+        steps = [f"Set the equations equal: {poly([1, b, d])} = {mm.lin(m, 0)} + {L}, so "
+                 f"x² + {num(b - m)}x + ({num(d)} {MINUS} {L}) = 0.".replace("+ −", MINUS + " "),
+                 f"Exactly one solution means the discriminant is 0: ({num(b - m)})² {MINUS} 4({num(d)} {MINUS} {L}) = 0.",
+                 f"{(b - m) ** 2} = 4({num(d)} {MINUS} {L}), so {L} = {num(d)} {MINUS} {((b - m) // 2) ** 2} = {num(ans)}."]
+    word = ("If the system has no real solutions and " + L + f" is an integer, what is the {'greatest' if a > 0 else 'least'} "
+            f"possible value of {L}?") if ask_none else f"If the system has exactly one real solution, what is the value of {L}?"
+    stem = f"In the given system of equations, {L} is a constant. {word}"
+    mistakes = [(v, w) for v, w in mistakes if v != ans]
+    item = _item("system_letter_solution", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes, passage=eqs,
+                 positive_only=False)
+    item.truth = {"eqs": eqs, "L": L, "none": ask_none}
+    return item
+
+
+def which_quad_property(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a set of quadratics; which one has no real solutions (or exactly one distinct solution)? The four
+    choices share the leading and constant terms, so only b² − 4ac separates them (near misses). Easy: x² + bx + 9,
+    exactly one. Medium: no real solutions. Hard: a ≠ 1 and either property."""
+    while True:
+        a = 1 if level != "hard" else rng.randint(2, 4)
+        m = rng.randint(2, 6)
+        c = m * m if a == 1 else rng.choice([v for v in range(2, 13) if math.isqrt(4 * a * v) ** 2 == 4 * a * v] or [a])
+        prop = "one" if level == "easy" else "none" if level == "medium" else rng.choice(["one", "none"])
+        root = math.isqrt(4 * a * c)
+        if root * root != 4 * a * c:
+            continue
+        cands = sorted({root, root - 1, root + 1, root + 2, max(1, root // 2), 2 * root} - {0})
+        sgn = rng.choice([1, -1])
+        bs = [sgn * v for v in cands]
+        disc = {b_: b_ * b_ - 4 * a * c for b_ in bs}
+        good = [b_ for b_ in bs if (disc[b_] == 0 if prop == "one" else disc[b_] < 0)]
+        bad = [b_ for b_ in bs if b_ not in good]
+        if good and len(bad) >= 3:
+            break
+    kb = rng.choice(good)
+    wrong = rng.sample(bad, 3)
+
+    def eq(b_):
+        return f"{poly([a, b_, c])} = 0"
+
+    key = eq(kb)
+    pool = [(eq(b_), f"b² {MINUS} 4ac = {disc[b_]}, which is {'positive' if disc[b_] > 0 else 'zero' if disc[b_] == 0 else 'negative'}"
+             f", so it has {_disc_word(disc[b_])}") for b_ in wrong]
+    want = "exactly one distinct real solution" if prop == "one" else "no real solutions"
+    stem = f"Which of the following equations has {want}?"
+    steps = [f"The number of real solutions depends on b² {MINUS} 4ac: positive means two, zero means exactly one, "
+             "negative means none.",
+             f"For {key}: ({num(kb)})² {MINUS} 4({a})({c}) = {disc[kb]}, so it has {_disc_word(disc[kb])}."]
+    item = _text_item("which_quad_property", NONLIN_EQ, level, stem, key, steps, pool)
+    item.truth = {"a": a, "c": c, "prop": prop}
+    return item
+
+
+def factored_solution(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian (write-in): a product of factors equals 0; what is a positive (or negative) solution? Built so exactly
+    one solution has that sign. Easy: (x + 3)(x − 7) = 0. Medium: three factors, one with a coefficient: (x + 3)(2x − 5)
+    (x + 8) = 0. Hard: a factor with no real solutions mixed in, (x² + 4)(3x − 7)(x + 2) = 0, or a squared factor."""
+    want = rng.choice(["positive", "negative"])
+    sgn = 1 if want == "positive" else -1
+    while True:
+        if level == "easy":
+            r_good, r_bad = sgn * rng.randint(1, 12), -sgn * rng.randint(1, 12)
+            facs = [(1, -r_good), (1, -r_bad)]
+            ans = Fraction(r_good)
+        elif level == "medium":
+            p = rng.randint(2, 5)
+            q = rng.choice([v for v in range(1, 15) if v % p])
+            ans = Fraction(sgn * q, p)
+            facs = [(p, -sgn * q), (1, sgn * rng.randint(1, 9)), (1, sgn * rng.randint(1, 9))]
+        else:
+            p = rng.randint(2, 5)
+            q = rng.choice([v for v in range(1, 15) if v % p])
+            ans = Fraction(sgn * q, p)
+            facs = [(p, -sgn * q), (1, sgn * rng.randint(1, 9))]
+        if len({f_[1] for f_ in facs}) == len(facs):
+            break
+    text = "".join(factor(a_, b_) for a_, b_ in facs)
+    extra = ""
+    if level == "hard":
+        k = rng.choice([1, 4, 9, 16, 25])
+        extra = f"(x² + {k})"
+        text = extra + text
+    eq = f"{text} = 0"
+    stem = f"What is the {want} solution to the given equation?"
+    lead_p, lead_q = facs[0]
+    mistakes = [(Fraction(-lead_q), f"this forgets to divide by {lead_p}") if lead_p > 1 else
+                (Fraction(-ans), "this has the wrong sign"),
+                (-ans, "this has the wrong sign: set the factor equal to 0 and solve"),
+                (Fraction(facs[1][1]), f"this reads the number in {factor(*facs[1])} without changing its sign"),
+                (Fraction(lead_p, -lead_q) if lead_q else Fraction(1), "this flips the fraction")]
+    if extra:
+        mistakes.insert(0, (Fraction(sgn * math.isqrt(k)), f"x² + {k} = 0 has no real solution (x² can't be negative), "
+                            f"so ±{math.isqrt(k)} is not a solution"))
+    mistakes = [(v, w) for v, w in mistakes if v != ans and v != 0]
+    steps = [f"A product is 0 when one of its factors is 0. Set each factor equal to 0."]
+    for a_, b_ in facs:
+        steps.append(f"{mm.lin(a_, b_)} = 0 gives x = {num(Fraction(-b_, a_))}.")
+    if extra:
+        steps.append(f"x² + {k} = 0 has no real solution.")
+    steps.append(f"The only {want} solution is {num(ans)}.")
+    item = _item("factored_solution", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes, passage=eq,
+                 positive_only=False, fractions_ok=True)
+    item.truth = {"facs": facs, "extra": extra}
+    return item
+
+
+def abs_equation(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: an absolute value equation; what is a positive solution? Built so exactly one solution is positive.
+    Easy: |x − 3| = 8. Medium: 3|x + 4| − 2 = 13. Hard: |x² − 20| = 16 (four solutions; the greatest or the least
+    positive one)."""
+    if level in ("easy", "medium"):
+        while True:
+            a, b = rng.choice(nz(-9, 9)), rng.randint(2, 15)
+            r1, r2 = a + b, a - b
+            if (r1 > 0) != (r2 > 0) and r1 and r2:
+                break
+        want = "positive" if r1 > 0 else "negative"
+        ans = r1 if r1 > 0 else r2
+        if want == "negative":
+            ans = r2 if r2 < 0 else r1
+        if level == "easy":
+            eq = f"|{mm.lin(1, -a)}| = {b}"
+            steps = [f"|{mm.lin(1, -a)}| = {b} means {mm.lin(1, -a)} = {b} or {mm.lin(1, -a)} = {MINUS}{b}."]
+        else:
+            m, d = rng.randint(2, 5), rng.choice(nz(-9, 9))
+            eq = f"{m}|{mm.lin(1, -a)}|{signed(d)} = {m * b + d}"
+            steps = [f"Undo the {num(d)} and the {m}: |{mm.lin(1, -a)}| = ({m * b + d} {MINUS} {par(d)})/{m} = {b}.",
+                     f"So {mm.lin(1, -a)} = {b} or {mm.lin(1, -a)} = {MINUS}{b}."]
+        steps.append(f"x = {num(r1)} or x = {num(r2)}. The {want} solution is {num(ans)}.")
+        other = r1 + r2 - ans
+        mistakes = [(Fraction(other), f"this is the {'negative' if want == 'positive' else 'positive'} solution"),
+                    (Fraction(-other), "this flips the sign of the other solution"),
+                    (Fraction(b), f"this is the value of the absolute value, not x"),
+                    (Fraction(-ans), "this has the wrong sign")]
+        if level == "medium":
+            mistakes.append((Fraction(m * b + d - d) + a if ans > 0 else -(m * b) + a,
+                             f"this forgets to divide by {m}"))
+        stem = f"What is the {want} solution to the given equation?"
+    else:
+        while True:
+            u, v = rng.sample(range(1, 10), 2)  # x² = k + m = u², x² = k − m = v²
+            k2, m2 = (u * u + v * v), (u * u - v * v)
+            if m2 > 0 and k2 % 2 == 0 and m2 % 2 == 0:
+                break
+        k, m = k2 // 2, m2 // 2
+        eq = f"|x² {MINUS} {k}| = {m}"
+        want = rng.choice(["greatest", "least positive"])
+        ans = u if want == "greatest" else v
+        stem = f"What is the {want} solution to the given equation?"
+        mistakes = [(Fraction(v if ans == u else u), f"this is the {'least positive' if want == 'greatest' else 'greatest'}"
+                     " solution"),
+                    (Fraction(u * u), "this is x², not x"),
+                    (Fraction(m), "this is the value of the absolute value"),
+                    (Fraction(k), f"this is the {k} inside")]
+        steps = [f"|x² {MINUS} {k}| = {m} means x² {MINUS} {k} = {m} or x² {MINUS} {k} = {MINUS}{m}.",
+                 f"So x² = {k + m} or x² = {k - m}: x = ±{u} or x = ±{v}.",
+                 f"The {want} solution is {ans}."]
+    mistakes = [(v_, w) for v_, w in mistakes if v_ != ans]
+    item = _item("abs_equation", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes, passage=eq, positive_only=False)
+    item.truth = {"eq": eq}
+    return item
+
+
+def sum_product_solutions(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a complicated equation with terms on both sides; what is the sum (or product) of the solutions? Move
+    everything to one side first. Easy: 3x² − 5x + 2 = 2x² + 7x − 8. Medium: the leading coefficient isn't 1 after
+    moving. Hard: x + 6/x = 5 or (x − 2)(x + 4) = 3x + 1 (it must be rebuilt into a quadratic)."""
+    ask = rng.choice(["sum", "product"])
+    while True:
+        if level in ("easy", "medium"):
+            A = 1 if level == "easy" else rng.randint(2, 5)
+            B, C = rng.choice(nz(-12, 12)), rng.choice(nz(-15, 15))
+            e, f_, g = rng.randint(1, 4), rng.choice(nz(-9, 9)), rng.choice(nz(-12, 12))
+            left, right = poly([A + e, B + f_, C + g]), poly([e, f_, g])
+            eq = f"{left} = {right}"
+            fold = [f"Move everything to one side: {poly([A, B, C])} = 0."]
+        else:
+            if rng.random() < 0.5:
+                A, B, C = 1, -rng.randint(3, 12), rng.choice(nz(-12, 15))
+                eq = f"x + {C}/x = {-B}".replace("+ −", MINUS + " ")
+                fold = [f"Multiply every term by x (x ≠ 0): x² + {C} = {-B}x, so {poly([1, B, C])} = 0.".replace("+ −", MINUS + " ")]
+            else:
+                p, q = rng.choice(nz(-6, 6)), rng.choice(nz(-6, 6))
+                m, d = rng.choice(nz(-5, 5)), rng.choice(nz(-9, 9))
+                A, B, C = 1, p + q - m, p * q - d
+                eq = f"{factor(1, p)}{factor(1, q)} = {mm.lin(m, d)}"
+                fold = [f"Multiply out: {poly([1, p + q, p * q])} = {mm.lin(m, d)}, so {poly([A, B, C])} = 0."]
+        D = B * B - 4 * A * C
+        if D > 0 and B and C:
+            break
+    ans = Fraction(-B, A) if ask == "sum" else Fraction(C, A)
+    other = Fraction(C, A) if ask == "sum" else Fraction(-B, A)
+    mistakes = [(Fraction(B, A) if ask == "sum" else Fraction(-C, A), "this has the wrong sign"),
+                (other, f"this is the {'product' if ask == 'sum' else 'sum'} of the solutions"),
+                (Fraction(-B) if ask == "sum" else Fraction(C), f"this forgets to divide by a = {A}") if A != 1 else
+                (Fraction(-B + 1) if ask == "sum" else Fraction(C + 1), "this is off by one from moving a term"),
+                ]
+    if level in ("easy", "medium"):
+        lc = [A + e, B + f_, C + g]
+        mistakes.append((Fraction(-lc[1], lc[0]) if ask == "sum" else Fraction(lc[2], lc[0]),
+                         "this uses only the left side; move every term to one side first"))
+    else:
+        mistakes.append((Fraction(-B, A) * 2 if ask == "sum" else Fraction(C * 2, A), "this doubles the value"))
+    mistakes = [(v, w) for v, w in mistakes if v != ans]
+    stem = f"What is the {ask} of the solutions to the given equation?"
+    steps = fold + [f"For ax² + bx + c = 0, the solutions add to {MINUS}b/a and multiply to c/a.",
+                    f"Here a = {A}, b = {num(B)}, c = {num(C)}, so the {ask} is {num(ans)}."]
+    item = _item("sum_product_solutions", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes, passage=eq,
+                 positive_only=False, fractions_ok=True)
+    item.truth = {"cs": [A, B, C], "ask": ask}
+    return item
+
+
+def quad_rearrange_solution(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: parentheses on both sides, with x² in there; rearrange into a quadratic (or use Desmos); which of the
+    following is a solution? Easy: (x + 3)(x − 2) = 2x + 18. Medium: the leading coefficient isn't 1 after moving.
+    Hard: the solutions have square roots."""
+    while True:
+        if level == "hard":
+            A = rng.choice([1, 1, 2])
+            B, C = rng.choice(nz(-8, 8)), rng.choice(nz(-9, 9))
+            D = B * B - 4 * A * C
+            if D <= 0 or math.isqrt(D) ** 2 == D:
+                continue
+            roots = None
+        else:
+            A = 1 if level == "easy" else rng.randint(2, 3)
+            r1 = rng.choice(nz(-9, 9))
+            r2 = Fraction(rng.choice(nz(-9, 9)), A) if level == "medium" else Fraction(rng.choice(nz(-9, 9)))
+            if r2 == r1 or (r1 > 0) == (r2 > 0):
+                continue
+            B, C = -A * (r1 + r2), A * r1 * r2
+            if B.denominator != 1 or C.denominator != 1:
+                continue
+            B, C = int(B), int(C)
+            roots = (Fraction(r1), r2)
+        p, q = rng.choice(nz(-6, 6)), rng.choice(nz(-6, 6))
+        e = A - 1  # left side (x + p)(x + q) has x² once; move the rest of A·x² to the other side as e·x²
+        lin, con = (p + q) - B, p * q - C  # right side: −e x² + lin x + con
+        if p != -q and p != q and lin and con:
+            break
+    left = f"{factor(1, p)}{factor(1, q)}"
+    right = (f"{MINUS}{mono(e, 2)} " if e else "") + (mm.lin(lin, con) if not e else
+                                                      mm.lin(lin, con).replace(MINUS, MINUS, 1))
+    if e:
+        right = f"{mm.lin(lin, con)} {MINUS} {mono(e, 2)}"
+    eq = f"{left} = {right}"
+    fold = f"Multiply out and move everything to one side: {poly([A, B, C])} = 0."
+    if roots:
+        want = rng.choice(["positive", "negative"]) if fmt == "spr" else None
+        r1, r2 = roots
+        if fmt == "spr":
+            ans = r1 if (r1 > 0) == (want == "positive") else r2
+            stem = f"What is the {want} solution to the given equation?"
+        else:
+            ans = rng.choice([r1, r2])
+            stem = "Which of the following is a solution to the given equation?"
+        other = r1 + r2 - ans
+        mistakes = [(-ans, "this has the wrong sign: set each factor equal to 0 and solve"),
+                    (Fraction(-p), f"this solves only the left side, {left} = 0"),
+                    (Fraction(-q), f"this solves only the left side, {left} = 0"),
+                    (-other, "this is the other solution with the wrong sign")]
+        if fmt == "spr":
+            mistakes.insert(0, (other, f"this is the {'negative' if want == 'positive' else 'positive'} solution"))
+        mistakes = [(v, w) for v, w in mistakes if v not in (ans, other)]
+        steps = [fold, f"Factor (or use Desmos): the solutions are x = {num(r1)} and x = {num(r2)}."]
+        item = _item("quad_rearrange_solution", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes, passage=eq,
+                     positive_only=False, fractions_ok=level == "medium")
+    else:
+        sign = rng.choice([1, -1])
+        key = _root_text(-B, D, 2 * A, sign)
+        pool = [(_root_text(B, D, 2 * A, sign), "this uses b instead of −b in the formula"),
+                (_root_text(-B, D, 2 * A if A == 1 else 2, sign) if A > 1 else _root_text(-B, D, 1, sign),
+                 "this divides by the wrong number; divide by 2a"),
+                (_root_text(-(p + q), (p + q) ** 2 - 4 * p * q + 1, 2, sign) if (p + q) ** 2 - 4 * p * q + 1 > 0 and
+                 math.isqrt((p + q) ** 2 - 4 * p * q + 1) ** 2 != (p + q) ** 2 - 4 * p * q + 1 else
+                 _root_text(B, D, 1, sign), "this doesn't move every term to one side first")]
+        D2 = B * B - A * C
+        if D2 > 0 and math.isqrt(D2) ** 2 != D2:
+            pool.append((_root_text(-B, D2, 2 * A, sign), "this forgets the 4 in b² − 4ac"))
+        seen, kept = {key, _root_text(-B, D, 2 * A, -sign)}, []
+        for t_, w in pool:
+            if t_ not in seen:
+                seen.add(t_)
+                kept.append((t_, w))
+        if len(kept) < 3:
+            return quad_rearrange_solution(rng, level, fmt)
+        stem = "Which of the following is a solution to the given equation?"
+        steps = [fold, f"b² {MINUS} 4ac = {D} is not a perfect square, so use the quadratic formula: "
+                 f"x = ({num(-B)} ± √{D})/{2 * A}.",
+                 f"Simplified, the solutions are {_root_text(-B, D, 2 * A, 1)} and {_root_text(-B, D, 2 * A, -1)}; "
+                 f"{key} is the one among the choices."]
+        item = _text_item("quad_rearrange_solution", NONLIN_EQ, level, stem, key, steps, kept, passage=eq)
+    item.truth = {"cs": [A, B, C], "eq": eq}
+    return item
+
+
+def _panel_grid(panels: list[str]) -> str:
+    """Four SAT-style graphs side by side, labeled A to D (graph choices)."""
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 900" width="620" height="606" '
+           'font-family="Georgia, serif" role="img" aria-label="Four graphs labeled A to D">',
+           '<rect width="100%" height="100%" fill="white"/>']
+    for i, svg in enumerate(panels):
+        x, y = (i % 2) * 460, (i // 2) * 450
+        inner = re.sub(r'^<svg xmlns="http://www.w3.org/2000/svg" viewBox="([^"]+)" width="\d+" height="\d+"',
+                       rf'<svg x="{x}" y="{y + 30}" width="460" height="420" viewBox="\1"', svg, count=1)
+        out.append(f'<text x="{x + 20}" y="{y + 24}" font-size="22" font-weight="bold">{"ABCD"[i]}</text>')
+        out.append(inner)
+    out.append("</svg>")
+    return "".join(out)
+
+
+def system_graph_choice(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a system of equations and four graphs; which graph shows the system? Every wrong graph is a near miss:
+    the parabola flipped, the parabola moved the wrong way (H lies), or the line's slope or intercept with the wrong
+    sign. Easy: misses are far apart. Medium/hard: closer misses (only one sign changes, smaller shifts)."""
+    while True:
+        a = rng.choice([1, -1]) if level != "hard" else rng.choice([1, -1, 2, -2])
+        h, k = rng.choice(nz(-3, 3)), rng.choice(nz(-4, 4))
+        m, b = rng.choice(nz(-3, 3)), rng.choice(nz(-4, 4))
+        if abs(h) != abs(k) and b != k:
+            break
+    variants = {
+        "key": (a, h, k, m, b),
+        "flip": (-a, h, k, m, b),
+        "shift": (a, -h, k, m, b),
+        "slope": (a, h, k, -m, b),
+        "icpt": (a, h, k, m, -b),
+    }
+    whys = {"flip": "the parabola opens the wrong way", "shift": f"the parabola's vertex is at x = {num(-h)}; "
+            f"{factor(1, -h)} means the vertex is at x = {num(h)} (H lies)",
+            "slope": "the line slants the wrong way: its slope has the wrong sign",
+            "icpt": f"the line crosses the y-axis at {num(-b)}, not {num(b)}"}
+    wrong = rng.sample(["flip", "shift", "slope", "icpt"], 3)
+    order = ["key"] + wrong
+    rng.shuffle(order)
+
+    def panel(v):
+        a_, h_, k_, m_, b_ = v
+        return mm.graph_svg("x", "y", 1, 7, 1, 7, x_lo=7, y_lo=7, plane=True,
+                            curves=[lambda x, a_=a_, h_=h_, k_=k_: a_ * (x - h_) ** 2 + k_], lines=[(m_, b_)])
+
+    fig = _panel_grid([panel(variants[o]) for o in order])
+    letters = ["Graph A", "Graph B", "Graph C", "Graph D"]
+    key = letters[order.index("key")]
+    mistakes = [(letters[i], whys[o]) for i, o in enumerate(order) if o != "key"]
+    eqs = f"y = {lead(a)}{factor(1, -h)}²{signed(k)}\ny = {mm.lin(m, b)}"
+    stem = "Which of the graphs above shows the given system of equations in the xy-plane?"
+    steps = [f"The parabola y = {lead(a)}{factor(1, -h)}²{signed(k)} opens {'up' if a > 0 else 'down'} with vertex "
+             f"{point(h, k)}.",
+             f"The line y = {mm.lin(m, b)} crosses the y-axis at {point(0, b)} and {'rises' if m > 0 else 'falls'} "
+             "from left to right.",
+             f"Only {key} shows both."]
+    item = _text_item("system_graph_choice", NONLIN_EQ, level, stem, key, steps, mistakes, passage=eqs, figure=fig,
+                      fixed_choices=letters)
+    item.truth = {"order": order}
+    return item
+
+
+def graph_f_equals_g(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: the graph of f is shown (and its equation given), and another function g is not graphed; what is one
+    possible value of a for which f(a) = g(a)? It is a disguised 'where do they intersect?'. Easy: asked plainly (the
+    x-coordinate of an intersection). Medium/hard: the f(a) = g(a) wording; hard uses a downward parabola and a line
+    with a fraction slope."""
+    while True:
+        r1, r2 = rng.choice(range(-6, 0)), rng.choice(range(1, 7))
+        A = 1 if level != "hard" else -1
+        m = rng.choice(nz(-3, 3)) if level != "hard" else Fraction(rng.choice(nz(-3, 3)), 2)
+        d = rng.choice(nz(-4, 4))
+        # f(x) − g(x) = A(x − r1)(x − r2); f(x) = A x² + bx + c with g(x) = mx + d
+        b, c = -A * (r1 + r2) + m, A * r1 * r2 + d
+        if Fraction(b).denominator == 1 and abs(A * (r2 - r1) ** 2 / 4) < 30:
+            break
+    cs = [A, b, c]
+    f_txt = poly(cs)
+    g_txt = mm.lin(m, d) if Fraction(m).denominator == 1 else f"({num(m)})x{signed(d)}"
+    fig = mm.graph_svg("x", "y", 1, 8, 2, 8, x_lo=8, y_lo=8, plane=True,
+                       curves=[lambda x: float(A) * x * x + float(b) * x + float(c)])
+    if level == "easy":
+        stem = (f"The graph of y = f(x) is shown, where f(x) = {f_txt}. The function g is defined by g(x) = {g_txt}. The "
+                "graphs of y = f(x) and y = g(x) intersect at a point with a positive x-coordinate. What is that "
+                "x-coordinate?")
+    else:
+        stem = (f"The graph of y = f(x) is shown, where f(x) = {f_txt}. The function g is defined by g(x) = {g_txt}. What "
+                "is a positive value of a for which f(a) = g(a)?")
+    ans = Fraction(r2)
+    mistakes = [(Fraction(r1), "this is the other value where they meet, but it is negative"),
+                (m * r2 + d, "this is the y-coordinate where they meet, not a"),
+                (-ans, "this has the wrong sign"),
+                (Fraction(-r1), f"this flips the sign of the other meeting point, x = {r1}"),
+                (Fraction(r2 - r1), "this is the distance between the two meeting points")]
+    roots_f = [x for x in range(-12, 13) if A * x * x + b * x + c == 0]
+    for rf in roots_f:
+        if rf != r2:
+            mistakes.append((Fraction(rf), "this is where f(x) = 0 (an x-intercept of the graph), not where f(x) = g(x)"))
+    mistakes.append((Fraction(c), "this is the y-intercept of f"))
+    mistakes = [(v, w) for v, w in mistakes if v != ans and v.denominator == 1]
+    steps = [f"f(a) = g(a) means the graphs meet at x = a: {f_txt} = {g_txt}.",
+             f"Move everything to one side: {lead(A)}(x {MINUS} {par(r1)})(x {MINUS} {par(r2)}) = 0, so x = {r1} or "
+             f"x = {r2}.",
+             f"The positive value is {r2}."]
+    item = _item("graph_f_equals_g", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes, figure=fig, positive_only=False)
+    item.truth = {"cs": cs, "m": m, "d": d}
+    return item
+
+
+def factor_out_letter(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: an equation with several letters (fractions too); express one letter in terms of the others. Get every
+    term with that letter on one side, factor the letter out, and divide, so the answer choices are fractions of
+    expressions. Easy: 3x + kx = 5 + 2k (x in terms of k). Medium: xy + 4 = 3x − y (x in terms of y). Hard:
+    ax/(x + b) = c (x in terms of a, b, and c)."""
+    if level == "easy":
+        a, b, c = rng.randint(2, 9), rng.randint(2, 12), rng.randint(2, 6)
+        k = rng.choice(["k", "m", "n"])
+        eq = f"{a}x + {k}x = {b} + {c}{k}"
+        key = f"x = ({b} + {c}{k})/({a} + {k})"
+        pool = [(f"x = ({b} + {c}{k})/{a} {MINUS} {k}", f"this subtracts {k} instead of factoring x out of {a}x + {k}x"),
+                (f"x = ({b} + {c})/({a} + 1)", f"this drops every {k}; {k} is a letter, not 1"),
+                (f"x = ({b} {MINUS} {c}{k})/({a} + {k})", f"this changes the sign of {c}{k}"),
+                (f"x = ({b} + {c}{k})/({a} {MINUS} {k})", f"this changes the sign of {k} when factoring")]
+        steps = [f"Factor x out of the left side: x({a} + {k}) = {b} + {c}{k}.", f"Divide by ({a} + {k}): {key}."]
+    elif level == "medium":
+        p, q = rng.randint(2, 9), rng.randint(2, 9)
+        eq = f"xy + {p} = {q}x {MINUS} y"
+        key = f"x = (y + {p})/({q} {MINUS} y)"
+        pool = [(f"x = (y + {p})/(y {MINUS} {q})", "this gets the sign of the denominator wrong when moving the x-terms"),
+                (f"x = (y {MINUS} {p})/({q} {MINUS} y)", f"this moves {p} across without changing its sign"),
+                (f"x = ({p} {MINUS} y)/({q} + y)", "this moves the y-term and the x-term with the wrong signs"),
+                (f"x = ({q} {MINUS} y)/(y + {p})", "this flips the fraction")]
+        steps = [f"Get the x-terms on one side and the rest on the other: xy {MINUS} {q}x = {MINUS}y {MINUS} {p}.",
+                 f"Factor out x: x(y {MINUS} {q}) = {MINUS}(y + {p}).",
+                 f"Divide: x = {MINUS}(y + {p})/(y {MINUS} {q}) = (y + {p})/({q} {MINUS} y)."]
+    else:
+        L = rng.choice([("a", "b", "c"), ("p", "q", "r"), ("m", "n", "k")])
+        A_, B_, C_ = L
+        eq = f"{A_}x/(x + {B_}) = {C_}"
+        key = f"x = {B_}{C_}/({A_} {MINUS} {C_})"
+        pool = [(f"x = {B_}{C_}/({C_} {MINUS} {A_})", "this subtracts in the wrong order"),
+                (f"x = {B_}/({A_} {MINUS} {C_})", f"this forgets to multiply {B_} by {C_} when clearing the fraction"),
+                (f"x = ({A_} {MINUS} {C_})/({B_}{C_})", "this flips the fraction"),
+                (f"x = {B_}{C_}/{A_} {MINUS} {C_}", "this divides before factoring out x")]
+        steps = [f"Multiply both sides by (x + {B_}): {A_}x = {C_}x + {B_}{C_}.",
+                 f"Get the x-terms together and factor out x: x({A_} {MINUS} {C_}) = {B_}{C_}.",
+                 f"Divide: {key}."]
+    if level == "easy":
+        stem = f"The given equation relates the variables x and {k}. Which equation correctly expresses x in terms of {k}?"
+    elif level == "medium":
+        stem = "The given equation relates the variables x and y. Which equation correctly expresses x in terms of y?"
+    else:
+        stem = (f"The given equation relates the positive variables {A_}, {B_}, {C_}, and x, where {A_} ≠ {C_}. Which "
+                f"equation correctly expresses x in terms of {A_}, {B_}, and {C_}?")
+    item = _text_item("factor_out_letter", NONLIN_EQ, level, stem, key, steps, pool, passage=eq)
+    item.truth = {"eq": eq, "key": key}
+    return item
+
+
 # ----------------------------------------------------------------------------- registry
 
 # Sebastian's own types (Dec 2) are live; the deck drafts above are built but wait for his review (not registered).
@@ -3223,6 +4064,20 @@ FAMILY_LEVELS = {
     "graph_to_table": LEVELS,
     "monthly_growth": LEVELS,
     "shift_through_point": LEVELS,
+    "quad_no_solution_letter": LEVELS,
+    "solve_in_terms": LEVELS,
+    "quad_expression_value": LEVELS,
+    "quad_formula_root": LEVELS,
+    "curve_intersection": LEVELS,
+    "system_letter_solution": LEVELS,
+    "which_quad_property": LEVELS,
+    "factored_solution": LEVELS,
+    "abs_equation": LEVELS,
+    "sum_product_solutions": LEVELS,
+    "quad_rearrange_solution": LEVELS,
+    "system_graph_choice": LEVELS,
+    "graph_f_equals_g": LEVELS,
+    "factor_out_letter": LEVELS,
 }
 
 FAMILIES = {
@@ -3252,6 +4107,20 @@ FAMILIES = {
     "graph_to_table": graph_to_table,
     "monthly_growth": monthly_growth,
     "shift_through_point": shift_through_point,
+    "quad_no_solution_letter": quad_no_solution_letter,
+    "solve_in_terms": solve_in_terms,
+    "quad_expression_value": quad_expression_value,
+    "quad_formula_root": quad_formula_root,
+    "curve_intersection": curve_intersection,
+    "system_letter_solution": system_letter_solution,
+    "which_quad_property": which_quad_property,
+    "factored_solution": factored_solution,
+    "abs_equation": abs_equation,
+    "sum_product_solutions": sum_product_solutions,
+    "quad_rearrange_solution": quad_rearrange_solution,
+    "system_graph_choice": system_graph_choice,
+    "graph_f_equals_g": graph_f_equals_g,
+    "factor_out_letter": factor_out_letter,
 }
 
 DRAFT_FAMILIES = {
