@@ -420,7 +420,7 @@ material and was not used (source rule).
   poly_division (factor theorem, remainder theorem, synthetic division).
 - `graph_svg(curves=...)` draws curves (sampled, cut at the grid edge); `_panel_grid` draws four labeled graphs for
   graph choices. Grid-ins with a non-whole answer use `spr_decimal` (shown as a decimal, as students would enter it).
-- `exp_crossings` can only key A or B (0/1/2/3 crossings, never 3 with these shapes), so it is exempt from the
+- `exp_crossings` keeps its choices in a fixed order whose key is only ever A or B, so it is exempt from the
   three-letter spread test (`TWO_LETTER_FAMILIES`).
 - Review rounds 1-5 were published as artifacts for Sebastian; he approved the direction ("look great").
 
