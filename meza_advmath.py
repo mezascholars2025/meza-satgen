@@ -72,7 +72,7 @@ def signed(n) -> str:
 
 
 def point(x, y) -> str:
-    return f"({num(x)}, {num(y)})"
+    return f"({num(x).replace(',', '')}, {num(y).replace(',', '')})"
 
 
 def nz(lo: int, hi: int, *exclude: int) -> list[int]:
@@ -1587,6 +1587,671 @@ def scaled_input(rng: random.Random, level: str, fmt: str) -> MathItem:
     return item
 
 
+# ============================================================================= Sebastian's types, batch 2 (Dec 2)
+
+EXP_SETTINGS = [
+    dict(setup="{name} deposits {P} in a savings account that earns {r}% interest, compounded once a year. No other "
+         "deposits or withdrawals are made.", y="the amount in the account, in dollars", unit=("year", "years"),
+         after="after the deposit", grow=True, money=True, period=False),
+    dict(setup="A car is bought for {P}. Its value decreases by {r}% each year.", y="the value of the car, in dollars",
+         unit=("year", "years"), after="after it is bought", grow=False, money=True, period=False),
+    dict(setup="A biologist places {P} bacteria in a petri dish. The number of bacteria increases by {r}% every "
+         "{k}.", y="the number of bacteria", unit=("hour", "hours"), after="after they are placed in the dish",
+         grow=True, money=False, period=True),
+    dict(setup="In 2020, the population of a town was {P}. The population increases by {r}% every {k}.",
+         y="the population of the town", unit=("year", "years"), after="after 2020", grow=True, money=False,
+         period=True),
+    dict(setup="A patient is given {P} milligrams of a medicine. The amount of the medicine in the patient's body "
+         "decreases by {r}% every {k}.", y="the amount of the medicine, in milligrams", unit=("hour", "hours"),
+         after="after it is given", grow=False, money=False, period=True),
+    dict(setup="A new video has {P} views. The number of views increases by {r}% each day.", y="the number of views",
+         unit=("day", "days"), after="after it is posted", grow=True, money=False, period=False),
+    dict(setup="A forest has {P} trees. Because of logging, the number of trees decreases by {r}% every {k}.",
+         y="the number of trees", unit=("year", "years"), after="from now", grow=False, money=False, period=True),
+    dict(setup="A gaming laptop is bought for {P}. Its resale value decreases by {r}% each year.",
+         y="the resale value of the laptop, in dollars", unit=("year", "years"), after="after it is bought",
+         grow=False, money=True, period=False),
+]
+NAMES = ["Sofia", "Mateo", "Camila", "Diego", "Valentina", "Lucas", "Isabella", "Andrés"]
+
+
+def _amount(n, money: bool) -> str:
+    return mm.money(n) if money else num(n)
+
+
+def exp_word_model(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: basic exponential growth and decay, y = P(1 ± r)^x, with varied situations (savings, car value,
+    bacteria in a petri dish, a town's population, medicine, views, trees) and exponents. Easy: once per unit, which
+    equation? Medium: every k units (x/k), or a yearly rate with x in months (x/12). Hard: the amount after a given
+    time (a number), or every k years with x in months (x/(12k))."""
+    f = rng.choice(EXP_SETTINGS)
+    grow = f["grow"]
+    sgn = 1 if grow else -1
+    r = rng.choice([2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25])
+    b = 1 + sgn * Fraction(r, 100)
+    k = rng.randint(2, 8) if f["period"] and level != "easy" else 1
+    unit1, units = f["unit"]
+    every = f"{k} {units}" if k > 1 else unit1
+    hard_number = level == "hard" and rng.random() < 0.5
+    if hard_number:
+        r = rng.choice([10, 20, 25, 50]) if grow else rng.choice([10, 20, 25, 50])
+        b = 1 + sgn * Fraction(r, 100)
+        n = rng.randint(2, 3)
+        den = b.denominator ** n
+        P = den * rng.choice([v for v in (1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100)
+                              if 100 <= den * v <= 60000])
+    else:
+        P = rng.choice([500, 800, 1200, 1500, 2000, 2500, 3000, 4800, 6000, 12000, 15000, 24000, 40000])
+    name = rng.choice(NAMES)
+    setup = f["setup"].format(name=name, P=_amount(P, f["money"]), r=r, k=every)
+    btxt = mm.dec(b)
+    if hard_number:
+        T = n * k
+        ans = P * b**n
+        stem = (f"{setup} What is {f['y']} {T} {units if T > 1 else unit1} {f['after']}?")
+        mistakes = [
+            (P * (1 + sgn * Fraction(r * n, 100)), f"this {'adds' if grow else 'subtracts'} {r}% of the starting amount "
+             f"{n} times; each {'increase' if grow else 'decrease'} is {r}% of the new amount, so multiply by {btxt} "
+             f"{n} times"),
+            (P * (1 - sgn * Fraction(r, 100)) ** n, f"this {'decreases' if grow else 'increases'} by {r}% instead"),
+            (P * b ** (n - 1), f"this multiplies by {btxt} only {n - 1} times"),
+            (P * b ** (n + 1), f"this multiplies by {btxt} {n + 1} times"),
+        ]
+        if k > 1:
+            mistakes.insert(1, (P * b**T, f"this multiplies by {btxt} every {unit1}; it happens only every {k} {units}"))
+        mistakes = [(m, w) for m, w in mistakes if m > 0 and mm.terminating(m) and m != ans]
+        periods = f"{T} {units} is {n} periods of {k} {units}" if k > 1 else f"{n} {units} is {n} periods"
+        steps = [
+            f"Each {every}, the amount is multiplied by 1 {'+' if grow else MINUS} {mm.dec(Fraction(r, 100))} = {btxt}.",
+            f"{periods}, so multiply {_amount(P, f['money'])} by {btxt} {n} times: {_amount(P, f['money'])}({btxt})^{n}"
+            f" = {mm.dec(ans)}.",
+        ]
+        item = _item("exp_word_model", NONLIN_FN, level, fmt, stem, ans, steps, mistakes, fractions_ok=True,
+                     decimals=True, spr_decimal=True)
+        item.truth = {"P": P, "b": b, "n": n}
+        return item
+
+    months = level != "easy" and (not f["period"] or (level == "hard" and k > 1))
+    if months:
+        div = 12 * k
+        expo = f"x/{div}"
+        x_unit = "months"
+        why_div = (f"x is in months, and the {r}% {'increase' if grow else 'decrease'} happens once every "
+                   + (f"{k} years, which is {div} months" if k > 1 else "12 months"))
+    else:
+        div = k
+        expo = "x" if k == 1 else f"x/{k}"
+        x_unit = units
+        why_div = f"the {r}% change happens once every {k} {units}" if k > 1 else ""
+    P_txt = num(P)
+
+    def eq(base, e=expo):
+        return f"y = {P_txt}({mm.dec(base)})^{e if e == 'x' else '(' + e + ')'}"
+
+    key = eq(b)
+    pool = [
+        (eq(1 - sgn * Fraction(r, 100)), f"this models a {'decrease' if grow else 'increase'} of {r}%"),
+        (eq(Fraction(r, 100)), f"this uses the rate as the base; the base is 1 {'+' if grow else MINUS} the rate"),
+        (f"y = {P_txt}(1 {'+' if grow else MINUS} {mm.dec(Fraction(r, 100))}{'x' if expo == 'x' else '(' + expo + ')'})",
+         "this is linear: it changes by the same amount each time, but a percent change grows (or shrinks) with the "
+         "amount"),
+    ]
+    if div > 1:
+        pool.insert(0, (eq(b, "x"), f"this applies the change every {x_unit[:-1]}; {why_div}"))
+        pool.insert(1, (eq(b, f"{div}x"), f"this applies the change {div} times every {x_unit[:-1]} instead of once "
+                        f"every {div} {x_unit}"))
+    elif r < 10:
+        pool.append((eq(1 + sgn * Fraction(r, 10)), f"this moves the decimal point: {r}% is {mm.dec(Fraction(r, 100))}"))
+    stem = (f"{setup} Which equation gives y, {f['y']}, x {x_unit} {f['after']}?")
+    steps = [
+        f"A {r}% {'increase' if grow else 'decrease'} multiplies the amount by 1 {'+' if grow else MINUS} "
+        f"{mm.dec(Fraction(r, 100))} = {btxt}, so the base is {btxt} and the starting amount {P_txt} goes in front.",
+        (f"x is in {x_unit}, and {why_div}, so the exponent is {expo}." if div > 1 else
+         f"The change happens once each {unit1}, so the exponent is x."),
+        f"So {key}.",
+    ]
+    item = _text_item("exp_word_model", NONLIN_FN, level, stem, key, steps, pool)
+    item.truth = {"P": P, "b": b, "div": div}
+    return item
+
+
+EXP_GRAPHS = [
+    dict(x="Time (years)", y="Value (dollars)", what="the value, in dollars, of a car x years after it was bought",
+         start="The car was worth {y} when it was bought", at="The car was worth {y} {x} years after it was bought",
+         money=True, grow=False, unit="year", noun="The value of the car"),
+    dict(x="Time (hours)", y="Number of bacteria", what="the number of bacteria in a sample x hours after a scientist "
+         "started observing it", start="There were {y} bacteria when the scientist started observing the sample",
+         at="There were {y} bacteria {x} hours after the scientist started observing the sample", money=False,
+         grow=True, unit="hour", noun="The number of bacteria"),
+    dict(x="Time (years)", y="Balance (dollars)", what="the balance, in dollars, of a savings account x years after "
+         "it was opened", start="The balance was {y} when the account was opened",
+         at="The balance was {y} {x} years after the account was opened", money=True, grow=True, unit="year",
+         noun="The balance"),
+    dict(x="Time (hours)", y="Medicine (mg)", what="the amount of a medicine, in milligrams, in a patient's body x "
+         "hours after it was given", start="The patient was given {y} milligrams of the medicine",
+         at="There were {y} milligrams of the medicine in the patient's body {x} hours after it was given",
+         money=False, grow=False, unit="hour", noun="The amount of the medicine"),
+]
+
+
+def _exp_graph(rng: random.Random, f: dict):
+    """A clean rate and a starting value on a grid line that stays a whole number for 3 steps, so every number is
+    exact. Returns (P, b, r, y step, y lines)."""
+    while True:
+        r = rng.choice([20, 25, 50])
+        b = 1 + (1 if f["grow"] else -1) * Fraction(r, 100)
+        unit = b.denominator**3 * (10 if f["money"] else 1)
+        P = unit * rng.choice([1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25])
+        peak = P * (b**6 if f["grow"] else 1) * Fraction(11, 10)
+        ys, y_max = mm.nice_axis(Fraction(peak), 10)
+        if P % ys == 0 and 100 <= P <= 50000:
+            return P, b, r, ys, int(y_max / ys)
+
+
+def graph_intercept_meaning(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a graph (a full grid, at least 10 lines each way, clear axes) of a real situation; what is the best
+    interpretation of the y-intercept? Exponential graphs here (Advanced Math). Easy: the y-intercept. Medium: a marked
+    point. Hard: the percent change per unit, read from two points on the graph."""
+    f = rng.choice(EXP_GRAPHS)
+    P, b, r, ys, y_n = _exp_graph(rng, f)
+    amt = (lambda v: mm.money(v)) if f["money"] else (lambda v: num(v))  # noqa: E731
+    x1 = rng.randint(1, 3)
+    y1 = P * b**x1
+    pts = [(0, P)] if level == "easy" else [(x1, y1)] if level == "medium" else [(0, P), (1, P * b)]
+    fig = mm.graph_svg(f["x"], f["y"], 1, 10, ys, y_n, curves=[lambda x: float(P) * float(b) ** x],
+                       label_every=(1, 2), points=pts)
+    noun = f["noun"]
+    intro = f"The graph shows {f['what']}."
+    grow_word = "increases" if f["grow"] else "decreases"
+    if level == "hard":
+        stem = ""
+        ans = Fraction(r)
+        mistakes = [
+            (abs(P * b - P), f"this is the change in the first {f['unit']}, an amount, not a percent"),
+            (b * 100, f"this is {num(P * b)} as a percent of {num(P)}; the change is the difference from 100%"),
+            (Fraction(100) - r, "this is the percent that is left (or added up to), not the percent change"),
+            (Fraction(r, 100), "this is the change as a decimal; the question asks for the percent"),
+        ]
+        mistakes = [(m, w) for m, w in mistakes if m != ans and m > 0]
+        steps = [f"From x = 0 to x = 1, the amount goes from {num(P)} to {num(P * b)}: it is multiplied by "
+                 f"{num(P * b)}/{num(P)} = {mm.dec(b)}.",
+                 f"Multiplying by {mm.dec(b)} is a {r}% {'increase' if f['grow'] else 'decrease'}."]
+        stem = (f"{intro} The points {point(0, P)} and {point(1, P * b)} are on the graph. {noun} {grow_word} by p% "
+                f"each {f['unit']}. What is the value of p?")
+        item = _item("graph_intercept_meaning", NONLIN_FN, level, fmt, stem, ans, steps, mistakes, figure=fig)
+        item.truth = {"P": P, "b": b}
+        return item
+    if level == "easy":
+        stem = f"{intro} What is the best interpretation of the y-intercept of the graph in this context?"
+        key = f["start"].format(y=amt(P)) + "."
+        pool = [
+            (f"{noun} {grow_word} by {amt(P)} each {f['unit']}.", "the y-intercept is a starting amount, not a "
+             "change"),
+            (f["at"].format(y=amt(P), x=1).replace(" 1 years", " 1 year").replace(" 1 hours", " 1 hour") + ".",
+             "the y-intercept is where x = 0, not x = 1"),
+            (f"{noun} {grow_word} by {r}% each {f['unit']}.", "that is how the amount changes, not what the "
+             "y-intercept means"),
+        ]
+        steps = [f"The y-intercept is the point where x = 0: {point(0, P)}.",
+                 f"x = 0 is the start, so the y-intercept is the starting amount: {key[0].lower() + key[1:]}"]
+    else:
+        stem = (f"{intro} The point {point(x1, y1)} is on the graph. What is the best interpretation of this point "
+                "in this context?")
+        key = f["at"].format(y=amt(y1), x=x1).replace(" 1 years", " 1 year").replace(" 1 hours", " 1 hour") + "."
+        pool = [
+            (f["at"].format(y=amt(x1), x=num(y1)) + ".", "this swaps x and y"),
+            (f"{noun} {grow_word} by {amt(y1)} each {f['unit']}.", "a point gives one amount at one time, not a "
+             "change"),
+            (f["start"].format(y=amt(y1)) + ".", f"the starting amount is at x = 0; this point is at x = {x1}"),
+            (f"{noun} {grow_word} by {amt(abs(y1 - P))} in {x1} {f['unit']}{'s' if x1 > 1 else ''}.",
+             "the point gives the amount at that time, not the change since the start"),
+        ]
+        steps = [f"In the point {point(x1, y1)}, x = {x1} is the time and y = {num(y1)} is the amount at that time.",
+                 f"So {key[0].lower() + key[1:]}"]
+    pool = [(t, w) for t, w in pool if t != key]
+    item = _text_item("graph_intercept_meaning", NONLIN_FN, level, stem, key, steps, pool, figure=fig)
+    item.truth = {"P": P, "b": b}
+    return item
+
+
+POINT_SETTINGS = [
+    dict(intro="A ball is thrown upward from the top of a platform. The graph shows the height, in feet, of the ball "
+         "above the ground x seconds after it is thrown.", x="Time (seconds)", y="Height (feet)", a=16,
+         thing="the ball", top="reaches its maximum height of {q} feet {p} seconds after it is thrown",
+         start="is thrown from a height of {h} feet", land="hits the ground {z} seconds after it is thrown",
+         at="is {h} feet above the ground {t} seconds after it is thrown", xu="seconds", yu="feet"),
+    dict(intro="A diver jumps from a diving board. The graph shows the diver's height, in feet, above the water x "
+         "seconds after jumping.", x="Time (seconds)", y="Height (feet)", a=16, thing="the diver",
+         top="reaches a maximum height of {q} feet {p} seconds after jumping",
+         start="jumps from a board {h} feet above the water", land="reaches the water {z} seconds after jumping",
+         at="is {h} feet above the water {t} seconds after jumping", xu="seconds", yu="feet"),
+    dict(intro="A fountain shoots a stream of water from a nozzle. The graph shows the height, in inches, of the stream "
+         "above the ground at a horizontal distance of x inches from the nozzle.", x="Distance (inches)",
+         y="Height (inches)", a=1, thing="the stream",
+         top="reaches its greatest height, {q} inches, at a horizontal distance of {p} inches from the nozzle",
+         start="leaves the nozzle at a height of {h} inches",
+         land="reaches the ground at a horizontal distance of {z} inches from the nozzle",
+         at="is {h} inches above the ground at a horizontal distance of {t} inches from the nozzle", xu="inches",
+         yu="inches"),
+]
+
+
+def graph_point_meaning(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a graph of a real situation with a point marked anywhere (the top, the start, the middle, where it
+    lands); what is the significance of the point? A parabola: a ball, a diver, a fountain. Easy: the top. Medium: the
+    start or where it lands. Hard: a point that isn't special (the height at some time)."""
+    f = rng.choice(POINT_SETTINGS)
+    while True:
+        p = rng.randint(1, 3) if f["a"] > 1 else 2 * rng.randint(1, 4)
+        z = p + rng.randint(p + 1, p + 2 if f["a"] > 1 else p + 6)
+        q = f["a"] * (z - p) ** 2
+        h0 = q - f["a"] * p * p
+        t = rng.choice([v for v in range(1, z) if v != p])
+        ht = q - f["a"] * (t - p) ** 2
+        if h0 > 0 and len({h0, q, ht}) == 3 and ht > 0:
+            break
+    which = {"easy": "top", "medium": rng.choice(["start", "land"]), "hard": "at"}[level]
+    pt = {"top": (p, q), "start": (0, h0), "land": (z, 0), "at": (t, ht)}[which]
+    xs, x_max = mm.nice_axis(Fraction(z + 1), 10)
+    ys, y_max = mm.nice_axis(Fraction(q) * Fraction(11, 10), 10)
+    fig = mm.graph_svg(f["x"], f["y"], xs, int(x_max / xs), ys, int(y_max / ys),
+                       curves=[lambda x: q - f["a"] * (x - p) ** 2], points=[pt],
+                       label_every=(2 if x_max / xs > 10 else 1, 2))
+    fill = dict(p=p, q=num(q), h=num(h0), z=z, t=t)
+    thing = f["thing"].capitalize()
+    say = {k_: f"{thing} {f[k_].format(**fill)}." for k_ in ("top", "start", "land")}
+    say["at"] = f"{thing} {f['at'].format(h=num(ht), t=t)}."
+    key = say[which]
+    pool = []
+    for k_ in ("top", "start", "land"):
+        if k_ != which:
+            pool.append((say[k_], f"that describes a different point on the graph, {point(*{'top': (p, q), 'start': (0, h0), 'land': (z, 0)}[k_])}"))
+    x_, y_ = pt
+    swapped = {"top": f"{thing} {f['top'].format(p=num(q), q=num(p))}.",
+               "start": f"{thing} {f['at'].format(h=0, t=num(h0))}.",
+               "land": f"{thing} {f['start'].format(h=num(z))}.",
+               "at": f"{thing} {f['at'].format(h=num(t), t=num(ht))}."}[which]
+    pool.insert(0, (swapped, "this swaps the roles of x and y" if which in ("top", "at") else
+                    f"this reads the point's {'x' if which == 'land' else 'y'}-value on the wrong axis"))
+    if which == "at":
+        pool.append((f"{thing} {f['top'].format(p=t, q=num(ht))}.", "the maximum is at the top of the graph, "
+                     f"{point(p, q)}, not at this point"))
+    if which == "start":
+        pool.append((f"{thing} {f['land'].format(z=num(h0))}.", f"this reads {num(h0)} as a time; it is the height "
+                     "where x = 0"))
+    if which == "land":
+        pool.append((f"{thing} {f['at'].format(h=num(z), t=0)}.", f"this reads {z} as a height; it is the x-value where "
+                     "the height is 0"))
+    seen, kept = {key}, []
+    for tx, w in pool:
+        if tx not in seen:
+            seen.add(tx)
+            kept.append((tx, w))
+    pool = kept
+    if len(pool) < 3:
+        return graph_point_meaning(rng, level, fmt)
+    stem = (f"{f['intro']} The point {point(x_, y_)} is on the graph. What is the best interpretation of this point in "
+            "this context?")
+    meaning = {"top": "the highest point of the graph, so it is the maximum height", "start": "where x = 0, the start",
+               "land": "where the height is 0, so it is on the ground", "at": "an ordinary point: one height at one time"}
+    steps = [f"In {point(x_, y_)}, x = {num(x_)} {f['xu']} and the height y = {num(y_)} {f['yu']}.",
+             f"It is {meaning[which]}.",
+             f"So: {key}"]
+    item = _text_item("graph_point_meaning", NONLIN_FN, level, stem, key, steps, pool, figure=fig)
+    item.truth = {"a": f["a"], "p": p, "q": q, "pt": pt}
+    return item
+
+
+def table_combo(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a table of x and h(x), then another function built from h, like g(x) = 3h(x) − 37; what is the
+    y-intercept (or slope) of the graph of y = g(x)? Students find h first, then build g piece by piece. Easy:
+    g(x) = h(x) + c or a·h(x). Medium: g(x) = a·h(x) − c, asking the slope or the y-intercept. Hard: g(x) = h(x + k) − c
+    or h(kx) + c."""
+    hn, gn = rng.sample(["f", "g", "h", "p", "q"], 2)
+    while True:
+        m, b = rng.choice(nz(-6, 6)), rng.choice(nz(-20, 20))
+        x0 = rng.choice([1, 2, 3]) if level != "hard" else rng.choice([-3, -1, 2, 3])
+        dx = 1 if level == "easy" else rng.choice([2, 3])
+        rows = [(x0 + i * dx, m * (x0 + i * dx) + b) for i in range(rng.choice([3, 4]))]
+        if all(x for x, _ in rows) and abs(m) != 1:
+            break
+    a, c = rng.choice(nz(-5, 5, 1)), rng.choice(nz(-40, 40))
+    hx = f"{hn}(x)"
+    if level == "easy":
+        form = rng.choice(["plus", "times"])
+        if form == "plus":
+            defn, slope, icpt = f"{gn}(x) = {hx}{signed(c)}", m, b + c
+        else:
+            defn, slope, icpt = f"{gn}(x) = {num(a)}{hx}", a * m, a * b
+        ask = "y"
+    elif level == "medium":
+        defn, slope, icpt = f"{gn}(x) = {num(a)}{hx}{signed(c)}", a * m, a * b + c
+        ask = rng.choice(["y", "slope"])
+    else:
+        k = rng.choice(nz(-4, 4))
+        if rng.random() < 0.5:
+            defn, slope, icpt = f"{gn}(x) = {hn}({mm.lin(1, k)}){signed(c)}", m, m * k + b + c
+        else:
+            k = abs(k) + 1
+            defn, slope, icpt = f"{gn}(x) = {hn}({k}x){signed(c)}", m * k, b + c
+        ask = rng.choice(["y", "slope"])
+    table = mm.md_table("", "x", hx, rows)
+    stem_q = (f"What is the y-coordinate of the y-intercept of the graph of y = {gn}(x) in the xy-plane?" if ask == "y"
+              else f"What is the slope of the graph of y = {gn}(x) in the xy-plane?")
+    stem = (f"The table shows {len(rows)} values of x and their corresponding values of {hx}, where {hn} is a linear "
+            f"function. The function {gn} is defined by {defn}. {stem_q}")
+    ans = icpt if ask == "y" else slope
+    (x1, y1), (x2, y2) = rows[0], rows[1]
+    mistakes = [
+        (Fraction(b if ask == "y" else m), f"this is the {'y-intercept' if ask == 'y' else 'slope'} of {hn}, not of {gn}"),
+        (Fraction(y1), f"this is {hn}({x1}), the first value in the table; the y-intercept is where x = 0"),
+        (Fraction(y2 - y1), f"this is the change from one row to the next; the x-values go up by {dx}") if dx > 1 else
+        (Fraction(-ans), "this has the wrong sign"),
+    ]
+    if signed(c) in defn and ask == "y":
+        mistakes.append((Fraction(ans - 2 * c), f"this {'adds' if c < 0 else 'subtracts'} {abs(c)} instead of "
+                         f"{'subtracting' if c < 0 else 'adding'} it"))
+    if ask == "slope":
+        mult = slope // m  # what multiplies h's slope: the number in front, or the number inside h(kx)
+        if mult != 1:
+            mistakes.append((Fraction(mult), f"this is only the {mult}; it multiplies the slope of {hn}, {num(m)}"))
+            mistakes.append((Fraction(mult + m), f"this adds {mult} to the slope of {hn} instead of multiplying"))
+        mistakes.append((Fraction(icpt), f"this is the y-intercept of {gn}, not the slope"))
+    if level == "hard" and ask == "y":
+        mistakes.insert(1, (Fraction(b + c), f"this uses {hn}(0) + {num(c)}; {defn.split('=')[1].strip()} at x = 0 "
+                            "needs a different input to " + hn))
+    mistakes = [(v, w) for v, w in mistakes if v != ans]
+    steps = [
+        f"Find {hn} from two rows: slope = ({num(y2)} {MINUS} {par(y1)})/({num(x2)} {MINUS} {par(x1)}) = {num(m)}, and "
+        f"{num(y1)} = {num(m)}({num(x1)}) + b gives b = {num(b)}. So {hx} = {mm.lin(m, b)}.",
+    ]
+    inner = defn.split("=", 1)[1].strip()
+    if ask == "y":
+        steps.append(f"The y-intercept of y = {gn}(x) is {gn}(0). Put x = 0 into {inner}: {gn}(0) = {num(icpt)}.")
+    else:
+        steps.append(f"Write {gn} as a line: {gn}(x) = {mm.lin(slope, icpt)}, so its slope is {num(slope)}.")
+    item = _item("table_combo", NONLIN_FN, level, fmt, stem, ans, steps, mistakes, passage=table, positive_only=False)
+    item.truth = {"m": m, "b": b, "defn": defn, "hn": hn, "gn": gn, "ask": ask}
+    return item
+
+
+def quad_letter_intercept(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a quadratic whose graph crosses the x-axis at a given point and at another point with a letter for
+    one coordinate. Easy: vertex form, so the other x-intercept is the mirror image across x = h. Medium: standard form
+    (the two x-intercepts add to −b/a). Hard: a constant is unknown too (f(x) = 2x² − 16x + c through (3, 0) and
+    (t, 0)), or the y-intercept is the letter."""
+    while True:
+        r1, r2 = rng.sample(range(-9, 11), 2)
+        a = rng.choice(nz(-3, 3))
+        if (r1 + r2) % 2 == 0 and r1 != -r2 and r1 and r2:
+            break
+    h = (r1 + r2) // 2
+    k = -a * ((r2 - r1) // 2) ** 2
+    cs = expand([a], [1, -r1], [1, -r2])
+    given, t = (r1, r2) if rng.random() < 0.5 else (r2, r1)
+    L = rng.choice(["t", "k", "p", "w"])
+    if level == "easy":
+        func = f"f(x) = {lead(a)}{factor(1, -h)}²{signed(k)}"
+        steps = [f"The vertex is at x = {num(h)}, and a parabola is symmetric about that line.",
+                 f"{num(given)} is {abs(given - h)} units from {num(h)}, so the other x-intercept is {abs(given - h)} units "
+                 f"on the other side: {L} = {num(t)}."]
+    elif level == "medium":
+        func = f"f(x) = {poly(cs)}"
+        steps = [f"The x-intercepts of ax² + bx + c add to {MINUS}b/a = {num(Fraction(-cs[1], cs[0]))}.",
+                 f"So {num(given)} + {L} = {num(Fraction(-cs[1], cs[0]))}, and {L} = {num(t)}."]
+    else:
+        if rng.random() < 0.5:
+            func = f"f(x) = {poly(cs[:2] + [0]).rstrip('0').rstrip()} + c".replace("+ −", "− ")
+            func = f"f(x) = {poly([cs[0], cs[1], 0])} + c"
+            steps = [f"The x-intercepts of ax² + bx + c add to {MINUS}b/a = {num(Fraction(-cs[1], cs[0]))}, whatever c is.",
+                     f"So {num(given)} + {L} = {num(Fraction(-cs[1], cs[0]))}, and {L} = {num(t)}. "
+                     f"(Or plug in ({num(given)}, 0) to find c = {num(cs[2])} first, then solve.)"]
+            extra = ", where c is a constant"
+        else:
+            func = None
+    if level == "hard" and func is None:
+        stem = (f"The graph of the quadratic function f in the xy-plane has x-intercepts ({num(r1)}, 0) and ({num(r2)}, "
+                f"0) and y-intercept (0, {L}). If f(x) = {lead(a)}x² + bx + c, where b and c are constants, what is the "
+                f"value of {L}?")
+        ans = cs[2]
+        mistakes = [
+            (Fraction(r1 * r2), f"this forgets the {num(a)} in front: f(x) = {lead(a)}(x {MINUS} {par(r1)})(x {MINUS} "
+             f"{par(r2)})") if a != 1 else (Fraction(-r1 * r2), "this has the wrong sign"),
+            (Fraction(r1 + r2), "this adds the x-intercepts; the y-intercept is f(0)"),
+            (Fraction(-ans), "this has the wrong sign"),
+            (Fraction(a * (r1 + r2)), "this uses the sum of the x-intercepts instead of their product"),
+        ]
+        steps = [f"With x-intercepts {num(r1)} and {num(r2)}: f(x) = {lead(a)}(x {MINUS} {par(r1)})(x {MINUS} {par(r2)}).",
+                 f"The y-intercept is f(0) = {num(a)}({num(-r1)})({num(-r2)}) = {num(ans)}, so {L} = {num(ans)}."]
+    else:
+        extra = locals().get("extra", "")
+        stem = (f"The function f is defined by {func}{extra}. The graph of y = f(x) in the xy-plane intersects the "
+                f"x-axis at ({num(given)}, 0) and ({L}, 0), where {L} is a constant. What is the value of {L}?")
+        ans = t
+        mistakes = [
+            (Fraction(-given), "this reflects across the y-axis; the parabola is symmetric about its vertex line, "
+             f"x = {num(h)}"),
+            (Fraction(h), f"this is the x-coordinate of the vertex"),
+            (Fraction(-t), "this has the wrong sign"),
+            (Fraction(2 * h + given), "this adds the distance on the wrong side"),
+        ]
+    mistakes = [(v, w) for v, w in mistakes if v != ans]
+    item = _item("quad_letter_intercept", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes, positive_only=False)
+    item.truth = {"cs": cs, "r": (r1, r2)}
+    return item
+
+
+def translate_function(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a graph translated up, down, left, or right; which equation is the new graph? Easy: the graph of
+    y = (x − 2)² − 3 is shown and moved. Medium: f in standard form moved up or down. Hard (his): f(x) = x² + 3x − 2
+    moved 5 units left, so every x becomes x + 5 and it has to be multiplied out."""
+    dirn = rng.choice(["up", "down", "left", "right"]) if level == "easy" else (
+        rng.choice(["up", "down"]) if level == "medium" else rng.choice(["left", "right"]))
+    d = rng.randint(2, 6)
+    if level == "easy":
+        h, k = rng.choice(nz(-4, 4)), rng.choice(nz(-5, 4))
+        a = rng.choice([1, 1, -1])
+
+        def vf(hh, kk):
+            return f"y = {lead(a)}{factor(1, -hh)}²{signed(kk)}" if hh else f"y = {lead(a)}x²{signed(kk)}"
+
+        dh = {"left": -d, "right": d}.get(dirn, 0)
+        dk = {"up": d, "down": -d}.get(dirn, 0)
+        key = vf(h + dh, k + dk)
+        pool = [(vf(h - dh, k + dk), "this moves the graph the wrong way: inside the parentheses the sign does the "
+                 "opposite (H lies)") if dh else (vf(h, k - dk), "this moves the graph the wrong way vertically"),
+                (vf(h + dk, k) if dk else vf(h, k + dh), "this moves the graph sideways instead of up or down" if dk else
+                 "this moves the graph up or down instead of sideways"),
+                (vf(h - dk, k) if dk else vf(h, k - dh), "this shifts inside the parentheses, which moves the graph "
+                 "sideways, and the wrong way" if dk else "this adds the shift outside the parentheses"),
+                (vf(h + dh, k - dk) if dk else vf(h - dh, k), "this moves the graph the wrong way")]
+        fig = mm.graph_svg("x", "y", 1, 8, 1, 8, x_lo=8, y_lo=8, plane=True,
+                           curves=[lambda x: a * (x - h) ** 2 + k])
+        stem = (f"The graph of {vf(h, k)} is shown. If the graph is translated {d} units {dirn}, which equation defines "
+                "the resulting graph?")
+        steps = [("Up or down changes the number outside: " if dk else
+                  "Left or right changes the number inside the parentheses, the opposite way (H lies): ")
+                 + f"{dirn} {d} gives {key}."]
+        pool = [(tx, w) for tx, w in pool if tx != key]
+        seen, kept = {key}, []
+        for tx, w in pool:
+            if tx not in seen:
+                seen.add(tx)
+                kept.append((tx, w))
+        item = _text_item("translate_function", NONLIN_FN, level, stem, key, steps, kept, figure=fig)
+        item.truth = {"cs": expand([a], [1, -h], [1, -h]), "k": k, "dirn": dirn, "d": d}
+        item.truth["cs"][-1] += k
+        return item
+    while True:
+        b, c = rng.choice(nz(-7, 7)), rng.choice(nz(-9, 9))
+        a = 1 if level == "medium" else rng.choice([1, 1, 2])
+        if abs(c) != d:
+            break
+    cs = [a, b, c]
+    s = d if dirn in ("up", "left") else -d
+    if level == "medium":
+        key = f"y = {poly([a, b, c + s])}"
+        pool = [
+            (f"y = {poly([a, b, c - s])}", f"this moves the graph {d} units {'down' if s > 0 else 'up'}"),
+            (f"y = {poly(expand([a], [1, s], [1, s]) and [a * 1, a * 2 * s + b, a * s * s + b * s + c])}",
+             f"this moves the graph {d} units left (it replaces x with x + {d}); up and down change only the outside"),
+            (f"y = {poly([a, b + s, c])}", "this changes the x-term; moving up or down adds to the whole function"),
+            (f"y = {poly([a + s, b, c])}", "this changes the x²-term; moving up or down adds to the whole function"),
+        ]
+        steps = [f"Moving {dirn} {d} adds {num(s)} to every output: y = f(x){signed(s)}.",
+                 f"So y = {poly(cs)}{signed(s)} = {poly([a, b, c + s])}."]
+    else:
+        shifted = [a, 2 * a * s + b, a * s * s + b * s + c]  # f(x + s)
+        wrong = [a, -2 * a * s + b, a * s * s - b * s + c]  # f(x − s)
+        key = f"y = {poly(shifted)}"
+        sign = "+" if s > 0 else MINUS
+        pool = [
+            (f"y = {poly(wrong)}", f"this moves the graph {d} units {'right' if s > 0 else 'left'}: {dirn} means "
+             f"replacing x with x {sign} {d} (H lies)"),
+            (f"y = {poly([a, b, c + s])}", f"this adds {num(s)} outside, which moves the graph up or down"),
+            (f"y = {poly([a, 2 * a * s, a * s * s + b + c])}".replace("", "") if False else
+             f"y = {poly([a, 2 * a * s + b, a * s * s + c])}", f"this replaces only the x in x² and leaves "
+             f"{mono(b, 1)} unchanged"),
+            (f"y = {poly([a, b + a * s, c + a * s * s])}", "this squares x + " + str(abs(s)) + " as x² + "
+             f"{s * s} (no middle term)"),
+        ]
+        steps = [f"Moving {d} units {dirn} replaces every x with x {sign} {d}: y = f(x {sign} {d}).",
+                 f"y = {lead(a)}(x {sign} {d})²{signed(b) if b else ''}(x {sign} {d}){signed(c)}"
+                 .replace(f"{signed(b)}(x", f" {'+' if b > 0 else MINUS} {abs(b) if abs(b) != 1 else ''}(x"),
+                 f"Multiply out: {lead(a)}({poly([1, 2 * s, s * s])}) + ({poly([b, b * s])}) {signed(c).strip()} = "
+                 f"{poly(shifted)}."]
+    stem = (f"The function f is defined by f(x) = {poly(cs)}. The graph of y = f(x) in the xy-plane is translated {d} "
+            f"units {dirn}. Which equation defines the resulting graph?")
+    seen, kept = {key}, []
+    for tx, w in pool:
+        if tx not in seen:
+            seen.add(tx)
+            kept.append((tx, w))
+    item = _text_item("translate_function", NONLIN_FN, level, stem, key, steps, kept)
+    item.truth = {"cs": cs, "dirn": dirn, "d": d}
+    return item
+
+
+def func_extreme(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a complicated function; what is its maximum or minimum value? Easy: 5 − 3(x + 2)² (written with the
+    constant first). Medium: 2(x − 1)(x − 7) + 9 (halfway between 1 and 7, then plug in). Hard: (x − 4)² + 6(x − 4) +
+    11, where u = x − 4 turns it into u² + 6u + 11."""
+    fn = rng.choice(["f", "g", "h", "p"])
+    if level == "easy":
+        a, h, k = rng.choice(nz(-5, 5)), rng.choice(nz(-6, 6)), rng.choice(nz(-12, 12))
+        shown = f"{num(k)} {'+' if a > 0 else MINUS} {abs(a) if abs(a) != 1 else ''}{factor(1, -h)}²"
+        ans = k
+        mistakes = [(Fraction(h), "this is the x-value where it happens, not the value of the function"),
+                    (Fraction(-h), "this is the x-value of the vertex with the wrong sign"),
+                    (Fraction(a * h * h + k), f"this is {fn}(0), the y-intercept"),
+                    (Fraction(k + a), "this plugs in a point one unit from the vertex")]
+        steps = [f"{factor(1, -h)}² is never negative and is 0 when x = {num(h)}.",
+                 f"So {fn}(x) is {'smallest' if a > 0 else 'largest'} when x = {num(h)}: {fn}({num(h)}) = {num(k)}."]
+    elif level == "medium":
+        while True:
+            p = rng.randint(-8, 6)
+            q = p + 2 * rng.randint(1, 5)
+            a, c = rng.choice(nz(-3, 3)), rng.choice(nz(-15, 15))
+            if p and q:
+                break
+        m = (p + q) // 2
+        ans = a * (m - p) * (m - q) + c
+        shown = f"{lead(a)}{factor(1, -p)}{factor(1, -q)}{signed(c)}"
+        mistakes = [(Fraction(c), f"this is only the {num(c)}; the product is not 0 at the vertex"),
+                    (Fraction(m), "this is the x-value of the vertex"),
+                    (Fraction(a * p * q + c), f"this is {fn}(0)"),
+                    (Fraction(a * (m - p) * (m - q)), f"this leaves out the {num(c)}")]
+        steps = [f"{fn} is a parabola with zeros of the product at x = {num(p)} and x = {num(q)}; the vertex is halfway: "
+                 f"x = {num(m)}.",
+                 f"{fn}({num(m)}) = {num(a)}({num(m - p)})({num(m - q)}){signed(c)} = {num(ans)}."]
+    else:
+        while True:
+            h, B, C = rng.choice(nz(-6, 6)), 2 * rng.choice(nz(-5, 5)), rng.choice(nz(-12, 15))
+            a = rng.choice([1, 1, -1])
+            if C - a * (B // 2) ** 2:
+                break
+        u = factor(1, -h)
+        shown = f"{lead(a)}{u}²{signed(a * B)}{u}{signed(C)}"
+        # a(u² + Bu) + C, vertex at u = −B/2
+        ans = C - a * (B // 2) ** 2
+        mistakes = [(Fraction(C), f"this is only the {num(C)}; the other terms are not 0 at the vertex"),
+                    (Fraction(C - a * B * B // 2), "this subtracts (b/2)² twice"),
+                    (Fraction(h - B // 2), "this is the x-value where it happens"),
+                    (Fraction(C + a * (B // 2) ** 2), "this has the wrong sign on (b/2)²")]
+        steps = [f"Let u = x {MINUS if h > 0 else '+'} {abs(h)}. Then {fn} = {lead(a)}u²{signed(a * B)}u{signed(C)}.",
+                 f"The vertex is at u = {MINUS}b/(2a) = {num(-B // 2)}: {lead(a)}({num(-B // 2)})²{signed(a * B)}"
+                 f"({num(-B // 2)}){signed(C)} = {num(ans)}."]
+        a = a  # for the word below
+    word = "minimum" if a > 0 else "maximum"
+    stem = f"The function {fn} is defined by {fn}(x) = {shown}. What is the {word} value of {fn}(x)?"
+    steps.append(f"The {word} value of {fn}(x) is {num(ans)}.")
+    mistakes = [(v, w) for v, w in mistakes if v != ans]
+    item = _item("func_extreme", NONLIN_FN, level, fmt, stem, ans, steps, mistakes, positive_only=False)
+    item.truth = {"shown": shown, "word": word}
+    return item
+
+
+def func_y_intercept(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a complicated function; what is its y-intercept? Easy: a(x − h)² + k. Medium: an exponential with a
+    shift, 3(2)^(x + 1) − 5. Hard: a mix of powers, 2(x + 3)³ − 4(x − 1)² + 6, or a product (x − 4)²(2x + 1) − 7.
+    Always: put in x = 0."""
+    fn = rng.choice(["f", "g", "h", "p"])
+    if level == "easy":
+        a, h, k = rng.choice(nz(-4, 4)), rng.choice(nz(-6, 6)), rng.choice(nz(-15, 15))
+        shown = f"{lead(a)}{factor(1, -h)}²{signed(k)}"
+        ans = a * h * h + k
+        mistakes = [(Fraction(k), "this is the y-coordinate of the vertex, not the y-intercept"),
+                    (Fraction(k - a * h * h), f"this treats ({num(-h)})² as negative; a square is never negative"),
+                    (Fraction(a * h * h), f"this leaves out the {num(k)}"),
+                    (Fraction(a * h + k), f"this forgets to square {num(-h)}")]
+        steps = [f"The y-intercept is where x = 0: {fn}(0) = {num(a)}(0 {MINUS} {par(h)})²{signed(k)}.",
+                 f"= {num(a)}({h * h}){signed(k)} = {num(ans)}."]
+    elif level == "medium":
+        A, b, s, c = rng.randint(2, 6), rng.choice([2, 3, 4, 5]), rng.choice(nz(-2, 2)), rng.choice(nz(-12, 12))
+        if s < 0:
+            b = rng.choice([2, 4])
+        ans = A * Fraction(b) ** s + c
+        shown = f"{A}({b})^(x {'+' if s > 0 else MINUS} {abs(s)}){signed(c)}"
+        mistakes = [(Fraction(A + c), f"this uses ({b})^0 = 1, but at x = 0 the exponent is {num(s)}, not 0"),
+                    (A * Fraction(b) ** (-s) + c, "this flips the sign of the exponent"),
+                    (Fraction(c), "this is only the constant"),
+                    (A * Fraction(b) ** s, f"this leaves out the {num(c)}"),
+                    (Fraction(A * b * s + c), f"this multiplies {b} by {num(s)} instead of raising it to that power")]
+        steps = [f"At x = 0: {fn}(0) = {A}({b})^({num(s)}){signed(c)}.",
+                 f"({b})^({num(s)}) = {num(Fraction(b) ** s)}, so {fn}(0) = {num(A * Fraction(b) ** s)}{signed(c)} = "
+                 f"{num(ans)}."]
+    else:
+        if rng.random() < 0.5:
+            A, p, B, q, c = rng.randint(2, 4), rng.choice(nz(-4, 4)), rng.randint(2, 5), rng.choice(nz(-5, 5)), rng.choice(nz(-20, 20))
+            shown = f"{A}{factor(1, p)}³ {MINUS} {B}{factor(1, -q)}²{signed(c)}"
+            ans = A * p**3 - B * q * q + c
+            mistakes = [(Fraction(A * p**3 + B * q * q + c), f"this treats {MINUS}{B}({num(-q)})² as positive"),
+                        (Fraction(A * p * 3 - B * q * 2 + c), "this multiplies by the exponents instead of raising to "
+                         "the powers"),
+                        (Fraction(c), "this is only the constant"),
+                        (Fraction(A * abs(p) ** 3 - B * q * q + c), f"this loses the sign of ({num(p)})³; an odd power "
+                         "keeps the sign")]
+            steps = [f"At x = 0: {fn}(0) = {A}({num(p)})³ {MINUS} {B}({num(-q)})²{signed(c)}.",
+                     f"= {A}({num(p**3)}) {MINUS} {B}({q * q}){signed(c)} = {num(ans)}."]
+        else:
+            r, m, n, c = rng.choice(nz(-5, 5)), rng.randint(2, 4), rng.choice(nz(-6, 6)), rng.choice(nz(-15, 15))
+            shown = f"{factor(1, -r)}²{factor(m, n)}{signed(c)}"
+            ans = r * r * n + c
+            mistakes = [(Fraction(-r * r * n + c), f"this treats ({num(-r)})² as negative"),
+                        (Fraction(r * r * (m + n) + c), f"this plugs in x = 1 in the second factor"),
+                        (Fraction(c), "this is only the constant"),
+                        (Fraction(r * n + c), f"this forgets to square {num(-r)}")]
+            steps = [f"At x = 0: {fn}(0) = ({num(-r)})²({num(n)}){signed(c)}.",
+                     f"= {r * r}({num(n)}){signed(c)} = {num(ans)}."]
+    stem = (f"The function {fn} is defined by {fn}(x) = {shown}. What is the y-coordinate of the y-intercept of the "
+            f"graph of y = {fn}(x) in the xy-plane?")
+    mistakes = [(v, w) for v, w in mistakes if v != ans]
+    item = _item("func_y_intercept", NONLIN_FN, level, fmt, stem, ans, steps, mistakes, positive_only=False,
+                 fractions_ok=True)
+    item.truth = {"shown": shown}
+    return item
+
+
 # ----------------------------------------------------------------------------- registry
 
 # Sebastian's own types (Dec 2) are live; the deck drafts above are built but wait for his review (not registered).
@@ -1596,6 +2261,14 @@ FAMILY_LEVELS = {
     "exp_crossings": LEVELS,
     "integer_pair": LEVELS,
     "scaled_input": LEVELS,
+    "exp_word_model": LEVELS,
+    "graph_intercept_meaning": LEVELS,
+    "graph_point_meaning": LEVELS,
+    "table_combo": LEVELS,
+    "quad_letter_intercept": LEVELS,
+    "translate_function": LEVELS,
+    "func_extreme": LEVELS,
+    "func_y_intercept": LEVELS,
 }
 
 FAMILIES = {
@@ -1604,6 +2277,14 @@ FAMILIES = {
     "exp_crossings": exp_crossings,
     "integer_pair": integer_pair,
     "scaled_input": scaled_input,
+    "exp_word_model": exp_word_model,
+    "graph_intercept_meaning": graph_intercept_meaning,
+    "graph_point_meaning": graph_point_meaning,
+    "table_combo": table_combo,
+    "quad_letter_intercept": quad_letter_intercept,
+    "translate_function": translate_function,
+    "func_extreme": func_extreme,
+    "func_y_intercept": func_y_intercept,
 }
 
 DRAFT_FAMILIES = {

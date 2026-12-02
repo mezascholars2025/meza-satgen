@@ -183,3 +183,84 @@ def test_scaled_input_key_is_the_only_equivalent_choice():
                     assert any(
                         ev(ch, **{n: Fraction(t)}) != ev(item.choices[item.key], **{n: Fraction(t)}) for t in (2, 3)
                     )
+
+
+def ev2(expr: str, x) -> Fraction:
+    """Like ev, with cubes and exponents written as ^ (whole-number exponents only)."""
+    e = expr.replace("³", "**3").replace("^", "**")
+    return ev(e, x=x)
+
+
+def test_table_combo_from_the_printed_table():
+    for fmt in ("mcq", "spr"):
+        for item in gen("table_combo", fmt=fmt):
+            rows = [tuple(value(c) for c in r.strip("|").split("|")) for r in item.passage.splitlines()[3:]]
+            (x1, y1), (x2, y2) = rows[0], rows[1]
+            m = (y2 - y1) / (x2 - x1)
+            b = y1 - m * x1
+            assert all(y == m * x + b for x, y in rows)
+            defn = re.search(r"is defined by (\w)\(x\) = (.+?)\. What", item.stem).group(2)
+            hname = re.search(r"values of (\w)\(x\)", item.stem).group(1)
+
+            def g(x, defn=defn, hname=hname, m=m, b=b):
+                e = re.sub(rf"{hname}\(([^)]*)\)", lambda mt: f"({m * ev(mt.group(1), x=x) + b})", defn)
+                return ev(e.replace("(-", "(0-"), x=x)
+
+            want = g(Fraction(0)) if "y-intercept" in item.stem else g(Fraction(1)) - g(Fraction(0))
+            assert item.answer == want, item.stem
+
+
+def test_quad_letter_intercept_both_points_are_zeros():
+    for fmt in ("mcq", "spr"):
+        for item in gen("quad_letter_intercept", fmt=fmt):
+            s = item.stem
+            m = re.search(r"f\(x\) = (.+?)(?:, where c is a constant)?\. The graph", s)
+            if m is None:  # the y-intercept version: a(x − r)(x − s) at x = 0
+                r1, r2 = (value(v) for v in re.findall(r"\((−?\d+), 0\)", s))
+                lead = re.search(r"If f\(x\) = (−?\d*)x²", s).group(1)
+                a = value(lead + "1") if lead in ("", mm.MINUS) else value(lead)
+                assert item.answer == a * r1 * r2, s
+                continue
+            rhs = m.group(1)
+            given = value(re.search(r"x-axis at \((−?\d+), 0\)", s).group(1))
+            if rhs.endswith(" + c"):
+                c = -ev(rhs[:-4], x=given)
+                rhs = rhs[:-4] + f" + ({c})"
+            assert ev(rhs, x=given) == 0 and ev(rhs, x=item.answer) == 0 and item.answer != given, s
+
+
+def test_func_extreme_is_the_true_max_or_min():
+    for fmt in ("mcq", "spr"):
+        for item in gen("func_extreme", fmt=fmt):
+            rhs = re.search(r"\w\(x\) = (.+?)\. What", item.stem).group(1)
+            vals = [ev(rhs, x=Fraction(i, 2)) for i in range(-60, 61)]
+            want = min(vals) if "minimum" in item.stem else max(vals)
+            assert item.answer == want, item.stem
+
+
+def test_func_y_intercept_is_the_value_at_zero():
+    for fmt in ("mcq", "spr"):
+        for item in gen("func_y_intercept", fmt=fmt):
+            rhs = re.search(r"\w\(x\) = (.+?)\. What", item.stem).group(1)
+            assert item.answer == ev2(rhs, Fraction(0)), item.stem
+
+
+def test_translations_move_the_graph():
+    for item in gen("translate_function"):
+        s = item.stem
+        d = int(re.search(r"translated (\d) units", s).group(1))
+        dirn = re.search(r"units (\w+)", s).group(1)
+        m = re.search(r"f\(x\) = (.+?)\. The graph", s) or re.search(r"graph of y = (.+?) is shown", s)
+        rhs = m.group(1)
+        dx = {"left": -d, "right": d}.get(dirn, 0)
+        dy = {"up": d, "down": -d}.get(dirn, 0)
+        for x in (Fraction(-3), Fraction(1), Fraction(4)):
+            want = ev(rhs, x=x - dx) + dy
+            assert ev(item.choices[item.key].split("= ", 1)[1], x=x) == want, s
+
+
+def test_exponential_graph_points_are_on_the_curve():
+    for item in gen("graph_intercept_meaning"):
+        P, b = item.truth["P"], item.truth["b"]
+        for x, y in re.findall(r"\((\d+), (\d+)\)", item.stem):
+            assert P * b ** int(x) == int(y)

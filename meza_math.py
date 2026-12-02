@@ -246,6 +246,7 @@ def graph_svg(
     line_names=(),
     shade=(),
     dashed=(),
+    curves=(),
 ) -> str:
     """An SAT-style graph drawn in code, so every number is exact. A light grid (x_n grid steps right of 0 and x_lo
     left of it; likewise y), dark axes through the origin, numbered ticks, and solid lines given as (slope,
@@ -345,6 +346,24 @@ def graph_svg(
                 f'<line x1="{X(x1):.1f}" y1="{Y(y1):.1f}" x2="{X(x2):.1f}" y2="{Y(y2):.1f}" stroke="black" '
                 f'stroke-width="2.2"{dash}/>'
             )
+    for f in curves:  # curves (Advanced Math): sampled finely, cut where they leave the grid
+        segs, cur = [], []
+        for i in range(401):
+            xv = float(x_min) + (float(x_max) - float(x_min)) * i / 400
+            try:
+                yv = float(f(xv))
+            except (OverflowError, ZeroDivisionError, ValueError):
+                yv = float("inf")
+            if float(y_min) <= yv <= float(y_max):
+                cur.append(f"{X(Fraction(xv).limit_denominator(10**6)):.1f},{Y(Fraction(yv).limit_denominator(10**6)):.1f}")
+            elif cur:
+                segs.append(cur)
+                cur = []
+        if cur:
+            segs.append(cur)
+        for seg in segs:
+            if len(seg) > 1:
+                out.append(f'<polyline points="{" ".join(seg)}" fill="none" stroke="black" stroke-width="2.2"/>')
     for xv, yv in points:
         out.append(f'<circle cx="{X(xv):.1f}" cy="{Y(yv):.1f}" r="3.5" fill="black"/>')
     for n, name in enumerate(line_names):

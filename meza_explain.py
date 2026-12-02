@@ -384,7 +384,49 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "is not f(a + b).",
         "hard": "Find each function value in terms of the constant, then divide. When every term has the same power of "
         "the constant, it cancels and leaves a number.",
+    },    "exp_word_model": {
+        "easy": "Growth or decay by r% each time: y = (starting amount)(1 + r)^x for growth, (1 − r)^x for decay, with "
+        "r as a decimal. The exponent counts how many times the change happens.",
+        "medium": "The base comes from the percent (1 + r or 1 − r). The exponent must count the number of changes: x/k "
+        "when the change happens once every k units, and x/12 when x is in months but the rate is per year.",
+        "hard": "Multiply by the base once for every period that passes. Count the periods first (time ÷ length of one "
+        "period), then raise the base to that power.",
     },
+    "graph_intercept_meaning": {
+        "easy": "The y-intercept is the point where x = 0, the start. Its y-value is the starting amount.",
+        "medium": "A point (x, y) on the graph means: at time x, the amount is y. Read which axis is which.",
+        "hard": "Two points one unit apart give the growth factor (second y ÷ first y); the percent change is the "
+        "factor minus 1, as a percent.",
+    },
+    "graph_point_meaning": "Read the point as (x, y) using the axis titles: x is the input (time or distance), y is the "
+    "output (height). Then say where the point is on the graph: the start (x = 0), the top (the maximum), or where the "
+    "height is 0.",
+    "table_combo": "First find the linear function from the table: slope from two rows, then the y-intercept. Then "
+    "build the new function from it piece by piece; its y-intercept is its value at x = 0.",
+    "quad_letter_intercept": {
+        "easy": "A parabola is symmetric about its vertex line x = h, so the two x-intercepts are the same distance "
+        "from h, on opposite sides.",
+        "medium": "The two x-intercepts of ax² + bx + c add to −b/a (they are also equally far from the vertex line "
+        "x = −b/(2a)).",
+        "hard": "Use what doesn't depend on the unknown constant: the x-intercepts add to −b/a; and the y-intercept is "
+        "f(0), which you can get from the factored form a(x − r)(x − s).",
+    },
+    "translate_function": {
+        "easy": "Up or down changes the number outside (K tells the truth). Left or right changes the number inside the "
+        "parentheses, the opposite way (H lies).",
+        "medium": "Moving the graph up or down adds or subtracts that amount from the whole function, so only the "
+        "constant term changes.",
+        "hard": "Moving the graph left by d replaces every x with x + d (right: x − d). Replace every x, then multiply "
+        "out and combine like terms.",
+    },
+    "func_extreme": {
+        "easy": "A squared term is never negative and is 0 at the vertex, so the constant is the maximum or minimum.",
+        "medium": "The vertex is halfway between the zeros of the product; plug that x in to get the value.",
+        "hard": "Let u stand for the repeated group (like x − 4). Then it is a plain quadratic in u: its vertex is at "
+        "u = −b/(2a); plug that in.",
+    },
+    "func_y_intercept": "The y-intercept is where x = 0. Put 0 in for every x and simplify carefully: signs inside "
+    "parentheses, powers before multiplying, and exponents that are not 0.",
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -473,7 +515,15 @@ TIPS: dict[str, str | dict[str, str]] = {
     "exp_crossings": "Pick numbers that fit the conditions (like a = 10, b = 1, c = 3), graph it in Desmos, and count.",
     "integer_pair": "Desmos: graph xy = the product and the relationship as a line, and read the point where both are "
     "positive.",
-    "scaled_input": "Check with a number: let the constant be 1, work out each side, and compare with the choices.",
+    "scaled_input": "Check with a number: let the constant be 1, work out each side, and compare with the choices.",    "exp_word_model": "Check the first step: after one period the amount should be the start times the base.",
+    "graph_intercept_meaning": "Say the point out loud with units: 'at x hours, there are y bacteria.'",
+    "graph_point_meaning": "Find the point on the graph: top = maximum, left edge (x = 0) = start, on the x-axis = ground.",
+    "table_combo": "Desmos: type the table, use a regression y₁ ~ mx₁ + b, then define the new function and find its "
+    "value at 0.",
+    "quad_letter_intercept": "Graph it in Desmos (use any value for a missing constant that fits the given point).",
+    "translate_function": "Check in Desmos: graph f and your answer; the answer should be the same curve, moved.",
+    "func_extreme": "Graph it in Desmos and click the vertex.",
+    "func_y_intercept": "Graph it in Desmos and click where it crosses the y-axis.",
 }
 
 
