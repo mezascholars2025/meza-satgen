@@ -453,6 +453,13 @@ construction" until their banks exist.
   540 solver calls, roughly $0.50 at Nov 2026 prices. Then upload `runs/algebra-500/questions.json` on the portal's
   Practice page (bank uploads take up to 2,000 questions). `tests/test_meza_reword.py` checks the locking with fake
   writers (a good one, one that drops a number, one that moves a marker, broken JSON, and a solver that disagrees).
+- **Advanced Math bank (Sebastian, Dec 2).** `python meza_bank.py advanced-math --count 500 --seed 2026 --out
+  runs/advanced-math-bank`: 500 questions, ids adv-001 to adv-500, split 220 / 180 / 100 (Nonlinear functions /
+  Nonlinear equations and systems / Equivalent expressions, about 10-14 per type across all 47 types), the same
+  30/40/30 difficulty spread and 25% grid-in. Template wording (no API key in the build environment; `--ai-stories`
+  works the same way as for Algebra). Tracked in `banks/advanced-math.json`; the portal ships the whole file as its
+  built-in Advanced Math bank, and its drills deal it into about 47 timed drills (`advmath-*` slugs in the portal's
+  `src/lib/drills.ts`).
 - `tests/test_meza_bank.py` checks the spread, the ids, and that every question can be graded by code.
 - **Explanations (Sebastian, Nov 29).** He wanted detailed explanations of why the right answer is right and why each
   wrong answer is wrong, written once with AI and then filled in by code so the bank never depends on AI. →
@@ -514,7 +521,6 @@ Audit decisions (Nov 24):
 
 ## Open next steps
 
-- Math: an Advanced Math bank for the portal (`meza_bank.py advanced-math`) and opening that practice domain.
 - Math: the portal shows graphs from the `figure` SVG (as an image) and tables from markdown, so no extra work is needed
   there for new families that use either.
 - Math: the rest of Algebra from his deck (absolute value, function notation and composite functions), then the

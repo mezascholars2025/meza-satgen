@@ -38,6 +38,18 @@ SKILLS = (
     "Systems of two linear equations in two variables",
     "Linear inequalities in one or two variables",
 )
+ADV_SKILLS = (
+    "Nonlinear functions",
+    "Nonlinear equations in one variable and systems of equations in two variables",
+    "Equivalent expressions",
+)
+# Each bank: its domain tag, skills in portal order, id prefix, and each skill's share of the questions. Algebra splits
+# evenly; Advanced Math gives Nonlinear functions (23 types) and Nonlinear equations (17 types) more than Equivalent
+# expressions (7 types), so every type gets about 10-14 questions in a 500-question bank (Sebastian, Dec 2).
+BANKS = {
+    "algebra": {"domain": DOMAIN, "skills": SKILLS, "prefix": "alg", "shares": None},
+    "advanced-math": {"domain": "Advanced Math", "skills": ADV_SKILLS, "prefix": "adv", "shares": (0.44, 0.36, 0.20)},
+}
 LEVEL_SHARE = {"easy": 0.3, "medium": 0.4, "hard": 0.3}
 GRID_IN_SHARE = 0.25
 
@@ -51,16 +63,21 @@ def levels_for(family: str) -> tuple[str, ...]:
     return tuple(mm.FAMILY_LEVELS.get(family, mm.LEVELS))
 
 
-def skill_families() -> dict[str, list[str]]:
+def bank_families(bank: str = "algebra") -> list[str]:
+    """The families in a bank: Algebra's, or the ones meza_advmath registered (every other family, for now)."""
+    algebra = BANKS[bank]["domain"] == DOMAIN
+    return [f for f in mm.FAMILIES if (f in mm.ALGEBRA_FAMILIES) == algebra]
+
+
+def skill_families(bank: str = "algebra") -> dict[str, list[str]]:
     """Which skill each family belongs to, read from the [Skill: ...] tag of one sample question."""
     out: dict[str, list[str]] = defaultdict(list)
-    for fam, make in mm.FAMILIES.items():
-        if fam not in mm.ALGEBRA_FAMILIES:  # other domains (Advanced Math) get their own bank later
-            continue
+    for fam in bank_families(bank):
+        make = mm.FAMILIES[fam]
         item = make(random.Random(0), levels_for(fam)[0], "mcq")
         item.build_choices(random.Random(0), {})
         out[tag(item.to_record(), "Skill")].append(fam)
-    unknown = set(out) - set(SKILLS)
+    unknown = set(out) - set(BANKS[bank]["skills"])
     if unknown:
         raise SystemExit(f"meza_math has families in skills this bank doesn't list: {sorted(unknown)}")
     return out
@@ -70,13 +87,23 @@ def split_evenly(total: int, parts: int) -> list[int]:
     return [total // parts + (1 if i < total % parts else 0) for i in range(parts)]
 
 
-def plan(count: int, rng: random.Random) -> list[tuple[str, str, str, str]]:
+def split_shares(total: int, shares: tuple[float, ...]) -> list[int]:
+    out = [int(total * s) for s in shares]
+    for i in range(total - sum(out)):
+        out[i % len(out)] += 1
+    return out
+
+
+def plan(count: int, rng: random.Random, bank: str = "algebra") -> list[tuple[str, str, str, str]]:
     """(skill, family, level, format) for every slot."""
-    by_skill = skill_families()
+    by_skill = skill_families(bank)
+    spec = BANKS[bank]
+    skills = spec["skills"]
+    sizes = split_shares(count, spec["shares"]) if spec["shares"] else split_evenly(count, len(skills))
     level_count: Counter[str] = Counter()
     last_level: dict[str, str] = {}
     slots = []
-    for skill, n in zip(SKILLS, split_evenly(count, len(SKILLS))):
+    for skill, n in zip(skills, sizes):
         fams = list(by_skill[skill])
         rng.shuffle(fams)
         for i in range(n):
@@ -118,7 +145,8 @@ def fingerprint(record: dict) -> tuple:
     return (record["passage"], record["stem"], record["figure"], json.dumps(record["choices"], sort_keys=True))
 
 
-def build(count: int, seed: int, story=None, existing: list[dict] | None = None, on_item=None, reworder=None) -> list[dict]:
+def build(count: int, seed: int, story=None, existing: list[dict] | None = None, on_item=None, reworder=None,
+          bank: str = "algebra") -> list[dict]:
     """New questions for the bank. With `existing`, ids continue after it and no question repeats one already there.
     With `story` (meza_math.Story) and `reworder` (meza_reword.Reworder), the writer model rewords each word problem;
     the math is untouched, and repeats are judged on the math before rewording."""
@@ -127,9 +155,10 @@ def build(count: int, seed: int, story=None, existing: list[dict] | None = None,
     used: dict[str, int] = {}
     existing = existing or []
     seen: set[tuple] = {fingerprint(r) for r in existing}
-    start = 1 + max((int(r["id"].split("-")[1]) for r in existing if str(r.get("id", "")).startswith("alg-")), default=0)
+    prefix, domain = BANKS[bank]["prefix"], BANKS[bank]["domain"]
+    start = 1 + max((int(r["id"].split("-")[1]) for r in existing if str(r.get("id", "")).startswith(f"{prefix}-")), default=0)
     records = []
-    for n, (skill, fam, level, fmt) in enumerate(plan(count, rng), start=start):
+    for n, (skill, fam, level, fmt) in enumerate(plan(count, rng, bank), start=start):
         for _ in range(40):
             item = mm.FAMILIES[fam](rng, level, fmt)
             item.build_choices(rng, used)
@@ -145,9 +174,9 @@ def build(count: int, seed: int, story=None, existing: list[dict] | None = None,
         elif reworder and reworder.wants(item):
             reworder.tell(item)
             record = item.to_record()
-        if tag(record, "Skill") != skill or tag(record, "Domain") != DOMAIN:
+        if tag(record, "Skill") != skill or tag(record, "Domain") != domain:
             raise SystemExit(f"{fam} came back tagged {tag(record, 'Domain')} / {tag(record, 'Skill')}, not {skill}.")
-        record["id"] = f"alg-{n:03d}"
+        record["id"] = f"{prefix}-{n:03d}"
         records.append(record)
         if on_item:
             on_item(len(records), count)
@@ -172,12 +201,12 @@ def ai_slots(count: int, seed: int) -> tuple[int, int]:
     return story, other
 
 
-def summary(records: list[dict]) -> str:
+def summary(records: list[dict], bank: str = "algebra") -> str:
     lines = [f"{len(records)} questions"]
     for name in ("Skill", "Difficulty"):
         counts = Counter(tag(r, name) for r in records)
         lines.append(f"{name}: " + ", ".join(f"{k} {v}" for k, v in counts.most_common()))
-    lines.append(f"Types: {len({r['family'] for r in records})} of {len(mm.ALGEBRA_FAMILIES)}")
+    lines.append(f"Types: {len({r['family'] for r in records})} of {len(bank_families(bank))}")
     lines.append("Formats: " + ", ".join(f"{k} {v}" for k, v in Counter(r["format"] for r in records).items()))
     lines.append("Keys: " + ", ".join(f"{k} {v}" for k, v in sorted(Counter(r["answer"] for r in records if r["format"] == "mcq").items())))
     return "\n".join(lines)
@@ -185,7 +214,7 @@ def summary(records: list[dict]) -> str:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("domain", choices=["algebra"])
+    ap.add_argument("domain", choices=list(BANKS))
     ap.add_argument("--count", type=int, default=100, help="how many NEW questions to make")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", type=Path, default=None)
@@ -219,13 +248,13 @@ def main(argv: list[str]) -> int:
         if args.ai_stories and (done % 20 == 0 or done == total):
             print(f"  {done}/{total} questions", flush=True)
 
-    out = args.out or Path("runs") / f"bank-algebra-{datetime.now():%Y-%m-%d_%H%M%S}"
+    out = args.out or Path("runs") / f"bank-{args.domain}-{datetime.now():%Y-%m-%d_%H%M%S}"
     out.mkdir(parents=True, exist_ok=True)
-    new = build(args.count, seed, story=story, existing=existing, on_item=progress, reworder=reworder)
+    new = build(args.count, seed, story=story, existing=existing, on_item=progress, reworder=reworder, bank=args.domain)
     records = existing + new
     (out / "questions.json").write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"wrote {len(records)} questions to {out} ({len(existing)} kept + {len(new)} new, seed {seed})")
-    print(summary(new))
+    print(summary(new, args.domain))
     if story or reworder:
         log = (story.log if story else []) + (reworder.log if reworder else [])
         (out / "stories.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in log), encoding="utf-8")

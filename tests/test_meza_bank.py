@@ -35,3 +35,19 @@ def test_every_question_can_be_graded_by_code():
 
 def test_same_seed_same_bank():
     assert mb.build(30, seed=9) == mb.build(30, seed=9)
+
+
+def test_advanced_math_bank():
+    recs = mb.build(200, seed=4, bank="advanced-math")
+    skills = Counter(mb.tag(r, "Skill") for r in recs)
+    assert set(skills) == set(mb.ADV_SKILLS) and sum(skills.values()) == 200
+    assert {r["family"] for r in recs} == set(mb.bank_families("advanced-math"))
+    assert not set(mb.bank_families("advanced-math")) & set(mm.ALGEBRA_FAMILIES)
+    assert len({mb.fingerprint(r) for r in recs}) == 200
+    assert recs[0]["id"] == "adv-001"
+    for r in recs:
+        assert mb.tag(r, "Domain") == "Advanced Math"
+        if r["format"] == "mcq":
+            assert set(r["choices"]) == {"A", "B", "C", "D"} and r["answer"] in r["choices"]
+        else:
+            assert r["choices"] == {} and r["answer"]
