@@ -426,7 +426,49 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "u = −b/(2a); plug that in.",
     },
     "func_y_intercept": "The y-intercept is where x = 0. Put 0 in for every x and simplify carefully: signs inside "
-    "parentheses, powers before multiplying, and exponents that are not 0.",
+    "parentheses, powers before multiplying, and exponents that are not 0.",    "revenue_max": {
+        "easy": "Revenue that rises and then falls is a downward parabola; its vertex (price, revenue) is the best price "
+        "and the most money.",
+        "medium": "The best price is the x-value of the vertex, x = −b/(2a); the most money is R at that price.",
+        "hard": "Revenue = price × number sold. Build R(x) = x(N − kx), then use its vertex: halfway between the two "
+        "prices that make R = 0.",
+    },
+    "func_in_equation": "Solve the equation for f(x) first (undo the added number, then divide), so f(x) is by itself. "
+    "Then find its maximum or minimum from the vertex.",
+    "model_feature_meaning": "Match each feature to its meaning: the y-intercept is the output when the input is 0 (the "
+    "start); the vertex's y-value is the greatest or least output; its x-value is the input where that happens; an "
+    "x-intercept is where the output is 0.",
+    "vertex_meaning": "Find the vertex (read it from vertex form, go halfway between the zeros, or use −b/(2a)), then "
+    "say it in context: the first coordinate is the input, the second is the greatest or least output.",
+    "sequence_nth": "Multiplying by the same number each time is exponential: f(n) = (first term)(ratio)^(n − 1). Adding "
+    "the same number each time is linear: f(n) = (first term) + (difference)(n − 1). Use n − 1 because the first term "
+    "has had no changes yet.",
+    "rectangle_area_solve": "Let one side be the variable, write the other side in terms of it, set length × width equal "
+    "to the area, and solve (keep the positive solution). Then answer exactly what the question asks for.",
+    "exp_letter": {
+        "easy": "A percent change r makes the base 1 + r (growth) or 1 − r (decay), with r as a decimal.",
+        "medium": "The exponent must go up by 1 each time the change happens: if it happens every k units, the exponent "
+        "is t/k.",
+        "hard": "Put in the given time and amount, then divide by the base raised to that power to find the starting "
+        "amount.",
+    },
+    "table_to_function": "Check how y changes: the same multiplier each step is exponential, the same difference is "
+    "linear, and up-then-down is quadratic. The y-value at x = 0 is the starting value (or constant term). Desmos "
+    "regression gives the equation directly.",
+    "two_letter_exp": "At x = 0 the power becomes 1 (anything to the 0 is 1), so the y-intercept gives one letter (or "
+    "a product of letters). Then use the second fact to find the other letter.",
+    "extreme_x_domain": {
+        "easy": "In vertex form, the maximum or minimum happens at x = h (watch the sign inside the parentheses).",
+        "medium": "The maximum or minimum happens at the vertex: x = −b/(2a), or halfway between the zeros.",
+        "hard": "If x is limited to an interval, check where the vertex is. If it's outside the interval, the "
+        "extreme is at the endpoint nearest the vertex; the opposite extreme is at the endpoint farther away.",
+    },
+    "graph_to_table": "Read points where the graph crosses grid intersections, then find the table where every row is "
+    "on the graph. One wrong row is enough to rule a table out.",
+    "monthly_growth": "Growth of r% a month multiplies by 1 + r each month: after n months the amount is "
+    "P(1 + r)^n. The increase is that amount minus the starting amount P.",
+    "shift_through_point": "Write the new function: up k adds k outside; right h replaces x with x − h; left h with "
+    "x + h. Then put the given point into the new function and solve for the unknown.",
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -523,7 +565,20 @@ TIPS: dict[str, str | dict[str, str]] = {
     "quad_letter_intercept": "Graph it in Desmos (use any value for a missing constant that fits the given point).",
     "translate_function": "Check in Desmos: graph f and your answer; the answer should be the same curve, moved.",
     "func_extreme": "Graph it in Desmos and click the vertex.",
-    "func_y_intercept": "Graph it in Desmos and click where it crosses the y-axis.",
+    "func_y_intercept": "Graph it in Desmos and click where it crosses the y-axis.",    "revenue_max": "Golden rule: does it ask for the price or for the money? They are the two coordinates of the vertex.",
+    "func_in_equation": "Get f(x) alone before finding the vertex, or graph the solved f(x) in Desmos.",
+    "model_feature_meaning": "Say each feature with its units: input units for an x-value, output units for a y-value.",
+    "vertex_meaning": "Graph it in Desmos, click the vertex, then put both numbers into the sentence with their units.",
+    "sequence_nth": "Check your choice: f(1) must equal the first term, and f(2) the second.",
+    "rectangle_area_solve": "Desmos: graph y = (one side)(other side) and y = the area; the x-value where they meet is "
+    "the side.",
+    "exp_letter": "Plug numbers in: after one period, the amount should change by exactly the percent given.",
+    "table_to_function": "Desmos: type the table, then y₁ ~ ab^x₁ (exponential) or y₁ ~ ax₁² + bx₁ + c (quadratic).",
+    "two_letter_exp": "Start with the y-intercept: put x = 0 into the function first.",
+    "extreme_x_domain": "Graph it in Desmos with the domain {a ≤ x ≤ b} after the function, and look at both ends.",
+    "graph_to_table": "Test one row at a time and cross out a table as soon as one row is off the graph.",
+    "monthly_growth": "Golden rule: 'how much did it increase' means subtract the starting amount.",
+    "shift_through_point": "Check: put the point into your new function; both sides should match.",
 }
 
 
@@ -578,6 +633,10 @@ def goal(stem: str) -> str:
     m = re.search(r"(?:^|[.?!,]\s+)([Ww]hich [^?]+)\?", stem)
     if m:
         return f"Find {m.group(1)[0].lower()}{m.group(1)[1:]}."
+    # Any other question ("At what price ...?", "By how much ...?"): repeat it, so the goal is still in front of them.
+    m = re.search(r"(?:^|[.!?]\s+)([A-Z][^.!?]*\?)\s*$", stem)
+    if m:
+        return f"Answer exactly what it asks: {m.group(1)[0].lower()}{m.group(1)[1:]}"
     return ""
 
 
