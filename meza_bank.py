@@ -145,8 +145,15 @@ def fingerprint(record: dict) -> tuple:
     return (record["passage"], record["stem"], record["figure"], json.dumps(record["choices"], sort_keys=True))
 
 
-def build(count: int, seed: int, story=None, existing: list[dict] | None = None, on_item=None, reworder=None,
-          bank: str = "algebra") -> list[dict]:
+def build(
+    count: int,
+    seed: int,
+    story=None,
+    existing: list[dict] | None = None,
+    on_item=None,
+    reworder=None,
+    bank: str = "algebra",
+) -> list[dict]:
     """New questions for the bank. With `existing`, ids continue after it and no question repeats one already there.
     With `story` (meza_math.Story) and `reworder` (meza_reword.Reworder), the writer model rewords each word problem;
     the math is untouched, and repeats are judged on the math before rewording."""
@@ -156,7 +163,9 @@ def build(count: int, seed: int, story=None, existing: list[dict] | None = None,
     existing = existing or []
     seen: set[tuple] = {fingerprint(r) for r in existing}
     prefix, domain = BANKS[bank]["prefix"], BANKS[bank]["domain"]
-    start = 1 + max((int(r["id"].split("-")[1]) for r in existing if str(r.get("id", "")).startswith(f"{prefix}-")), default=0)
+    start = 1 + max(
+        (int(r["id"].split("-")[1]) for r in existing if str(r.get("id", "")).startswith(f"{prefix}-")), default=0
+    )
     records = []
     for n, (skill, fam, level, fmt) in enumerate(plan(count, rng, bank), start=start):
         for _ in range(40):
@@ -208,7 +217,12 @@ def summary(records: list[dict], bank: str = "algebra") -> str:
         lines.append(f"{name}: " + ", ".join(f"{k} {v}" for k, v in counts.most_common()))
     lines.append(f"Types: {len({r['family'] for r in records})} of {len(bank_families(bank))}")
     lines.append("Formats: " + ", ".join(f"{k} {v}" for k, v in Counter(r["format"] for r in records).items()))
-    lines.append("Keys: " + ", ".join(f"{k} {v}" for k, v in sorted(Counter(r["answer"] for r in records if r["format"] == "mcq").items())))
+    lines.append(
+        "Keys: "
+        + ", ".join(
+            f"{k} {v}" for k, v in sorted(Counter(r["answer"] for r in records if r["format"] == "mcq").items())
+        )
+    )
     return "\n".join(lines)
 
 
@@ -218,8 +232,12 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--count", type=int, default=100, help="how many NEW questions to make")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", type=Path, default=None)
-    ap.add_argument("--extend", type=Path, default=None, help="an existing bank file: keep it, continue its ids, no repeats")
-    ap.add_argument("--ai-stories", action="store_true", help="the writer model rewords word problems (uses API credits)")
+    ap.add_argument(
+        "--extend", type=Path, default=None, help="an existing bank file: keep it, continue its ids, no repeats"
+    )
+    ap.add_argument(
+        "--ai-stories", action="store_true", help="the writer model rewords word problems (uses API credits)"
+    )
     ap.add_argument("--estimate", action="store_true", help="only count what --ai-stories would send; no API calls")
     args = ap.parse_args(argv)
     seed = args.seed if args.seed is not None else random.randrange(10**6)
@@ -228,8 +246,10 @@ def main(argv: list[str]) -> int:
     if args.estimate:
         story, other = ai_slots(args.count, seed)
         n = story + other
-        print(f"{args.count} new questions (seed {seed}): {n} word problems would be reworded by AI "
-              f"({story} story plans + {other} other word problems); the other {args.count - n} use no API.")
+        print(
+            f"{args.count} new questions (seed {seed}): {n} word problems would be reworded by AI "
+            f"({story} story plans + {other} other word problems); the other {args.count - n} use no API."
+        )
         print(f"About {n * 1.4:.0f} writer calls and {n * 1.4 * 3:.0f} solver calls (retries included).")
         return 0
 
@@ -257,10 +277,14 @@ def main(argv: list[str]) -> int:
     print(summary(new, args.domain))
     if story or reworder:
         log = (story.log if story else []) + (reworder.log if reworder else [])
-        (out / "stories.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in log), encoding="utf-8")
+        (out / "stories.jsonl").write_text(
+            "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in log), encoding="utf-8"
+        )
         kept = sum(1 for x in log if not x["problems"])
-        print(f"AI wording: {kept} word problems reworded; the rest kept their template wording "
-              f"({len(log)} attempts logged in stories.jsonl).")
+        print(
+            f"AI wording: {kept} word problems reworded; the rest kept their template wording "
+            f"({len(log)} attempts logged in stories.jsonl)."
+        )
     import meza_export
 
     meza_export.build(out)

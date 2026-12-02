@@ -5940,9 +5940,10 @@ Reply with JSON only: {{"setup": "<the sentences>"}}"""
 SOLVE_MCQ_PROMPT = 'Answer this SAT math question. Reply with JSON only: {{"answer": "<A, B, C, or D>"}}\n\n{question}'
 
 
-def story_numbers_ok(stem: str, given: list) -> list[str]:
+def story_numbers_ok(stem: str, given: list, plain: frozenset = frozenset()) -> list[str]:
     """Every planned number exactly once, in the planned order (so each keeps its role), and nothing else. Decimals
-    such as $0.10 count as one number."""
+    such as $0.10 count as one number. Numbers in `plain` (years like 2020, written without a comma in the template)
+    may stay that way."""
     found = [Fraction(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", stem)]
     given = [Fraction(n) for n in given]
     problems = []
@@ -5954,7 +5955,7 @@ def story_numbers_ok(stem: str, given: list) -> list[str]:
             f"number keeps its role"
         )
     for n in given:
-        if n >= 1000 and n.denominator == 1 and num(n) not in stem:
+        if n >= 1000 and n.denominator == 1 and num(n) not in stem and n not in plain:
             problems.append(f"write {n} as {num(n)}")
     if not stem.strip().endswith("?"):
         problems.append("the story must end with the question")

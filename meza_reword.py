@@ -17,11 +17,24 @@ from __future__ import annotations
 
 import json
 import re
+from fractions import Fraction
 
 import meza_math as mm
 
 # Families whose stem is a real-world word problem but has no meza_math `story` plan.
 REWORD_FAMILIES = {
+    # Advanced Math word problems (Dec 2)
+    "graph_point_meaning",
+    "graph_intercept_meaning",
+    "revenue_max",
+    "vertex_meaning",
+    "model_feature_meaning",
+    "exp_letter",
+    "exp_word_model",
+    "monthly_growth",
+    "table_to_function",
+    "rectangle_area_solve",
+    # Algebra
     "rate_total_function",
     "cost_function",
     "two_var_equation",
@@ -99,7 +112,7 @@ def protect(text: str) -> tuple[str, list[str]]:
             core = run.rstrip()
             if any(c in _RELATION for c in core):
                 spans.append(core)
-                out.append(MARK.format(len(spans)) + run[len(core):])
+                out.append(MARK.format(len(spans)) + run[len(core) :])
                 i = j
                 continue
         tok = tokens[i]
@@ -151,12 +164,16 @@ class Reworder:
         masked, spans = protect(setup)
         loose = numbers_in(masked)  # numbers outside the protected math
         for attempt in range(self.tries):
-            reply = self.writer(REWORD_PROMPT.format(numbers=", ".join(loose) or "(none)", setup=masked, question=question))
+            reply = self.writer(
+                REWORD_PROMPT.format(numbers=", ".join(loose) or "(none)", setup=masked, question=question)
+            )
             problems: list[str] = []
             try:
                 got = json.loads(re.search(r"\{.*\}", reply, re.S).group(0))["setup"].strip()
             except (AttributeError, ValueError, KeyError, TypeError):
-                self.log.append({"family": item.family, "level": item.level, "attempt": attempt, "problems": ["bad JSON"]})
+                self.log.append(
+                    {"family": item.family, "level": item.level, "attempt": attempt, "problems": ["bad JSON"]}
+                )
                 continue
             if numbers_in(got) != loose:
                 problems.append(f"numbers {numbers_in(got)} must be exactly {loose}, in order")
@@ -165,10 +182,15 @@ class Reworder:
                 problems.append("a math marker was dropped, repeated, or moved")
             stem = f"{new_setup} {question}" if new_setup else ""
             if not problems:
-                problems += mm.story_numbers_ok(stem, [n.replace(",", "") for n in numbers_in(item.stem)])
+                plain = frozenset(
+                    Fraction(n) for n in numbers_in(item.stem) if "," not in n and "." not in n and int(n) >= 1000
+                )
+                problems += mm.story_numbers_ok(stem, [n.replace(",", "") for n in numbers_in(item.stem)], plain)
             if not problems and self.solver:
                 problems += self._blind_check(item, stem)
-            self.log.append({"family": item.family, "level": item.level, "attempt": attempt, "stem": stem, "problems": problems})
+            self.log.append(
+                {"family": item.family, "level": item.level, "attempt": attempt, "stem": stem, "problems": problems}
+            )
             if not problems:
                 item.stem = stem
                 return True
