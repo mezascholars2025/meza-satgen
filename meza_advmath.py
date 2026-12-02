@@ -1,0 +1,1624 @@
+"""Meza Advanced Math: SAT Advanced Math questions built in code, so every answer is computed (Sebastian, Dec 2).
+
+Same approach as Algebra (meza_math.py): each family picks numbers that come out clean, computes the answer exactly,
+and builds every wrong choice from a named student mistake; tests/test_meza_advmath.py re-solves every question
+independently. Source: Sebastian's own "SAT Advanced Math" lesson deck (Meza material; 8 topics: negative signs,
+factoring patterns, solving quadratics, undefined values and extraneous solutions, synthetic division, roots and
+zeros, the vertex, transformations), plus his note that solving a formula for one variable belongs here.
+
+The families register themselves in meza_math (meza_math imports this module at its end), so
+
+    python meza_math.py run --domain advanced-math --count 12     # free: no API calls
+    python meza_bank.py advanced-math --count 60 --seed 2026      # a bank for the portal (ids adv-001, ...)
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from fractions import Fraction
+
+import meza_math as mm
+from meza_math import MINUS, MathItem, num
+
+DOMAIN = "Advanced Math"
+EQUIV = "Equivalent expressions"
+NONLIN_EQ = "Nonlinear equations in one variable and systems of equations in two variables"
+NONLIN_FN = "Nonlinear functions"
+SKILLS = (EQUIV, NONLIN_EQ, NONLIN_FN)  # the order the portal lists them in
+LEVELS = mm.LEVELS
+WHICH = "Which of the following is equivalent to the given expression?"
+
+# ----------------------------------------------------------------------------- formatting
+
+SUP = {2: "²", 3: "³", 4: "⁴"}
+
+
+def poly(cs, var: str = "x") -> str:
+    """Coefficients from the highest power down: [-1, 5, -18] -> '−x² + 5x − 18'; [1, 0, -7, 6] -> 'x³ − 7x + 6'."""
+    deg = len(cs) - 1
+    out = ""
+    for i, c in enumerate(cs):
+        c, p = Fraction(c), deg - i
+        if c == 0:
+            continue
+        power = "" if p == 0 else var if p == 1 else var + SUP[p]
+        body = power if abs(c) == 1 and p else num(abs(c)) + power
+        if not out:
+            out = (MINUS if c < 0 else "") + body
+        else:
+            out += (f" {MINUS} " if c < 0 else " + ") + body
+    return out or "0"
+
+
+def mono(c, p: int, var: str = "x") -> str:
+    """One term: mono(-3, 2) -> '−3x²'; mono(0, 1) -> '0'."""
+    return poly([c] + [0] * p, var)
+
+
+def factor(a, b, var: str = "x") -> str:
+    """factor(3, -4) -> '(3x − 4)'."""
+    return f"({mm.lin(a, b, var)})"
+
+
+def lead(a) -> str:
+    """A number in front of parentheses: 1 -> '', -1 -> '−', 3 -> '3'."""
+    return "" if a == 1 else MINUS if a == -1 else num(a)
+
+
+def signed(n) -> str:
+    """' + 5' or ' − 5', to follow an expression."""
+    return f" + {num(n)}" if n >= 0 else f" {MINUS} {num(-n)}"
+
+
+def point(x, y) -> str:
+    return f"({num(x)}, {num(y)})"
+
+
+def nz(lo: int, hi: int, *exclude: int) -> list[int]:
+    return [n for n in range(lo, hi + 1) if n and n not in exclude]
+
+
+def evaluate(cs, x) -> Fraction:
+    """Value of the polynomial with coefficients cs (highest power first) at x."""
+    v = Fraction(0)
+    for c in cs:
+        v = v * x + c
+    return v
+
+
+def expand(*factors) -> list[int]:
+    """Multiply polynomials given as coefficient lists: expand([1, -3], [1, 2]) -> [1, -1, -6]."""
+    out = [1]
+    for f in factors:
+        new = [0] * (len(out) + len(f) - 1)
+        for i, a in enumerate(out):
+            for j, b in enumerate(f):
+                new[i + j] += a * b
+        out = new
+    return out
+
+
+def synthetic(cs, k, subtract: bool = False) -> tuple[list, Fraction]:
+    """Synthetic division of cs by (x − k): (quotient coefficients, remainder). subtract=True is the classic slip."""
+    row = [Fraction(cs[0])]
+    for c in cs[1:]:
+        row.append(c - k * row[-1] if subtract else c + k * row[-1])
+    return row[:-1], row[-1]
+
+
+def _item(family, skill, level, fmt, stem, answer, steps, mistakes, **kw) -> MathItem:
+    return MathItem(family, skill, level, fmt, stem, Fraction(answer), steps, mistakes, **kw)
+
+
+def _text_item(family, skill, level, stem, key, steps, mistakes, **kw) -> MathItem:
+    """Multiple choice whose choices are expressions, equations, points, or phrases."""
+    return MathItem(family, skill, level, "mcq", stem, Fraction(0), steps, mistakes, key_text=key, **kw)
+
+
+def _distinct(key: str, pool: list[tuple[str, str]]) -> bool:
+    texts = [key] + [t for t, _ in pool]
+    return len(set(texts)) == len(texts)
+
+
+# ============================================================================= Equivalent expressions
+
+
+def poly_subtract(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Deck, Negative Signs: '(−x² + 5x − 18) − (−x² − 3x + 2)'. The minus sign flips EVERY term in the second group.
+    Easy: positive leading terms. Medium: negative leading terms that often cancel (the deck's example). Hard: a number
+    in front of the second group, 3(...), so it multiplies every term too. Grid-in asks for one coefficient."""
+    k = rng.choice([2, 3, 4]) if level == "hard" else 1
+    while True:
+        if level == "easy":
+            q2 = rng.randint(1, 5)
+            p2 = rng.randint(q2 + 1, 9)
+        elif level == "medium":
+            p2 = rng.randint(-6, -1)
+            q2 = p2 if rng.random() < 0.5 else rng.randint(-6, -1)
+        else:
+            q2, p2 = rng.randint(1, 4), rng.randint(1, 9)
+        p1, p0, q1, q0 = (rng.choice(nz(-12, 12)) for _ in range(4))
+        P, Q = [p2, p1, p0], [q2, q1, q0]
+        key = [P[i] - k * Q[i] for i in range(3)]
+        pool = []
+        if k > 1:
+            pool += [
+                ([p2 - k * q2, p1 - q1, p0 - q0], f"this multiplies only the first term of the second group by {k}; "
+                 f"the {k} multiplies every term in the parentheses"),
+                ([p2 - q2, p1 - q1, p0 - q0], f"this leaves out the {k} in front of the second group"),
+            ]
+        pool += [
+            ([p2 - k * q2, p1 + k * q1, p0 + k * q0], "this flips the sign of only the first term in the second group; "
+             "the minus sign flips every term"),
+            ([p2 + k * q2, p1 + k * q1, p0 + k * q0], "this adds the second group instead of subtracting it (no signs "
+             "flipped)"),
+            ([p2 + k * q2, p1 - k * q1, p0 - k * q0], "this flips the signs of the x-term and the constant but not the "
+             "x² term"),
+            ([p2 - k * q2, p1 - k * q1, p0 + k * q0], "this doesn't flip the sign of the last term in the second group"),
+        ]
+        if key[1] and key[2] and _distinct(poly(key), [(poly(cs), w) for cs, w in pool]):
+            break
+    passage = f"({poly(P)}) {MINUS} {k if k > 1 else ''}({poly(Q)})"
+    flipped = [-k * q for q in Q]
+    x2 = mono(key[0], 2) + (" (they cancel)" if key[0] == 0 else "")
+    steps = [
+        ("Distribute the minus sign to every term in the second group: " if k == 1 else
+         f"Multiply every term in the second group by {MINUS}{k}: ") + f"({poly(P)}) + ({poly(flipped)}).",
+        f"Group like terms: the x² terms give {x2}, the x-terms give {mono(key[1], 1)}, and the constants give "
+        f"{num(key[2])}.",
+        f"So the expression is equivalent to {poly(key)}.",
+    ]
+    if fmt == "spr":
+        letter, idx = rng.choice([("b", 1), ("c", 2)])
+        stem = (
+            "If the given expression is rewritten in the form ax² + bx + c, where a, b, and c are constants, what is "
+            f"the value of {letter}?"
+        )
+        mistakes = [(Fraction(cs[idx]), why) for cs, why in pool]
+        steps.append(f"So {letter} = {num(key[idx])}.")
+        item = _item("poly_subtract", EQUIV, level, "spr", stem, key[idx], steps, mistakes, passage=passage,
+                     positive_only=False)
+    else:
+        item = _text_item("poly_subtract", EQUIV, level, WHICH, poly(key), steps,
+                          [(poly(cs), why) for cs, why in pool], passage=passage)
+    item.truth = {"P": P, "Q": Q, "k": k}
+    return item
+
+
+def factor_patterns(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Deck, Factoring Patterns: difference of squares, binomial squares (positive and negative), sum and difference of
+    cubes. Easy: x² − 36 or (x + 5)². Medium: with a coefficient, 9x² − 16 or (2x − 3)². Hard: cubes, x³ + 8 or
+    8x³ − 27. Choices are expressions; each wrong one is a pattern used wrong."""
+    kind = "cubes" if level == "hard" else rng.choice(["squares", "expand"])
+    if kind == "squares":
+        while True:
+            a = 1 if level == "easy" else rng.randint(2, 6)
+            b = rng.randint(2, 12) if a == 1 else rng.randint(2, 9)
+            if math.gcd(a, b) == 1:
+                break
+        expr = poly([a * a, 0, -b * b])
+        key = factor(a, b) + factor(a, -b)
+        pool = [
+            (factor(a, -b) + "²", f"this squares {factor(a, -b)}, which gives {poly([a * a, -2 * a * b, b * b])}: it "
+             f"has a middle term"),
+            (factor(a, b) + "²", f"this squares {factor(a, b)}, which gives {poly([a * a, 2 * a * b, b * b])}: it has "
+             f"a middle term"),
+            (factor(a, b * b) + factor(a, -b * b), f"this uses {b * b} instead of its square root, {b}"),
+        ]
+        if a > 1:
+            pool.append((factor(a * a, b) + factor(a * a, -b), f"this uses {a * a} instead of its square root, {a}"))
+        steps = [
+            f"{expr} is a difference of squares: ({mm.term(a)})² {MINUS} {b}², so a = {mm.term(a)} and b = {b}.",
+            f"Use (a + b)(a {MINUS} b) = a² {MINUS} b²: {expr} = {key}.",
+        ]
+    elif kind == "expand":
+        a = 1 if level == "easy" else rng.randint(2, 5)
+        b, s = rng.randint(1, 9), rng.choice([1, -1])
+        expr = factor(a, s * b) + "²"
+        key = poly([a * a, 2 * s * a * b, b * b])
+        pool = [
+            (poly([a * a, 0, b * b]), f"this squares each term but leaves out the middle term, "
+             f"2({mm.term(a)})({num(s * b)}) = {mono(2 * s * a * b, 1)}"),
+            (poly([a * a, s * a * b, b * b]), "this forgets to double the middle term (it is 2ab, not ab)"),
+            (poly([a * a, -2 * s * a * b, b * b]), "this gives the middle term the wrong sign"),
+            (poly([a * a, 0, -b * b]), f"this is the difference of squares, {factor(a, b)}{factor(a, -b)}, not a "
+             "binomial squared"),
+        ]
+        if a > 1:
+            pool.append((poly([a, 2 * s * a * b, b * b]), f"this doesn't square the {a}: ({mm.term(a)})² = "
+                         f"{mono(a * a, 2)}"))
+        sign = "+" if s > 0 else MINUS
+        steps = [
+            f"Use (a {sign} b)² = a² {sign} 2ab + b² with a = {mm.term(a)} and b = {b}.",
+            f"a² = {mono(a * a, 2)}, 2ab = 2({mm.term(a)})({b}) = {mono(2 * a * b, 1)}, b² = {b * b}.",
+            f"So {expr} = {key}.",
+        ]
+    else:
+        while True:
+            a, b = rng.choice([1, 1, 1, 2, 3]), rng.randint(1, 5)
+            if a != b:
+                break
+        s = rng.choice([1, -1])
+        expr = poly([a**3, 0, 0, s * b**3])
+        key = f"{factor(a, s * b)}({poly([a * a, -s * a * b, b * b])})"
+        other = "difference" if s > 0 else "sum"
+        pool = [
+            (f"{factor(a, s * b)}({poly([a * a, s * a * b, b * b])})", "the middle term of the second factor has the "
+             "wrong sign; it is always the opposite of the sign in the first factor"),
+            (f"{factor(a, -s * b)}({poly([a * a, s * a * b, b * b])})", f"this is the {other} of cubes pattern, "
+             f"a³ {MINUS if s > 0 else '+'} b³"),
+            (f"{factor(a, s * b)}({poly([a * a, -2 * s * a * b, b * b])})", "this uses 2ab for the middle term, as in "
+             "a binomial square; for cubes the middle term is ab"),
+            (factor(a, s * b) + "³", f"{factor(a, s * b)}³ has middle terms when multiplied out; it is not {expr}"),
+        ]
+        word, sign = ("sum", "+") if s > 0 else ("difference", MINUS)
+        anti = MINUS if s > 0 else "+"
+        steps = [
+            f"{expr} is a {word} of cubes: ({mm.term(a)})³ {sign} {b}³, so a = {mm.term(a)} and b = {b}.",
+            f"Use a³ {sign} b³ = (a {sign} b)(a² {anti} ab + b²).",
+            f"a² = {mono(a * a, 2)}, ab = {mono(a * b, 1)}, b² = {b * b}, so {expr} = {key}.",
+        ]
+    item = _text_item("factor_patterns", EQUIV, level, WHICH, key, steps, pool, passage=expr)
+    item.truth = {"kind": kind, "expr": expr}
+    return item
+
+
+# Each formula: the level, the formula shown above the question, one sentence of context, and the variables a question
+# can ask for: (the other variables, the key, the steps, the wrong choices with the mistake behind each).
+FORMULAS = [
+    dict(
+        level="easy", formula="I = Prt",
+        intro="The given formula gives the simple interest I, in dollars, earned when P dollars are invested at an "
+        "annual interest rate of r for t years.",
+        targets={
+            "r": ("I, P, and t", "r = I/(Pt)", ["r is multiplied by P and t, so divide both sides by Pt."], [
+                ("r = IPt", "this multiplies by P and t instead of dividing by them"),
+                ("r = Pt/I", "this flips the fraction; divide I by Pt"),
+                ("r = I − Pt", "this subtracts Pt; r is multiplied by Pt, so divide instead"),
+                ("r = It/P", "this divides by P only; t multiplies r too, so divide by t as well")]),
+            "t": ("I, P, and r", "t = I/(Pr)", ["t is multiplied by P and r, so divide both sides by Pr."], [
+                ("t = IPr", "this multiplies by P and r instead of dividing by them"),
+                ("t = Pr/I", "this flips the fraction; divide I by Pr"),
+                ("t = I − Pr", "this subtracts Pr; t is multiplied by Pr, so divide instead"),
+                ("t = Ir/P", "this divides by P only; r multiplies t too, so divide by r as well")]),
+            "P": ("I, r, and t", "P = I/(rt)", ["P is multiplied by r and t, so divide both sides by rt."], [
+                ("P = Irt", "this multiplies by r and t instead of dividing by them"),
+                ("P = rt/I", "this flips the fraction; divide I by rt"),
+                ("P = I − rt", "this subtracts rt; P is multiplied by rt, so divide instead"),
+                ("P = It/r", "this divides by r only; t multiplies P too, so divide by t as well")]),
+        },
+    ),
+    dict(
+        level="easy", formula="P = 2l + 2w",
+        intro="The given formula gives the perimeter P of a rectangle with length l and width w.",
+        targets={
+            "w": ("P and l", "w = (P − 2l)/2", ["Subtract 2l from both sides: P − 2l = 2w.",
+                                               "Divide both sides by 2: w = (P − 2l)/2."], [
+                ("w = P − 2l", "this forgets to divide by 2"),
+                ("w = P/2 − 2l", "this divides only P by 2; all of P − 2l must be divided by 2"),
+                ("w = (P + 2l)/2", "this adds 2l instead of subtracting it"),
+                ("w = (P − l)/2", "this subtracts l instead of 2l")]),
+            "l": ("P and w", "l = (P − 2w)/2", ["Subtract 2w from both sides: P − 2w = 2l.",
+                                               "Divide both sides by 2: l = (P − 2w)/2."], [
+                ("l = P − 2w", "this forgets to divide by 2"),
+                ("l = P/2 − 2w", "this divides only P by 2; all of P − 2w must be divided by 2"),
+                ("l = (P + 2w)/2", "this adds 2w instead of subtracting it"),
+                ("l = (P − w)/2", "this subtracts w instead of 2w")]),
+        },
+    ),
+    dict(
+        level="easy", formula="d = rt",
+        intro="The given formula gives the distance d, in miles, that a car traveling at a constant speed of r miles "
+        "per hour covers in t hours.",
+        targets={
+            "t": ("d and r", "t = d/r", ["t is multiplied by r, so divide both sides by r."], [
+                ("t = dr", "this multiplies by r instead of dividing"),
+                ("t = r/d", "this flips the fraction; divide d by r"),
+                ("t = d − r", "this subtracts r; t is multiplied by r, so divide instead")]),
+            "r": ("d and t", "r = d/t", ["r is multiplied by t, so divide both sides by t."], [
+                ("r = dt", "this multiplies by t instead of dividing"),
+                ("r = t/d", "this flips the fraction; divide d by t"),
+                ("r = d − t", "this subtracts t; r is multiplied by t, so divide instead")]),
+        },
+    ),
+    dict(
+        level="easy", formula="D = m/V",
+        intro="The given formula gives the density D of an object with mass m and volume V.",
+        targets={
+            "m": ("D and V", "m = DV", ["m is divided by V, so multiply both sides by V."], [
+                ("m = D/V", "this divides by V again; to undo dividing by V, multiply by V"),
+                ("m = V/D", "this divides V by D instead of multiplying D by V"),
+                ("m = D + V", "this adds V instead of multiplying by it")]),
+            "V": ("D and m", "V = m/D", ["Multiply both sides by V: DV = m.", "Divide both sides by D: V = m/D."], [
+                ("V = mD", "this multiplies by D instead of dividing"),
+                ("V = D/m", "this flips the fraction; divide m by D"),
+                ("V = m − D", "this subtracts D; V is multiplied by D, so divide instead")]),
+        },
+    ),
+    dict(
+        level="medium", formula="A = ½h(b + c)",
+        intro="The given formula gives the area A of a trapezoid with height h and parallel sides of lengths b and c.",
+        targets={
+            "h": ("A, b, and c", "h = 2A/(b + c)", ["Multiply both sides by 2 to undo the ½: 2A = h(b + c).",
+                                                    "Divide both sides by the whole sum (b + c): h = 2A/(b + c)."], [
+                ("h = A/(2(b + c))", "this divides by 2 instead of multiplying by 2 to undo the ½"),
+                ("h = 2A − (b + c)", "this subtracts (b + c); h is multiplied by (b + c), so divide instead"),
+                ("h = 2A/b + c", "this divides by b only; the whole sum b + c must be in the denominator"),
+                ("h = A/(b + c)", "this leaves out the ½ (multiply both sides by 2 first)")]),
+            "b": ("A, h, and c", "b = 2A/h − c", ["Multiply both sides by 2: 2A = h(b + c).",
+                                                  "Divide both sides by h: 2A/h = b + c.", "Subtract c: b = 2A/h − c."], [
+                ("b = A/(2h) − c", "this divides by 2 instead of multiplying by 2 to undo the ½"),
+                ("b = 2A/h + c", "this adds c instead of subtracting it"),
+                ("b = (2A − c)/h", "this subtracts c before dividing by h, but c is inside the parentheses that h "
+                 "multiplies")]),
+        },
+    ),
+    dict(
+        level="medium", formula="F = (9/5)C + 32",
+        intro="The given formula converts a temperature of C degrees Celsius to F degrees Fahrenheit.",
+        targets={
+            "C": ("F", "C = (5/9)(F − 32)", ["Subtract 32 from both sides: F − 32 = (9/5)C.",
+                                             "Multiply both sides by 5/9, the reciprocal of 9/5: C = (5/9)(F − 32)."], [
+                ("C = (5/9)F − 32", "this multiplies by 5/9 before subtracting 32; subtract 32 first"),
+                ("C = (9/5)(F − 32)", "this multiplies by 9/5 again instead of by its reciprocal, 5/9"),
+                ("C = (5/9)(F + 32)", "this adds 32 instead of subtracting it")]),
+        },
+    ),
+    dict(
+        level="medium", formula="K = ½mv²",
+        intro="The given formula gives the kinetic energy K of an object with mass m moving at speed v.",
+        targets={
+            "m": ("K and v", "m = 2K/v²", ["Multiply both sides by 2: 2K = mv².", "Divide both sides by v²: m = 2K/v²."], [
+                ("m = K/(2v²)", "this divides by 2 instead of multiplying by 2 to undo the ½"),
+                ("m = 2Kv²", "this multiplies by v² instead of dividing"),
+                ("m = 2K/v", "this divides by v instead of v²")]),
+        },
+    ),
+    dict(
+        level="medium", formula="A = (x + y + z)/3",
+        intro="The given formula gives the average A of three numbers x, y, and z.",
+        targets={
+            "z": ("A, x, and y", "z = 3A − x − y", ["Multiply both sides by 3: 3A = x + y + z.",
+                                                    "Subtract x and y: z = 3A − x − y."], [
+                ("z = A/3 − x − y", "this divides by 3 instead of multiplying by 3"),
+                ("z = 3A − x + y", "this adds y instead of subtracting it"),
+                ("z = 3(A − x − y)", "this multiplies x and y by 3 too; only A is multiplied by 3"),
+                ("z = 3A + x + y", "this adds x and y instead of subtracting them")]),
+        },
+    ),
+    dict(
+        level="medium", formula="S = 2πr² + 2πrh",
+        intro="The given formula gives the surface area S of a closed cylinder with radius r and height h.",
+        targets={
+            "h": ("S and r", "h = (S − 2πr²)/(2πr)", ["Subtract 2πr² from both sides: S − 2πr² = 2πrh.",
+                                                      "Divide both sides by 2πr: h = (S − 2πr²)/(2πr)."], [
+                ("h = S/(2πr) − 2πr²", "this divides only S by 2πr; subtract 2πr² first, then divide the whole "
+                 "difference"),
+                ("h = S − 2πr² − 2πr", "this subtracts 2πr; h is multiplied by 2πr, so divide instead"),
+                ("h = (S − 2πr²)/(2π)", "this divides by 2π but not by r"),
+                ("h = (S + 2πr²)/(2πr)", "this adds 2πr² instead of subtracting it")]),
+        },
+    ),
+    dict(
+        level="hard", formula="K = ½mv²",
+        intro="The given formula gives the kinetic energy K of an object with mass m moving at speed v, where v > 0.",
+        targets={
+            "v": ("K and m", "v = √(2K/m)", ["Multiply both sides by 2 and divide by m: v² = 2K/m.",
+                                             "Take the square root (v is positive): v = √(2K/m)."], [
+                ("v = √(K/(2m))", "this divides by 2 instead of multiplying by 2 to undo the ½"),
+                ("v = 2K/m", "this is v², not v: take the square root"),
+                ("v = √(2Km)", "this multiplies by m instead of dividing")]),
+        },
+    ),
+    dict(
+        level="hard", formula="V = πr²h",
+        intro="The given formula gives the volume V of a cylinder with radius r and height h.",
+        targets={
+            "r": ("V and h", "r = √(V/(πh))", ["Divide both sides by πh: r² = V/(πh).",
+                                               "Take the square root (r is positive): r = √(V/(πh))."], [
+                ("r = V/(πh)", "this is r², not r: take the square root"),
+                ("r = V/(2πh)", "this divides by 2 to undo the square; undo a square with a square root"),
+                ("r = √(πhV)", "this multiplies by πh instead of dividing")]),
+        },
+    ),
+    dict(
+        level="hard", formula="F = Gm₁m₂/r²",
+        intro="The given formula gives the gravitational force F between two objects with masses m₁ and m₂ whose "
+        "centers are a distance r apart, where G is a constant.",
+        targets={
+            "r": ("F, G, m₁, and m₂", "r = √(Gm₁m₂/F)", ["Multiply both sides by r² and divide by F: r² = Gm₁m₂/F.",
+                                                         "Take the square root (r is positive): r = √(Gm₁m₂/F)."], [
+                ("r = Gm₁m₂/F", "this is r², not r: take the square root"),
+                ("r = √(F/(Gm₁m₂))", "this flips the fraction; r² = Gm₁m₂/F"),
+                ("r = √(FGm₁m₂)", "this multiplies by F instead of dividing")]),
+        },
+    ),
+    dict(
+        level="hard", formula="T = 2π√(L/g)",
+        intro="The given formula gives the time T, in seconds, for one full swing of a pendulum of length L, where g "
+        "is a constant.",
+        targets={
+            "L": ("T and g", "L = gT²/(4π²)", ["Divide both sides by 2π: T/(2π) = √(L/g).",
+                                               "Square both sides: T²/(4π²) = L/g.", "Multiply by g: L = gT²/(4π²)."], [
+                ("L = gT/(2π)", "this forgets to square both sides to undo the square root"),
+                ("L = gT²/(2π)", "this squares T but not 2π: (2π)² = 4π²"),
+                ("L = T²/(4π²g)", "this divides by g instead of multiplying by g")]),
+        },
+    ),
+    dict(
+        level="hard", formula="1/f = 1/a + 1/b",
+        intro="For a thin lens, the given formula relates the focal length f, the distance a from an object to the "
+        "lens, and the distance b from the lens to the image.",
+        targets={
+            "b": ("a and f", "b = af/(a − f)", ["Subtract 1/a: 1/b = 1/f − 1/a = (a − f)/(af).",
+                                                "Flip both sides: b = af/(a − f)."], [
+                ("b = f − a", "this flips each fraction separately; 1/b = 1/f − 1/a does not mean b = f − a"),
+                ("b = af/(f − a)", "this subtracts in the wrong order: 1/f − 1/a = (a − f)/(af)"),
+                ("b = (a − f)/(af)", "this is 1/b; flip it to get b")]),
+            "f": ("a and b", "f = ab/(a + b)", ["Add the fractions: 1/f = (b + a)/(ab).",
+                                                "Flip both sides: f = ab/(a + b)."], [
+                ("f = a + b", "this flips each fraction separately; 1/f = 1/a + 1/b does not mean f = a + b"),
+                ("f = (a + b)/(ab)", "this is 1/f; flip it to get f"),
+                ("f = ab/(a − b)", "this subtracts the fractions instead of adding them")]),
+        },
+    ),
+    dict(
+        level="hard", formula="A = P(1 + r)²",
+        intro="The given formula gives the amount A in an account after 2 years when P dollars are invested at an "
+        "annual interest rate r, compounded once a year, where r > 0.",
+        targets={
+            "r": ("A and P", "r = √(A/P) − 1", ["Divide both sides by P: (1 + r)² = A/P.",
+                                                "Take the square root: 1 + r = √(A/P).", "Subtract 1: r = √(A/P) − 1."], [
+                ("r = √(A/P − 1)", "this subtracts 1 before taking the square root; take the square root of A/P first"),
+                ("r = A/P − 1", "this forgets the square root"),
+                ("r = √(A/P) + 1", "this adds 1 instead of subtracting it"),
+                ("r = (A/P − 1)/2", "this divides by 2 to undo the square; undo a square with a square root")]),
+        },
+    ),
+]
+
+
+def solve_formula(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian (Nov 25): 'A = ½h(b + c); which equation gives h?' belongs in Advanced Math (equivalent expressions).
+    Easy: one or two steps (I = Prt, P = 2l + 2w). Medium: undo a fraction or a sum (trapezoid, Celsius, average).
+    Hard: square roots, squares, and reciprocals (K = ½mv² for v, the pendulum, the lens formula). Multiple choice."""
+    f = rng.choice([f for f in FORMULAS if f["level"] == level])
+    var = rng.choice(sorted(f["targets"]))
+    terms, key, steps, mistakes = f["targets"][var]
+    stem = f"{f['intro']} Which equation correctly gives {var} in terms of {terms}?"
+    item = _text_item("solve_formula", EQUIV, level, stem, key, list(steps), list(mistakes), passage=f["formula"])
+    item.truth = {"formula": f["formula"], "var": var}
+    return item
+
+
+def poly_division(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Deck, Synthetic Division. Easy: which choice is a factor of p(x) (a zero x = k means a factor x − k; Desmos: does
+    the graph cross at k?). Medium: the remainder when p(x) is divided by x − k (grid-in allowed). Hard: the quotient,
+    sometimes with a missing power, so the 0 placeholder matters."""
+    if level == "easy":
+        while True:
+            roots = rng.sample(nz(-6, 6), 3)
+            cs = expand(*[[1, -r] for r in roots])
+            pool = []
+            for r in roots:  # the zero's sign flipped
+                if -r not in roots:
+                    pool.append((factor(1, r), f"x + {abs(r)} = 0 at x = {num(-r)}, and p({num(-r)}) = "
+                                 f"{num(evaluate(cs, -r))}, not 0; the zero x = {num(r)} gives the factor "
+                                 f"{factor(1, -r)}" if r > 0 else
+                                 f"x {MINUS} {abs(r)} = 0 at x = {num(-r)}, and p({num(-r)}) = {num(evaluate(cs, -r))}, "
+                                 f"not 0; the zero x = {num(r)} gives the factor {factor(1, -r)}"))
+            c0 = cs[-1]
+            for v in (c0, -c0):  # the constant term read as a zero
+                if v not in roots and abs(v) <= 60:
+                    pool.append((factor(1, -v), f"{num(v)} comes from the constant term; p({num(v)}) = "
+                                 f"{num(evaluate(cs, v))}, not 0"))
+            if len(pool) >= 3 and all(c for c in cs[1:]):
+                break
+        r = rng.choice(roots)
+        key = factor(1, -r)
+        stem = f"The polynomial p is defined by p(x) = {poly(cs)}. Which of the following is a factor of p(x)?"
+        _, rem = synthetic(cs, r)
+        steps = [
+            f"(x {MINUS} k) is a factor of p(x) exactly when p(k) = 0 (the graph crosses the x-axis at x = k).",
+            f"Test the choice {key}: k = {num(r)}, and p({num(r)}) = {num(evaluate(cs, r))}. Synthetic division by "
+            f"{key} also leaves a remainder of {num(rem)}.",
+            f"So {key} is a factor of p(x).",
+        ]
+        item = _text_item("poly_division", EQUIV, level, stem, key, steps, pool)
+        item.truth = {"cs": cs}
+        return item
+
+    if level == "medium":
+        while True:
+            cs = [1, rng.randint(-6, 6), rng.choice(nz(-9, 9)), rng.choice(nz(-12, 12))]
+            k = rng.choice(nz(-3, 4))
+            q, rem = synthetic(cs, k)
+            pool = [
+                (evaluate(cs, -k), f"this is p({num(-k)}); dividing by {mm.lin(1, -k)} means plugging in x = {num(k)}"),
+                (Fraction(cs[-1]), "this is the constant term of p(x), not the remainder"),
+                (q[-1], "this is the last number of the quotient row; the remainder is the number after it"),
+                (synthetic(cs, k, subtract=True)[1], "this subtracts instead of adding in each column of the "
+                 "synthetic division"),
+            ]
+            if k != 1:
+                pool.append((evaluate(cs, 1), "this is p(1), the sum of the coefficients"))
+            if rem and cs[1] and len({rem} | {v for v, _ in pool}) >= 4:
+                break
+        stem = f"The polynomial p is defined by p(x) = {poly(cs)}. What is the remainder when p(x) is divided by " \
+               f"{mm.lin(1, -k)}?"
+        steps = [
+            f"Set the divisor to 0: {mm.lin(1, -k)} = 0 gives k = {num(k)}.",
+            f"Synthetic division with k = {num(k)} on the coefficients {', '.join(num(c) for c in cs)}: the bottom row "
+            f"is {', '.join(num(c) for c in q)}, {num(rem)}.",
+            f"The last number is the remainder: {num(rem)}. (Shortcut: the remainder equals p({num(k)}) = {num(rem)}.)",
+        ]
+        item = _item("poly_division", EQUIV, level, fmt, stem, rem, steps, pool, positive_only=False)
+        item.truth = {"cs": cs, "k": k}
+        return item
+
+    # hard: the quotient, sometimes with a missing power (0 placeholder)
+    while True:
+        k = rng.choice(nz(-4, 4))
+        u, v = rng.choice(nz(-6, 6)), rng.choice(nz(-9, 9))
+        if rng.random() < 0.6:  # force a missing power in p(x)
+            if rng.random() < 0.5:
+                u = k  # x² coefficient u − k = 0
+            elif v % 1 == 0 and k and (k * u) != 0:
+                v = k * u  # x coefficient v − ku = 0
+        if not (u and v):
+            continue
+        cs = expand([1, -k], [1, u, v])
+        key = poly([1, u, v])
+        pool = [
+            (poly(synthetic(cs, -k)[0]), f"this uses {num(-k)}; for {mm.lin(1, -k)}, divide with k = {num(k)}"),
+            (poly(synthetic(cs, k, subtract=True)[0]), "this subtracts instead of adding in each column"),
+            (poly([1, u, v, 0]), "this starts the quotient at the same power as p(x); it is one degree lower"),
+        ]
+        if 0 in cs[1:]:
+            short = [c for c in cs if c != 0]
+            row, _ = synthetic(short, k)
+            pool.append((poly(row + [0] * (3 - len(row))) if len(row) < 3 else poly(row),
+                         "this leaves out the 0 for the missing power, so every column after it shifts"))
+        if _distinct(key, pool) and all(c != 0 for c in cs[:1]):
+            break
+    stem = (f"The polynomial p is defined by p(x) = {poly(cs)}. Which of the following is the quotient when p(x) is "
+            f"divided by {mm.lin(1, -k)}?")
+    row = [num(c) for c in cs]
+    steps = [
+        f"Set the divisor to 0: k = {num(k)}. List every coefficient, with 0 for a missing power: {', '.join(row)}.",
+        f"Bring down the 1, then multiply by {num(k)} and add, column by column: the bottom row is 1, {num(u)}, "
+        f"{num(v)}, 0.",
+        f"The last number (0) is the remainder; the rest are the quotient, one degree lower: {key}.",
+    ]
+    item = _text_item("poly_division", EQUIV, level, stem, key, steps, pool)
+    item.truth = {"cs": cs, "k": k}
+    return item
+
+
+# ============================================================================= Nonlinear equations
+
+
+def surd(n: int) -> tuple[int, int]:
+    """n = s² · d with d square-free: surd(40) -> (2, 10)."""
+    s = 1
+    f = 2
+    while f * f <= n:
+        while n % (f * f) == 0:
+            n //= f * f
+            s *= f
+        f += 1
+    return s, n
+
+
+def roots_text(p: int, D: int, den: int) -> str:
+    """(p ± √D)/den, simplified the way the SAT prints it: roots_text(4, 40, 4) -> '(2 ± √10)/2'."""
+    s, d = surd(D)
+    g = math.gcd(math.gcd(abs(p), s), abs(den))
+    p, s, den = p // g, s // g, den // g
+    if den < 0:
+        p, den = -p, -den
+    rad = (str(s) if s != 1 else "") + f"√{d}" if d != 1 else str(s)
+    top = f"{num(p)} ± {rad}" if p else f"±{rad}"
+    return top if den == 1 else f"({top})/{den}"
+
+
+def quadratic_solve(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Deck, Solving Quadratics. Easy: x² + bx + c = 0 factors; the positive (or negative) solution. Medium: a ≠ 1, a
+    fraction solution, or the sum of the solutions. Hard: the quadratic formula with an irrational answer, the deck's
+    traps: the 4 in 4ac forgotten, b used instead of −b, dividing by 2 instead of 2a."""
+    if level == "easy":
+        while True:
+            r1, r2 = rng.randint(2, 9), rng.randint(-9, -1)
+            if r1 != -r2:
+                break
+        cs = [1, -(r1 + r2), r1 * r2]
+        want_pos = rng.random() < 0.6
+        ans, other = (r1, r2) if want_pos else (r2, r1)
+        word = "positive" if want_pos else "negative"
+        stem = f"What is the {word} solution to the given equation?"
+        mistakes = [
+            (Fraction(-ans), f"this has the wrong sign: the factor {factor(1, -ans)} is 0 when x = {num(ans)}"),
+            (Fraction(-other), f"this is the number in the other factor, {factor(1, -other)}; that factor gives x = "
+             f"{num(other)}"),
+            (Fraction(other), f"this is the {'negative' if want_pos else 'positive'} solution; the question asks for "
+             f"the {word} one"),
+            (Fraction(cs[2]), "this is the constant term of the equation, not a solution"),
+            (Fraction(-cs[1]) if -cs[1] not in (ans, 0) else Fraction(cs[1]),
+             "this is the sum of the solutions, not one solution"),
+        ]
+        steps = [
+            f"Factor: find two numbers that multiply to {num(cs[2])} and add to {num(cs[1])}: {num(-r1)} and "
+            f"{num(-r2)}.",
+            f"So {poly(cs)} = {factor(1, -r1)}{factor(1, -r2)} = 0.",
+            f"Set each factor equal to 0: x = {num(r1)} or x = {num(r2)}. The {word} solution is {num(ans)}.",
+        ]
+        item = _item("quadratic_solve", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes,
+                     passage=f"{poly(cs)} = 0", positive_only=False)
+        item.truth = {"cs": cs}
+        return item
+
+    if level == "medium":
+        while True:
+            p, q, s = rng.randint(2, 5), rng.randint(1, 9), rng.randint(1, 9)
+            if math.gcd(p, q) == 1 and q % p and q != s:
+                break
+        cs = [p, p * s - q, -q * s]  # (px − q)(x + s)
+        if cs[1] == 0:
+            cs = [p, p * s - q, -q * s]
+        if rng.random() < 0.5 or cs[1] == 0:
+            ans = Fraction(q, p)
+            stem = "What is the positive solution to the given equation?"
+            mistakes = [
+                (Fraction(q), f"this forgets to divide by {p}: {mm.lin(p, -q)} = 0 gives x = {q}/{p}"),
+                (Fraction(-q, p), f"this has the wrong sign: {mm.lin(p, -q)} = 0 gives x = {q}/{p}"),
+                (Fraction(s), f"this is the number in the factor {factor(1, s)}; that factor gives x = {num(-s)}"),
+                (Fraction(p, q), "this flips the fraction"),
+                (Fraction(-s), "this is the negative solution; the question asks for the positive one"),
+            ]
+            last = f"Set each factor equal to 0: x = {num(ans)} or x = {num(-s)}. The positive solution is {num(ans)}."
+        else:
+            ans = Fraction(-cs[1], p)
+            stem = "What is the sum of the solutions to the given equation?"
+            mistakes = [
+                (Fraction(cs[1], p), "this has the wrong sign: the sum of the solutions is −b/a"),
+                (Fraction(cs[2], p), "this is the product of the solutions, c/a"),
+                (Fraction(-cs[1]), f"this forgets to divide by a = {p}"),
+                (Fraction(q - s), f"this uses {q} instead of {q}/{p} as a solution"),
+                (Fraction(q + s, p), "this adds the two solutions with the wrong sign on one of them"),
+            ]
+            last = (f"Set each factor equal to 0: x = {num(Fraction(q, p))} or x = {num(-s)}. The sum is "
+                    f"{num(Fraction(q, p))} + ({num(-s)}) = {num(ans)}. (Shortcut: −b/a = {num(ans)}.)")
+        steps = [
+            f"Factor: {poly(cs)} = {factor(p, -q)}{factor(1, s)} (check by multiplying it back out).",
+            last,
+        ]
+        item = _item("quadratic_solve", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes,
+                     passage=f"{poly(cs)} = 0", positive_only=False, fractions_ok=True)
+        item.truth = {"cs": cs}
+        return item
+
+    # hard: the quadratic formula, irrational solutions
+    while True:
+        a, b, c = rng.randint(1, 4), rng.choice(nz(-9, 9)), rng.choice(nz(-9, 9))
+        D = b * b - 4 * a * c
+        if D <= 0 or math.isqrt(D) ** 2 == D:
+            continue
+        key = roots_text(-b, D, 2 * a)
+        pool = []
+        D2 = b * b - a * c
+        if D2 > 0 and math.isqrt(D2) ** 2 != D2:
+            pool.append((roots_text(-b, D2, 2 * a), "this forgets the 4 in b² − 4ac"))
+        pool.append((roots_text(b, D, 2 * a), "this uses b instead of −b at the start of the formula"))
+        if a > 1:
+            pool.append((roots_text(-b, D, 2), f"this divides by 2 instead of 2a = {2 * a}"))
+        else:
+            pool.append((roots_text(-b, D, 1), "this forgets to divide by 2a = 2"))
+        D3 = b * b + 4 * a * c
+        if D3 > 0 and math.isqrt(D3) ** 2 != D3:
+            pool.append((roots_text(-b, D3, 2 * a), "this gets the sign of 4ac wrong (b² − 4ac with c = "
+                         f"{num(c)} is {b * b} {'+' if c < 0 else MINUS} {abs(4 * a * c)})"))
+        if len(pool) >= 3 and _distinct(key, pool):
+            break
+    s, d = surd(D)
+    steps = [
+        f"Identify a = {a}, b = {num(b)}, c = {num(c)}.",
+        f"Plug into x = ({MINUS}b ± √(b² {MINUS} 4ac))/(2a): x = ({num(-b)} ± √({b * b} {'+' if c < 0 else MINUS} "
+        f"{abs(4 * a * c)}))/{2 * a} = ({num(-b)} ± √{D})/{2 * a}.",
+        (f"Simplify the root: √{D} = {s}√{d}, then divide every term by any common factor: {key}." if s > 1 else
+         f"Divide every term by any common factor: {key}."),
+    ]
+    item = _text_item("quadratic_solve", NONLIN_EQ, level, "What are the solutions to the given equation?", key,
+                      steps, pool, passage=f"{poly([a, b, c])} = 0")
+    item.truth = {"cs": [a, b, c]}
+    return item
+
+
+def _set_text(values) -> str:
+    vs = sorted(set(values))
+    return " and ".join(num(v) for v in vs) if len(vs) > 1 else f"{num(vs[0])} only"
+
+
+def extraneous(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Deck, Undefined and Extraneous: radical equations. Easy: √(ax + c) = d (square both sides). Medium: the deck's
+    √(x + 6) = x, where squaring adds a solution that fails the check. Hard: √(ax + b) + d = x, so the root must be
+    isolated first. Multiple choice asks for all the solutions; grid-in asks for the solution."""
+    if level == "easy":
+        while True:
+            a, d, c = rng.choice([1, 1, 2, 3]), rng.randint(2, 9), rng.choice(nz(-9, 12))
+            if (d * d - c) % a == 0 and (d * d - c) // a > 0 and (d - c) % a == 0:
+                break
+        ans = Fraction(d * d - c, a)
+        inside = mm.lin(a, c)
+        mistakes = [
+            (Fraction(d - c, a), f"this forgets to square {d}: undo a square root by squaring both sides"),
+            (Fraction(d * d + c, a), f"this adds {num(abs(c))} instead of subtracting it" if c > 0 else
+             f"this subtracts {num(abs(c))} instead of adding it"),
+            (Fraction(d * d, a), f"this leaves out the {num(c)} under the square root"),
+            (Fraction(d * d - c), f"this forgets to divide by {a}") if a > 1 else
+            (Fraction((d - c) ** 2), f"this subtracts {num(c)} before squaring"),
+        ]
+        steps = [
+            f"Square both sides: {inside} = {d * d}.",
+            (f"Subtract {num(c)}: {mm.term(a)} = {d * d - c}" if c > 0 else f"Add {num(-c)}: {mm.term(a)} = {d * d - c}")
+            + (f", so x = {num(ans)}." if a > 1 else "."),
+            f"Check: √({inside.replace('x', '(' + num(ans) + ')') if a > 1 else num(ans) + signed(c)}) = √{d * d} = "
+            f"{d} ✓",
+        ]
+        item = _item("extraneous", NONLIN_EQ, level, fmt, "What is the solution to the given equation?", ans, steps,
+                     mistakes, passage=f"√({inside}) = {d}", positive_only=False)
+        item.truth = {"a": a, "c": c, "d": d, "shift": 0}
+        return item
+
+    while True:
+        if level == "medium":  # √(px + q) = x
+            dd = 0
+            r1, r2 = rng.randint(2, 10), rng.randint(-6, -1)
+        else:  # √(ax + b) + d = x
+            dd = rng.randint(1, 5)
+            r1, r2 = rng.randint(dd + 1, dd + 9), rng.randint(dd - 8, dd - 1)
+        a, b = r1 + r2 - 2 * dd, dd * dd - r1 * r2
+        if a > 0 and b and r2 != 0 and r1 != -r2:
+            break
+    inside = mm.lin(a, b)
+    passage = f"√({inside}) = x" if dd == 0 else f"√({inside}) + {dd} = x"
+    quad = [1, -(r1 + r2), r1 * r2]
+    iso = "x" if dd == 0 else f"x {MINUS} {dd}"
+    steps = [
+        (f"Isolate the square root: √({inside}) = {iso}. " if dd else "")
+        + f"Square both sides: {inside} = " + ("x²." if dd == 0 else f"({iso})² = {poly([1, -2 * dd, dd * dd])}."),
+        f"Set it equal to 0 and factor: {poly(quad)} = {factor(1, -r1)}{factor(1, -r2)} = 0, so x = {num(r1)} or "
+        f"x = {num(r2)}.",
+        f"Check x = {num(r1)}: √({a * r1 + b}) = {r1 - dd}" + (f", and {r1 - dd} + {dd} = {r1}" if dd else "")
+        + " ✓ Keep it.",
+        f"Check x = {num(r2)}: √({a * r2 + b}) = {abs(r2 - dd)}" + (f", and {abs(r2 - dd)} + {dd} = "
+                                                                     f"{abs(r2 - dd) + dd}" if dd else "")
+        + f", not {num(r2)} ✗ Extraneous: a square root is never negative.",
+    ]
+    if fmt == "spr":
+        mistakes = [
+            (Fraction(r2), "this is the extraneous solution: it solves the squared equation but fails the check in "
+             "the original"),
+            (Fraction(-r1), f"this has the wrong sign: the factor {factor(1, -r1)} gives x = {num(r1)}"),
+            (Fraction(r1 - dd), "this is the value of the square root, not of x") if dd else
+            (Fraction(-r2), f"this reads the number in the factor {factor(1, -r2)} with the wrong sign, and that "
+             "solution is extraneous anyway"),
+        ]
+        item = _item("extraneous", NONLIN_EQ, level, "spr", "What is the solution to the given equation?", r1, steps,
+                     mistakes, passage=passage, positive_only=False)
+    else:
+        key = _set_text([r1])
+        pool = [
+            (_set_text([r2]), f"this keeps the extraneous solution and drops the real one; x = {num(r1)} checks"),
+            (_set_text([r1, r2]), f"this skips the check: x = {num(r2)} solves the squared equation but not the "
+             "original"),
+            ("There are no solutions.", f"x = {num(r1)} checks in the original equation"),
+            (_set_text([-r1, -r2]), "this flips the signs when reading the solutions from the factors"),
+        ]
+        item = _text_item("extraneous", NONLIN_EQ, level,
+                          "Which of the following gives all the solutions to the given equation?", key, steps, pool,
+                          passage=passage)
+    item.truth = {"a": a, "b": b, "d": dd}
+    return item
+
+
+# ============================================================================= Nonlinear functions
+
+
+def undefined_value(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Deck, Undefined Functions: set the denominator to 0. Easy: f(x) = (2x − 6)/(x + 5). Medium: the denominator is
+    px + q, so the answer is a fraction. Hard: f(x) = 7/(x² − 10x + c) is undefined for exactly one value of x, so the
+    denominator is a perfect square: c = (b/2)²."""
+    if level in ("easy", "medium"):
+        while True:
+            n = rng.choice(nz(-9, 9))
+            na = rng.randint(1, 4)
+            if level == "easy":
+                p, q = 1, rng.choice(nz(-9, 9, -n, n))
+            else:
+                p = rng.randint(2, 6)
+                q = rng.choice([v for v in nz(-15, 15) if v % p])
+            ans = Fraction(-q, p)
+            if ans != n:
+                break
+        top, bottom = mm.lin(na, -na * n), mm.lin(p, q)
+        stem = f"The function f is defined by f(x) = ({top})/({bottom}). What value of x makes f(x) undefined?"
+        mistakes = [
+            (-ans, f"this has the wrong sign: {bottom} = 0 when x = {num(ans)}"),
+            (Fraction(n), f"this makes the numerator 0, so f({num(n)}) = 0, which is defined; only a 0 in the "
+             "denominator makes f undefined"),
+            (Fraction(-n), "this makes neither part 0; only a 0 in the denominator makes f undefined"),
+        ]
+        if p > 1:
+            mistakes = [mistakes[0], (Fraction(-q), f"this forgets to divide by {p}"),
+                        (Fraction(-p, q), "this flips the fraction")] + mistakes[1:]
+        steps = [
+            f"A fraction is undefined when its denominator is 0: {bottom} = 0.",
+            f"Solve: x = {num(ans)}.",
+        ]
+        item = _item("undefined_value", NONLIN_FN, level, fmt, stem, ans, steps, mistakes, positive_only=False,
+                     fractions_ok=p > 1)
+        item.truth = {"den": [p, q]}
+        return item
+
+    m = rng.randint(3, 9)
+    sgn = rng.choice([1, -1])
+    k = rng.randint(2, 15)
+    b = -2 * m * sgn
+    stem = (f"The function f is defined by f(x) = {k}/({poly([1, b, 0])} + c), where c is a constant. If f(x) is "
+            "undefined for exactly one value of x, what is the value of c?")
+    mistakes = [
+        (Fraction(abs(b)), f"this uses the coefficient {abs(b)} itself; c must make the denominator a perfect square"),
+        (Fraction(m), f"this is half of {abs(b)} but not squared: c = ({abs(b)}/2)²"),
+        (Fraction(b * b), f"this squares {abs(b)} without halving it first"),
+        (Fraction(b * b, 2), f"this divides {b * b} by 2 instead of by 4"),
+        (Fraction(-m * m), "this has the wrong sign"),
+    ]
+    steps = [
+        f"f(x) is undefined where the denominator is 0. Exactly one such value means {poly([1, b, 0])} + c = 0 has "
+        "exactly one solution, so the denominator is a perfect square.",
+        f"Half of the x-coefficient is {num(b // 2)}, and ({num(b // 2)})² = {m * m}: "
+        f"{poly([1, b, m * m])} = {factor(1, b // 2)}².",
+        f"So c = {m * m}. (Or: b² {MINUS} 4ac = {b * b} {MINUS} 4c = 0 gives c = {m * m}.)",
+    ]
+    item = _item("undefined_value", NONLIN_FN, level, fmt, stem, m * m, steps, mistakes, positive_only=False)
+    item.truth = {"b": b}
+    return item
+
+
+def poly_zeros(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Deck, Roots and Zeros: root = zero = x-intercept, where f(x) = 0. Easy: f(x) = (x − 7)(x + 3); which point is an
+    x-intercept (grid-in: the positive zero). Medium: f(x) = x² − x − 6 must be factored first. Hard: three factors, one
+    with a coefficient, f(x) = (x + 3)(2x − 5)(x − 1): the sum of the zeros."""
+    if level in ("easy", "medium"):
+        while True:
+            a, b = rng.randint(1, 9), rng.randint(1, 9)  # zeros a and −b
+            if a != b:
+                break
+        cs = [1, b - a, -a * b]
+        shown = f"{factor(1, -a)}{factor(1, b)}" if level == "easy" else poly(cs)
+        stem = f"The function f is defined by f(x) = {shown}."
+        steps = ([] if level == "easy" else
+                 [f"Factor: two numbers that multiply to {num(-a * b)} and add to {num(b - a)} are {num(-a)} and "
+                  f"{b}, so f(x) = {factor(1, -a)}{factor(1, b)}."])
+        steps.append(f"Set each factor equal to 0: x = {a} or x = {num(-b)}. These are the zeros of f, and the "
+                     f"x-intercepts are ({a}, 0) and ({num(-b)}, 0).")
+        if fmt == "spr":
+            stem += " What is the positive zero of f?"
+            mistakes = [
+                (Fraction(b), f"this reads the number in the factor {factor(1, b)} with the wrong sign; it gives x = "
+                 f"{num(-b)}"),
+                (Fraction(-a), f"this has the wrong sign: {factor(1, -a)} = 0 when x = {a}"),
+                (Fraction(-b), "this is the negative zero"),
+                (Fraction(-a * b), "this is f(0), the y-intercept"),
+            ]
+            item = _item("poly_zeros", NONLIN_FN, level, "spr", stem, a, steps, mistakes, positive_only=False)
+        elif level == "easy":
+            stem += " Which of the following is an x-intercept of the graph of y = f(x) in the xy-plane?"
+            zero, other = rng.choice([(a, -b), (-b, a)])
+            key = point(zero, 0)
+            pool = [
+                (point(-zero, 0), f"this has the wrong sign: f({num(-zero)}) = {num(evaluate(cs, -zero))}, not 0"),
+                (point(-other, 0), f"this reads the number in the other factor with the wrong sign: f({num(-other)}) "
+                 f"= {num(evaluate(cs, -other))}"),
+                (point(0, -a * b), "this is the y-intercept (where x = 0), not an x-intercept"),
+            ]
+            item = _text_item("poly_zeros", NONLIN_FN, level, stem, key, steps, pool)
+        else:
+            stem += " Which of the following are the x-intercepts of the graph of y = f(x) in the xy-plane?"
+
+            def two(p, q):
+                lo, hi = sorted([p, q])
+                return f"{point(lo, 0)} and {point(hi, 0)}"
+
+            key = two(a, -b)
+            pool = [
+                (two(-a, b), "this flips the signs when reading the zeros from the factors"),
+                (f"{point(0, min(a, -b))} and {point(0, max(a, -b))}", "this puts the zeros on the y-axis; an "
+                 "x-intercept has y = 0, not x = 0"),
+                (point(0, -a * b), f"this is the y-intercept, where x = 0: f(0) = {num(-a * b)}"),
+            ]
+            for p in range(1, a * b + 1):  # another factor pair of the constant: right product, wrong sum
+                q = a * b // p
+                if a * b % p == 0 and {p, q} != {a, b} and p < q:
+                    pool.append((two(p, -q) if a > b else two(-p, q), f"these multiply to {num(-a * b)} but don't add "
+                                 f"to {num(b - a)}, so they don't factor f(x)"))
+                    break
+            item = _text_item("poly_zeros", NONLIN_FN, level, stem, key, steps, pool)
+        item.truth = {"cs": cs}
+        return item
+
+    while True:
+        p, q, r, a = rng.randint(1, 9), rng.randint(1, 9), rng.randint(1, 9), rng.randint(2, 5)
+        if math.gcd(a, q) == 1 and q % a and len({-p, Fraction(q, a), r}) == 3:
+            break
+    zeros = [Fraction(-p), Fraction(q, a), Fraction(r)]
+    ans = sum(zeros)
+    stem = (f"The function f is defined by f(x) = {factor(1, p)}{factor(a, -q)}{factor(1, -r)}. What is the sum of "
+            "the zeros of f?")
+    mistakes = [
+        (Fraction(-p + q + r), f"this uses {q} instead of {q}/{a}: {mm.lin(a, -q)} = 0 gives x = {q}/{a}"),
+        (-ans, "this flips the sign of every zero"),
+        (Fraction(p) + Fraction(q, a) + r, f"this gives the zero from {factor(1, p)} the wrong sign"),
+        (Fraction(-p) + Fraction(a, q) + r, "this flips the fraction"),
+        (zeros[0] * zeros[1] * zeros[2], "this is the product of the zeros, not the sum"),
+    ]
+    steps = [
+        f"Set each factor equal to 0: x = {num(-p)}, x = {q}/{a}, and x = {r}.",
+        f"Add them: {num(-p)} + {q}/{a} + {r} = {num(ans)}.",
+    ]
+    item = _item("poly_zeros", NONLIN_FN, level, fmt, stem, ans, steps, mistakes, positive_only=False,
+                 fractions_ok=True)
+    item.truth = {"zeros": zeros}
+    return item
+
+
+def parabola_vertex(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Deck, Finding the Vertex. Easy: vertex form f(x) = a(x − h)² + k (watch the sign: (x + 4) means h = −4); the
+    vertex, or the minimum/maximum value. Medium: standard form, x = −b/2a, then plug in. Hard: factored form
+    f(x) = a(x − p)(x − q): halfway between the zeros, then plug in for the minimum or maximum value."""
+    a = rng.choice(nz(-3, 3))
+    word = "minimum" if a > 0 else "maximum"
+    if level == "easy":
+        while True:
+            h, k = rng.choice(nz(-9, 9)), rng.choice(nz(-9, 9))
+            if abs(h) != abs(k):
+                break
+        shown = f"{lead(a)}{factor(1, -h)}²{signed(k)}"
+        stem = f"The function f is defined by f(x) = {shown}."
+        steps = [
+            f"Vertex form a(x {MINUS} h)² + k shows the vertex (h, k). The sign inside flips: {factor(1, -h)} means "
+            f"h = {num(h)}.",
+            f"So the vertex is {point(h, k)}. Since a = {num(a)} is {'positive' if a > 0 else 'negative'}, the "
+            f"parabola opens {'up' if a > 0 else 'down'} and the vertex is a {word}.",
+        ]
+        if fmt == "mcq" and rng.random() < 0.5:
+            stem += " What is the vertex of the graph of y = f(x) in the xy-plane?"
+            pool = [
+                (point(-h, k), f"this misses the sign flip: {factor(1, -h)} means h = {num(h)}"),
+                (point(h, -k), f"this changes the sign of k; the {signed(k).strip()} outside is k = {num(k)}"),
+                (point(-h, -k), "this flips both signs; only the number inside the parentheses flips"),
+                (point(k, h), "this swaps the coordinates"),
+            ]
+            item = _text_item("parabola_vertex", NONLIN_FN, level, stem, point(h, k), steps, pool)
+        else:
+            stem += f" What is the {word} value of f(x)?"
+            mistakes = [
+                (Fraction(h), "this is the x-coordinate of the vertex; the value of f(x) is the y-coordinate"),
+                (Fraction(-k), "this has the wrong sign"),
+                (Fraction(-h), "this is the x-coordinate of the vertex with the wrong sign"),
+                (Fraction(a * h * h + k), "this is f(0), the y-intercept"),
+            ]
+            steps.append(f"The {word} value of f(x) is the y-coordinate of the vertex: {num(k)}.")
+            item = _item("parabola_vertex", NONLIN_FN, level, fmt, stem, k, steps, mistakes, positive_only=False)
+        item.truth = {"cs": expand([a], [1, -2 * h, h * h]) and [a, -2 * a * h, a * h * h + k]}
+        return item
+
+    if level == "medium":
+        while True:
+            h, c = rng.choice(nz(-6, 6)), rng.choice(nz(-15, 15))
+            b = -2 * a * h
+            k = c - a * h * h
+            if k and k != c and abs(h) > 1:
+                break
+        cs = [a, b, c]
+        stem = f"The function f is defined by f(x) = {poly(cs)}."
+        steps = [f"For ax² + bx + c, the vertex has x = {MINUS}b/(2a) = {MINUS}({num(b)})/(2 · {par(a)}) = {num(h)}."]
+        if rng.random() < 0.5:
+            stem += " What is the x-coordinate of the vertex of the graph of y = f(x) in the xy-plane?"
+            ans = h
+            mistakes = [
+                (Fraction(-h), f"this forgets the minus sign in {MINUS}b/(2a)"),
+                (Fraction(2 * h), "this divides by a instead of 2a"),
+                (Fraction(-b, 2), "this divides by 2 instead of 2a") if abs(a) > 1 else
+                (Fraction(-2 * h), "this divides by a instead of 2a and loses the minus sign"),
+                (Fraction(k), "this is the y-coordinate of the vertex"),
+            ]
+        else:
+            stem += f" What is the {word} value of f(x)?"
+            ans = k
+            steps.append(f"Plug it back in: f({num(h)}) = {par(a)}({num(h)})² + {par(b)}({num(h)}) + {par(c)} = "
+                         f"{num(k)}.")
+            mistakes = [
+                (Fraction(h), "this is the x-coordinate of the vertex; the question asks for the value of f(x)"),
+                (Fraction(c), "this is f(0), the y-intercept"),
+                (evaluate(cs, -h), f"this plugs in {num(-h)}; the minus sign in {MINUS}b/(2a) was dropped"),
+                (Fraction(-k), "this has the wrong sign"),
+            ]
+        item = _item("parabola_vertex", NONLIN_FN, level, fmt, stem, ans, steps, mistakes, positive_only=False)
+        item.truth = {"cs": cs}
+        return item
+
+    while True:
+        p = rng.randint(-9, 6)
+        q = p + 2 * rng.randint(1, 5)
+        if p and q and p != -q:
+            break
+    m = (p + q) // 2
+    cs = expand([a], [1, -p], [1, -q])
+    ans = evaluate(cs, m)
+    stem = f"The function f is defined by f(x) = {lead(a)}{factor(1, -p)}{factor(1, -q)}. What is the {word} value " \
+           "of f(x)?"
+    mistakes = [
+        (Fraction(m), "this is the x-coordinate of the vertex; the question asks for the value of f(x)"),
+        (Fraction(a * p * q), "this is f(0), the y-intercept"),
+        (-ans, "this has the wrong sign"),
+        (evaluate(cs, -m), f"this plugs in {num(-m)} instead of {num(m)}"),
+    ]
+    steps = [
+        f"The zeros are x = {num(p)} and x = {num(q)}. A parabola is symmetric, so the vertex is halfway between "
+        f"them: x = ({num(p)} + {par(q)})/2 = {num(m)}.",
+        f"Plug it back in: f({num(m)}) = {lead(a)}({num(m)} {MINUS} {par(p)})({num(m)} {MINUS} {par(q)}) = "
+        f"{num(ans)}.",
+        f"a = {num(a)} is {'positive' if a > 0 else 'negative'}, so this is the {word} value.",
+    ]
+    item = _item("parabola_vertex", NONLIN_FN, level, fmt, stem, ans, steps, mistakes, positive_only=False)
+    item.truth = {"cs": cs}
+    return item
+
+
+def par(n) -> str:
+    """A number ready to sit after an operation: '3', '(−2)'."""
+    return num(n) if n >= 0 else f"({num(n)})"
+
+
+def graph_shift(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Deck, Transformations and the K & H trick (K outside tells the truth; H inside lies). Easy: 'shifted 3 units right
+    and 2 units up; which equation defines g?'. Medium: f has vertex (2, −3) and g(x) = f(x − 4) + 5: the vertex of g.
+    Hard: a reflection too, g(x) = −f(x − 4) + 5. Grid-in asks for one coordinate."""
+    if level == "easy":
+        while True:
+            h, k = rng.randint(1, 9), rng.randint(1, 9)
+            if h != k:
+                break
+        sh, sk = rng.choice([1, -1]), rng.choice([1, -1])  # right/left, up/down
+
+        def g(dx, dy):
+            return f"g(x) = f({mm.lin(1, -dx)}){signed(dy)}"
+
+        stem = (f"The graph of y = f(x) is shifted {h} units {'right' if sh > 0 else 'left'} and {k} units "
+                f"{'up' if sk > 0 else 'down'} to give the graph of y = g(x). Which equation defines g?")
+        key = g(sh * h, sk * k)
+        pool = [
+            (g(-sh * h, sk * k), f"this moves the graph {h} units {'left' if sh > 0 else 'right'}: inside the "
+             "parentheses the sign does the opposite (H lies)"),
+            (g(sk * k, sh * h), "this swaps the shifts: the horizontal shift goes inside the parentheses, the vertical "
+             "shift outside"),
+            (g(-sh * h, -sk * k), "this flips both signs; only the shift inside the parentheses works backwards"),
+            (g(sh * h, -sk * k), f"this moves the graph {k} units {'down' if sk > 0 else 'up'}: outside the "
+             "parentheses the sign means what it says (K tells the truth)"),
+        ]
+        steps = [
+            f"A shift {'right' if sh > 0 else 'left'} by {h} goes inside the parentheses with the opposite sign: "
+            f"f({mm.lin(1, -sh * h)}).",
+            f"A shift {'up' if sk > 0 else 'down'} by {k} goes outside with its own sign: {signed(sk * k).strip()}.",
+            f"So {key}.",
+        ]
+        item = _text_item("graph_shift", NONLIN_FN, level, stem, key, steps, pool)
+        item.truth = {"dx": sh * h, "dy": sk * k}
+        return item
+
+    flip = level == "hard"
+    while True:
+        h0, k0 = rng.choice(nz(-6, 6)), rng.choice(nz(-6, 6))
+        s, t = rng.choice(nz(-5, 5)), rng.choice(nz(-6, 6))
+        vx, vy = h0 + s, (-k0 if flip else k0) + t
+        if vx and vy and abs(s) != abs(t):
+            break
+    defn = f"g(x) = {MINUS if flip else ''}f({mm.lin(1, -s)}){signed(t)}"
+    stem = (f"The graph of y = f(x) in the xy-plane is a parabola with vertex {point(h0, k0)}. The function g is "
+            f"defined by {defn}.")
+    steps = [
+        f"Inside, x {'−' if s > 0 else '+'} {abs(s)} moves the graph {abs(s)} units {'right' if s > 0 else 'left'} "
+        f"(H lies): the x-coordinate becomes {num(h0)} {'+' if s > 0 else MINUS} {abs(s)} = {num(vx)}.",
+    ]
+    if flip:
+        steps.append(f"The minus sign in front of f flips the graph across the x-axis: the y-coordinate {num(k0)} "
+                     f"becomes {num(-k0)}.")
+    steps.append(f"Outside, {signed(t).strip()} moves it {abs(t)} units {'up' if t > 0 else 'down'} (K tells the "
+                 f"truth): the y-coordinate becomes {num(-k0 if flip else k0)} {'+' if t > 0 else MINUS} {abs(t)} = "
+                 f"{num(vy)}.")
+    steps.append(f"So the vertex of the graph of y = g(x) is {point(vx, vy)}.")
+    pool_pts = [
+        ((h0 - s, vy), "this moves the graph the wrong way horizontally: inside the parentheses the sign does the "
+         "opposite (H lies)"),
+        ((s, t), f"this is where the vertex of y = x² would move; f's own vertex starts at {point(h0, k0)}"),
+    ]
+    if flip:
+        pool_pts += [
+            ((vx, k0 + t), "this ignores the reflection: the minus sign in front of f flips the y-coordinate"),
+            ((vx, -(k0 + t)), "this shifts first and then reflects; the reflection applies to f before the shift "
+             "outside"),
+        ]
+    else:
+        pool_pts += [
+            ((vx, k0 - t), "this moves the graph the wrong way vertically: outside the parentheses the sign means what "
+             "it says"),
+            ((h0 + t, k0 + s), "this swaps the shifts: the number inside moves the graph left or right, the number "
+             "outside moves it up or down"),
+        ]
+    if fmt == "spr":
+        coord = "y" if flip else "x"
+        stem += f" What is the {coord}-coordinate of the vertex of the graph of y = g(x)?"
+        idx = 1 if flip else 0
+        ans = (vx, vy)[idx]
+        mistakes = [(Fraction(p[idx]), why) for p, why in pool_pts if p[idx] != ans]
+        item = _item("graph_shift", NONLIN_FN, level, "spr", stem, ans, steps, mistakes, positive_only=False)
+    else:
+        stem += " What is the vertex of the graph of y = g(x)?"
+        pool = [(point(*p), why) for p, why in pool_pts]
+        if not _distinct(point(vx, vy), pool):
+            pool = [(t_, w) for t_, w in dict(pool).items() if t_ != point(vx, vy)]
+        while len(pool) < 3:  # rare collision: add the both-signs-flipped point
+            pool.append((point(h0 - s, -vy if vy != -vy else vy + 1), "this moves the graph the wrong way both ways"))
+        item = _text_item("graph_shift", NONLIN_FN, level, stem, point(vx, vy), steps, pool)
+    item.truth = {"h0": h0, "k0": k0, "s": s, "t": t, "flip": flip}
+    return item
+
+
+# ============================================================================= Sebastian's types (Dec 2)
+
+RECT_UNITS = [("inches", "square inches"), ("feet", "square feet"), ("meters", "square meters"),
+              ("centimeters", "square centimeters"), ("yards", "square yards")]
+
+
+def rectangle_model(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: 'A rectangle has a length that is 3 times its width. The function f(x) = (3x)(x) gives the area ...
+    Which is the best interpretation of 3x?' Easy: length = k × width, area, ask about kx, x, or f(x). Medium: the
+    other way around (width = k × length), or the perimeter g(x) = 2x + 2(kx), asking about 2(kx). Hard: the length is
+    k units MORE than the width, f(x) = x(x + k), asking about x + k or about k itself. Multiple choice only."""
+    u, sq = rng.choice(RECT_UNITS)
+    k = rng.randint(2, 6) if level != "hard" else rng.randint(3, 12)
+    fn = rng.choice(["f", "g", "h"])
+    v = rng.choice(["x", "w", "s"])
+    kv = f"{k}{v}"
+    roles = {  # what each part can mean, worded the same way in every choice
+        "length": f"The length of the rectangle, in {u}",
+        "width": f"The width of the rectangle, in {u}",
+        "area": f"The area of the rectangle, in {sq}",
+        "perimeter": f"The perimeter of the rectangle, in {u}",
+    }
+    mode = {"easy": "times", "medium": rng.choice(["times_flip", "perimeter"]), "hard": "more"}[level]
+    if mode == "times":
+        setup = f"A rectangle's length is {k} times its width."
+        func, measure, var_is = f"{fn}({v}) = ({kv})({v})", "area", "width"
+        ask, key = rng.choice([(kv, "length"), (v, "width"), (f"{fn}({v})", "area")])
+        why = {
+            "length": f"{kv} is {k} times the width, which is the length",
+            "width": f"{v} is the width; {kv} is {k} times the width",
+            "area": f"the whole product ({kv})({v}) is the area" + ("" if key != "area" else ""),
+            "perimeter": f"the perimeter adds all four sides, 2({kv}) + 2{v}; this function multiplies two sides",
+        }
+        steps = [f"{v} is the width, so {kv} ({k} times the width) is the length.",
+                 f"{fn}({v}) = ({kv})({v}) is length × width, the area.",
+                 f"So {ask} is {roles[key][0].lower() + roles[key][1:]}."]
+    elif mode == "times_flip":
+        setup = f"A rectangle's width is {k} times its length."
+        func, measure, var_is = f"{fn}({v}) = {v}({kv})", "area", "length"
+        ask, key = rng.choice([(kv, "width"), (v, "length")])
+        why = {
+            "length": f"{v} is the length here; {kv} is {k} times the length",
+            "width": f"{kv} is {k} times the length, which is the width",
+            "area": f"the whole product {v}({kv}) is the area; {ask} is one of its factors",
+            "perimeter": f"the perimeter adds all four sides, 2{v} + 2({kv}); this function multiplies two sides",
+        }
+        if ask == kv:
+            why["length"] = f"{v} is the length; {kv} is {k} times the length, which is the width"
+        steps = [f"{v} is the length, so {kv} ({k} times the length) is the width.",
+                 f"{fn}({v}) = {v}({kv}) is length × width, the area.",
+                 f"So {ask} is {roles[key][0].lower() + roles[key][1:]}."]
+    elif mode == "perimeter":
+        setup = f"A rectangle's length is {k} times its width."
+        func, measure, var_is = f"{fn}({v}) = 2{v} + 2({kv})", "perimeter", "width"
+        roles = {
+            "two_long": f"The combined length of the two longer sides, in {u}",
+            "length": f"The length of the rectangle, in {u}",
+            "two_short": f"The combined length of the two shorter sides, in {u}",
+            "perimeter": f"The perimeter of the rectangle, in {u}",
+            "area": f"The area of the rectangle, in {sq}",
+        }
+        ask, key = f"2({kv})", "two_long"
+        why = {
+            "length": f"{kv} is the length; 2({kv}) counts both long sides",
+            "two_short": f"2{v} is the two shorter sides (the widths); 2({kv}) is the two longer sides",
+            "perimeter": f"the perimeter is the whole sum, 2{v} + 2({kv}); 2({kv}) is only part of it",
+            "area": "area multiplies length by width; this function adds sides, so it is the perimeter",
+        }
+        steps = [f"{v} is the width, so {kv} is the length, the longer side.",
+                 f"{fn}({v}) = 2{v} + 2({kv}) adds two widths and two lengths: the perimeter.",
+                 f"So 2({kv}) is the two lengths together: {roles[key][0].lower() + roles[key][1:]}."]
+    else:  # hard: k more than
+        setup = f"A rectangle's length is {k} {u} more than its width."
+        func, measure, var_is = f"{fn}({v}) = {v}({v} + {k})", "area", "width"
+        if rng.random() < 0.5:
+            ask, key = f"{v} + {k}", "length"
+            why = {
+                "width": f"{v} is the width; {v} + {k} is {k} {u} more than the width",
+                "area": f"the whole product {v}({v} + {k}) is the area; {v} + {k} is one of its factors",
+                "perimeter": f"the perimeter adds all four sides, 2{v} + 2({v} + {k}); this function multiplies two "
+                "sides",
+                "length": "",
+            }
+            steps = [f"{v} is the width, and the length is {k} {u} more than the width: {v} + {k}.",
+                     f"{fn}({v}) = {v}({v} + {k}) is width × length, the area.",
+                     f"So {v} + {k} is the length of the rectangle, in {u}."]
+        else:
+            ask, key = str(k), "diff"
+            roles = {
+                "diff": f"The length of the rectangle is {k} {u} greater than its width",
+                "times": f"The length of the rectangle is {k} times its width",
+                "flip": f"The width of the rectangle is {k} {u} greater than its length",
+                "grow": f"The area of the rectangle increases by {k} {sq} for each 1-{u[:-1] if u != 'feet' else 'foot'} "
+                "increase in the width",
+            }
+            why = {
+                "times": f"'{k} times' would be {k}{v}; here {k} is added: {v} + {k}",
+                "flip": f"{v} is the width and {v} + {k} is the length, so the length is the longer side",
+                "grow": f"the area {v}({v} + {k}) = {v}² + {k}{v} is not linear, so it doesn't grow by the same amount "
+                "each time",
+            }
+            steps = [f"{v} is the width, so {v} + {k} is the length: the length is the width plus {k} {u}.",
+                     f"So {k} is how much longer the length is than the width."]
+    stem = (f"{setup} The function {func} gives the {measure} of the rectangle, in {sq if measure == 'area' else u}, "
+            f"where {v} is the {var_is} of the rectangle, in {u}. Which of the following is the best interpretation "
+            f"of {ask} in this context?")
+    pool = [(roles[r] + ("." if not roles[r].endswith(".") else ""), w) for r, w in why.items() if r != key and w]
+    key_text = roles[key] + "."
+    item = _text_item("rectangle_model", NONLIN_FN, level, stem, key_text, steps, pool)
+    item.truth = {"mode": mode, "k": k, "ask": ask, "key": key, "func": func, "v": v}
+    return item
+
+
+EXP_RATES = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 50]
+
+
+def _pow_text(base: Fraction, expo: str) -> str:
+    return f"({mm.dec(base)})^{expo}" if expo == "x" or len(expo) == 1 else f"({mm.dec(base)})^({expo})"
+
+
+def exp_percent(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: 'f(x) = 500(1.1)^(x/3). f(x) increases by p% for every increase of x by 6. What is p?' Easy: exponent
+    x, an increase of 1, so p is read from the base. Medium: exponent x/k, an increase of k (the full rate) or 2k (the
+    rate compounds twice). Hard: exponent kx (the rate compounds k times per unit) or x/k with an increase of 3k."""
+    fn, v, P = rng.choice(["f", "g", "h"]), rng.choice(["x", "t"]), rng.choice(["p", "r", "k"])
+    r = rng.choice(EXP_RATES)
+    a = rng.choice([100, 150, 200, 250, 300, 400, 500, 600, 750, 800, 1200, 1500])
+    if level == "easy":
+        expo, step, times = v, 1, 1
+    elif level == "medium":
+        k = rng.randint(2, 6)
+        m = rng.choice([1, 2])
+        expo, step, times = f"{v}/{k}", k * m, m
+    else:
+        if rng.random() < 0.5:
+            k = rng.choice([2, 3])
+            expo, step, times = f"{k}{v}", 1, k
+        else:
+            k = rng.randint(2, 5)
+            expo, step, times = f"{v}/{k}", rng.choice([2, 3]) * k, None
+            times = step // k
+    if times == 2:  # keep compounded answers readable: 1.3² = 1.69 -> 69
+        r = rng.choice([5, 10, 20, 30, 40, 50])
+    elif times == 3:  # 1.1³ = 1.331 -> 33.1
+        r = rng.choice([10, 20, 50])
+    b = 1 + Fraction(r, 100)
+    factor = b**times
+    ans = (factor - 1) * 100
+    mistakes = [
+        (factor * 100, f"this is the growth factor {mm.dec(factor)} written as a percent; the increase is "
+         f"{mm.dec(factor)} {MINUS} 1 = {mm.dec(factor - 1)}"),
+        (ans / 100, f"this is the increase as a decimal ({mm.dec(factor - 1)}); the question asks for the percent"),
+    ]
+    if times > 1:
+        mistakes.insert(0, (Fraction(r * times), f"this adds {r}% {times} times; percent growth multiplies "
+                            f"({mm.dec(b)}^{times} = {mm.dec(factor)}), so the increases compound"))
+        mistakes.insert(1, (Fraction(r), f"this is the increase for one step of the exponent, not for an increase of "
+                            f"{v} by {step}"))
+    if level == "medium" and times == 1:
+        mistakes.insert(0, (Fraction(r, step), f"this divides {r}% by {step}; with the exponent {expo}, the full {r}% "
+                            f"happens once for every increase of {step}"))
+        mistakes.insert(1, (Fraction(r * step), f"this multiplies {r}% by {step}; {v}/{step} goes up by exactly 1 when "
+                            f"{v} goes up by {step}"))
+    mistakes.append((Fraction(a), f"this is the starting value, {fn}(0), not a percent"))
+    mistakes = [(m, w) for m, w in mistakes if mm.terminating(m) and m != ans]
+    stem = (f"The function {fn} is defined by {fn}({v}) = {num(a)}{_pow_text(b, expo)}. The value of {fn}({v}) "
+            f"increases by {P}% for every increase of {v} by {step}. What is the value of {P}?")
+    if times == 1:
+        steps = [f"When {v} increases by {step}, the exponent {expo} increases by 1, so {fn}({v}) is multiplied by the "
+                 f"base, {mm.dec(b)}."]
+    else:
+        steps = [f"When {v} increases by {step}, the exponent {expo} increases by {times}, so {fn}({v}) is multiplied "
+                 f"by {mm.dec(b)}^{times} = {mm.dec(factor)}."]
+    steps.append(f"Multiplying by {mm.dec(factor)} is an increase of {mm.dec(factor)} {MINUS} 1 = {mm.dec(factor - 1)}, "
+                 f"or {mm.dec(ans)}%. So {P} = {mm.dec(ans)}.")
+    item = _item("exp_percent", NONLIN_FN, level, fmt, stem, ans, steps, mistakes, fractions_ok=True, decimals=True,
+                 spr_decimal=True)
+    item.truth = {"a": a, "b": b, "expo": expo, "step": step}
+    return item
+
+
+def exp_crossings(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: 'y = 2(a/5)^(x − b) − c, where a, b, and c are positive constants such that a > 5 and c > b. How many
+    times does the graph cross the x-axis?' Three unknown letters, two conditions: one letter against a number (it
+    decides the base, growth or decay) and the other two against each other (a distractor: b only slides the graph
+    sideways). Easy: as described, so it crosses once. Medium: the shift can be + c (then never). Hard: the number in
+    front can be negative too. Choices are 0, 1, 2, 3."""
+    a_, b_, c_ = rng.choice([("a", "b", "c"), ("p", "q", "r"), ("h", "j", "k"), ("m", "n", "p")])
+    n = rng.randint(2, 9)
+    K = rng.randint(2, 9)
+    if level == "hard" and rng.random() < 0.5:
+        K = -K
+    up = level != "easy" and rng.random() < 0.5  # + c instead of − c
+    grow = level == "easy" or rng.random() < 0.6  # a > n: base > 1
+    xs = rng.choice([MINUS, "+"])
+    # the letter in the base is compared with the number; the other two are compared with each other
+    cond = f"{a_} {'>' if grow else '<'} {n} and " + rng.choice([f"{c_} > {b_}", f"{b_} > {c_}"])
+    eq = f"y = {K if K > 0 else MINUS + str(-K)}({a_}/{n})^(x {xs} {b_}) {'+' if up else MINUS} {c_}"
+    crosses = 1 if (K > 0) != up else 0
+    sign_word = "positive" if K > 0 else "negative"
+    shift = f"{'up' if up else 'down'} {c_} units"
+    stem = (f"In the given equation, {a_}, {b_}, and {c_} are positive constants such that {cond}. How many times does "
+            "the graph of the given equation in the xy-plane cross the x-axis?")
+    base_word = f"{a_}/{n} > 1, the curve rises" if grow else f"0 < {a_}/{n} < 1, the curve falls"
+    steps = [
+        f"{a_}/{n} is positive, so ({a_}/{n})^(x {xs} {b_}) is always positive, and {K}({a_}/{n})^(x {xs} {b_}) is "
+        f"always {sign_word}. Its graph never touches the x-axis; it gets closer and closer to it on one side.",
+        f"Because {base_word} the whole way, so it can cross any horizontal line at most once. ({b_} only slides the "
+        f"graph left or right, so the condition comparing {b_} and {c_} doesn't change the answer.)",
+        f"The {'+' if up else MINUS} {c_} moves the graph {shift}: the horizontal asymptote becomes y = "
+        f"{'' if up else MINUS}{c_}. "
+        + ("Every y-value is now on the far side of the x-axis, so the graph never crosses it." if not crosses else
+           "The curve now runs from near that line to the other side of the x-axis, so it crosses exactly once."),
+    ]
+    whys = {
+        0: (f"the {MINUS if not up else '+'} {c_} moves the graph across the x-axis; the curve starts near y = "
+            f"{'' if up else MINUS}{c_} and goes to the other side of the axis, so it crosses once") if crosses else "",
+        1: ("" if crosses else f"{K}({a_}/{n})^(…) is always {sign_word}, and {'adding' if up else 'subtracting'} "
+            f"{c_} keeps every y-value {'above' if K > 0 else 'below'} the x-axis, so y is never 0"),
+        2: "an exponential curve only rises or only falls, so it can cross the x-axis at most once",
+        3: f"the three constants don't each add a crossing; {b_} slides the graph sideways and {c_} moves it up or down, and an "
+        "exponential curve crosses a horizontal line at most once",
+    }
+    mistakes = [(str(v_), w) for v_, w in whys.items() if v_ != crosses]
+    if fmt == "spr":
+        item = _item("exp_crossings", NONLIN_FN, level, "spr", stem, crosses, steps,
+                     [(Fraction(int(v_)), w) for v_, w in mistakes], passage=eq, positive_only=False)
+    else:
+        item = _text_item("exp_crossings", NONLIN_FN, level, stem, str(crosses), steps, mistakes, passage=eq,
+                          fixed_choices=["0", "1", "2", "3"])
+    item.truth = {"K": K, "n": n, "up": up, "grow": grow, "letters": (a_, b_, c_), "cond": cond, "xs": xs}
+    return item
+
+
+def integer_pair(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: 'The product of two positive integers is 476. If x is 3 less than 5 times the second integer, what is
+    the value of x?' Work backwards from a relationship. Easy: the quotient (a linear equation) or 'x is 4 more than y'.
+    Medium: the product with 'x is b more/less than a times y'. Hard: 'y is half of 5 more than x', so the relationship
+    has a fraction. Asks for x, the other integer, or the smaller/greater one."""
+    while True:
+        if level == "easy" and rng.random() < 0.5:  # quotient: x / y = Q and x = a·y + b, so a linear equation
+            a, b = rng.randint(2, 6), rng.choice(nz(-9, 15))
+            Q = a + rng.randint(1, 4)
+            if b % (Q - a) or b // (Q - a) <= 1:
+                continue
+            y = b // (Q - a)
+            x = a * y + b
+            kind, given = "quotient", Q
+        elif level == "hard":  # y = (x + b)/2, product P
+            b = rng.choice([v for v in nz(-9, 15) if v % 2])
+            x = rng.choice([v for v in range(3, 40) if (v + b) % 2 == 0 and (v + b) // 2 > 1])
+            y = (x + b) // 2
+            a = None
+            kind, given = "half", x * y
+        else:
+            a = 1 if level == "easy" else rng.randint(2, 6)
+            b = rng.choice(nz(-9, 12)) if a > 1 else rng.randint(2, 9)
+            y = rng.randint(3, 25)
+            x = a * y + b
+            kind, given = "product", x * y
+        if x > 1 and y > 1 and x != y and given < 2000:
+            break
+    rel = {
+        "product": (f"x is {b} more than y" if a == 1 else
+                    f"x is {abs(b)} {'more' if b > 0 else 'less'} than {a} times y"),
+        "quotient": f"x is {abs(b)} {'more' if b > 0 else 'less'} than {a} times y",
+        "half": f"y is half of {abs(b)} {'more' if b > 0 else 'less'} than x",
+    }[kind]
+    first = f"When x is divided by y, the result is {given}" if kind == "quotient" else f"Their product is {given:,}"
+    target = rng.choice(["x", "y", "smaller", "greater"]) if level != "easy" else rng.choice(["x", "y"])
+    ans = {"x": x, "y": y, "smaller": min(x, y), "greater": max(x, y)}[target]
+    other = x + y - ans
+    ask = {"x": "What is the value of x?", "y": "What is the value of y?",
+           "smaller": "What is the smaller of the two integers?", "greater": "What is the greater of the two integers?"}
+    stem = f"Two positive integers, x and y, are related as follows. {first}, and {rel}. {ask[target]}"
+    mistakes = [
+        (Fraction(other), f"this is the other integer; the question asks for {'x' if target == 'x' else 'y' if target == 'y' else 'the ' + target + ' one'}"),
+        (Fraction(x + y), "this is the sum of the two integers"),
+    ]
+    if kind == "half":
+        mistakes.append((Fraction(x + b), f"this is {abs(b)} {'more' if b > 0 else 'less'} than x, before halving"))
+        mistakes.append((Fraction(2 * x), "this doubles x instead of finding half"))
+    else:
+        mistakes.append((Fraction(a * y), f"this is {a} times y without the {'+' if b > 0 else MINUS} {abs(b)}"))
+        mistakes.append((Fraction(a * y - b), f"this {'subtracts' if b > 0 else 'adds'} {abs(b)} instead of "
+                         f"{'adding' if b > 0 else 'subtracting'} it"))
+    if kind == "quotient":
+        steps = [f"Write both facts as equations: x/y = {given} and x = {mm.lin(a, b, 'y')}.",
+                 f"Substitute: ({mm.lin(a, b, 'y')})/y = {given}, so {mm.lin(a, b, 'y')} = {given}y and {b} = "
+                 f"{given - a}y. So y = {y}.",
+                 f"Then x = {a}({y}) {signed(b).strip()} = {x}."]
+    elif kind == "half":
+        quad = [1, b, -2 * given]  # x(x + b)/2 = P  ->  x² + bx − 2P = 0
+        other_root = Fraction(-quad[1], 1) - x
+        steps = [f"Write both facts as equations: xy = {given:,} and y = (x {'+' if b > 0 else MINUS} {abs(b)})/2.",
+                 f"Substitute: x(x {'+' if b > 0 else MINUS} {abs(b)})/2 = {given:,}, so {poly(quad)} = 0.",
+                 f"Solve (Desmos, or factor): x = {x} or x = {num(other_root)}. Only the positive integer works, so "
+                 f"x = {x} and y = ({x} {'+' if b > 0 else MINUS} {abs(b)})/2 = {y}."]
+    else:
+        quad = [a, b, -given]  # (ay + b)y = P
+        other_root = Fraction(-b, a) - y
+        steps = [f"Write both facts as equations: xy = {given:,} and x = {mm.lin(a, b, 'y')}.",
+                 f"Substitute: ({mm.lin(a, b, 'y')})y = {given:,}, so {poly(quad, 'y')} = 0.",
+                 f"Solve (Desmos, or factor): y = {y} or y = {num(other_root)}. Only the positive integer works, so "
+                 f"y = {y} and x = {mm.lin(a, b, 'y').replace('y', f'({y})') if a > 1 else f'{y} + {b}'} = {x}."]
+    steps.append({"x": f"So x = {x}.", "y": f"So y = {y}.", "smaller": f"The smaller integer is {min(x, y)}.",
+                  "greater": f"The greater integer is {max(x, y)}."}[target])
+    item = _item("integer_pair", NONLIN_EQ, level, fmt, stem, ans, steps, mistakes)
+    item.truth = {"x": x, "y": y, "kind": kind}
+    return item
+
+
+def scaled_input(rng: random.Random, level: str, fmt: str) -> MathItem:
+    """Sebastian: a function in x that also has a constant letter, evaluated at inputs like 5n, so everything ends up in
+    terms of n (and parts can cancel). Easy: f(x) = x² + 5n; what is f(3n)? Medium: f(x) = x² − 4n²; f(5n) + f(n) or
+    f(5n) − f(n) (the constant cancels in the difference). Hard: f(x) = x² + 2nx; f(3n)/f(n), where every n cancels and
+    the answer is a number."""
+    fn, n = rng.choice(["f", "g", "h", "p"]), rng.choice(["n", "k", "a", "t"])
+    if level == "easy":
+        while True:
+            c, b = rng.randint(2, 6), rng.choice(nz(-9, 9, -1, 1))
+            key = poly([c * c, b, 0], n)
+            pool = [
+                (poly([c, b, 0], n), f"this squares only the {n}: ({c}{n})² = {c * c}{n}², not {c}{n}²"),
+                (poly([c * c + b, 0], n), f"this forgets to square {n}: ({c}{n})² = {c * c}{n}²"),
+                (poly([c * c, b * c, 0], n), f"this multiplies the {b}{n} by {c} too; only x is replaced by {c}{n}"),
+                (mono(2 * c + b, 1, n), f"this doubles {c}{n} instead of squaring it"),
+            ]
+            pool = [(t, w) for t, w in pool if t != key and t != "0"]
+            if len({t for t, _ in pool}) >= 3:
+                break
+        func = f"{fn}(x) = x²{signed(b)}{n}"
+        ask = f"{fn}({c}{n})"
+        steps = [f"Replace every x with {c}{n}: {ask} = ({c}{n})²{signed(b)}{n}.",
+                 f"({c}{n})² = {c * c}{n}², so {ask} = {key}."]
+        stem = f"The function {fn} is defined by {func}, where {n} is a constant. Which expression is equivalent to {ask}?"
+        item = _text_item("scaled_input", NONLIN_FN, level, stem, key, steps, pool)
+        item.truth = {"func": func, "ask": ask, "n": n}
+        return item
+    if level == "medium":
+        while True:
+            c, d, b = rng.randint(2, 7), rng.randint(1, 5), rng.choice(nz(-9, 9))
+            if c != d and c * c + d * d + 2 * b != 0 and c * c - d * d != 0:
+                break
+        func = f"{fn}(x) = x²{signed(b)}{n}²"
+        def at(m):
+            return f"{fn}({m}{n})" if m != 1 else f"{fn}({n})"
+        if rng.random() < 0.5:
+            ask = f"{at(c)} + {at(d)}"
+            key = mono(c * c + d * d + 2 * b, 2, n)
+            pool = [
+                (mono((c + d) ** 2 + b, 2, n), f"this finds {fn}({c + d}{n}); {at(c)} + {at(d)} is not {fn} of the sum"),
+                (mono(c * c + d * d + b, 2, n), f"this adds the {b}{n}² only once; each function value has its own"),
+                (mono((c + d) ** 2 + 2 * b, 2, n), f"this adds {c}{n} and {d}{n} before squaring"),
+                (mono(c * c + d * d - 2 * b, 2, n), f"this gives the {b}{n}² terms the wrong sign"),
+            ]
+            steps = [f"{at(c)} = ({c}{n})²{signed(b)}{n}² = {mono(c * c + b, 2, n)}.",
+                     f"{at(d)} = ({d if d > 1 else ''}{n})²{signed(b)}{n}² = {mono(d * d + b, 2, n)}.",
+                     f"Add: {key}."]
+        else:
+            ask = f"{at(c)} {MINUS} {at(d)}"
+            key = mono(c * c - d * d, 2, n)
+            pool = [
+                (mono(c * c - d * d + 2 * b, 2, n), f"this doesn't subtract the second {b}{n}²; the {b}{n}² terms cancel"),
+                (mono((c - d) ** 2 + b, 2, n), f"this finds {fn}({c - d}{n}); {at(c)} {MINUS} {at(d)} is not {fn} of the "
+                 "difference"),
+                (mono((c - d) ** 2, 2, n), f"this subtracts {c}{n} and {d}{n} before squaring"),
+                (mono(c * c + d * d, 2, n), "this adds the squares instead of subtracting"),
+            ]
+            steps = [f"{at(c)} = ({c}{n})²{signed(b)}{n}² = {mono(c * c + b, 2, n)}.",
+                     f"{at(d)} = ({d if d > 1 else ''}{n})²{signed(b)}{n}² = {mono(d * d + b, 2, n)}.",
+                     f"Subtract: the {b}{n}² terms cancel, leaving {key}."]
+        stem = f"The function {fn} is defined by {func}, where {n} is a constant. Which expression is equivalent to {ask}?"
+        seen, kept = {key, "0"}, []
+        for t, w in pool:
+            if t not in seen:
+                seen.add(t)
+                kept.append((t, w))
+        if len(kept) < 3:
+            return scaled_input(rng, level, fmt)
+        item = _text_item("scaled_input", NONLIN_FN, level, stem, key, steps, kept)
+        item.truth = {"func": func, "ask": ask, "n": n}
+        return item
+    # hard: a quotient where every n cancels
+    while True:
+        c, d, b = rng.randint(2, 6), rng.randint(1, 4), rng.choice(nz(-6, 8))
+        top, bot = c * c + b * c, d * d + b * d
+        if (c != d and top and bot and d * d + b and Fraction(top, bot) > 0 and Fraction(top, bot).denominator <= 6
+                and Fraction(top, bot) not in (Fraction(c * c, d * d), Fraction(c, d))):
+            break
+    ans = Fraction(top, bot)
+    func = f"{fn}(x) = x²{signed(b)}{n}x"
+    cd = lambda m: f"{fn}({m}{n})" if m != 1 else f"{fn}({n})"  # noqa: E731
+    stem = (f"The function {fn} is defined by {func}, where {n} is a positive constant. What is the value of "
+            f"{cd(c)}/{cd(d)}?")
+    mistakes = [
+        (Fraction(c * c, d * d), f"this uses only the x² term; the {b}{n}x term changes the value too"),
+        (Fraction(c, d), "this divides the inputs instead of the outputs"),
+        (Fraction(c * c + b, d * d + b), f"this forgets that {n}x becomes {n} times the input, so {b}{n}x gives "
+         f"{b * c}{n}², not {b}{n}²"),
+        (Fraction(top, 1), f"this is {cd(c)}/{n}², not divided by {cd(d)}"),
+    ]
+    steps = [f"{cd(c)} = ({c}{n})²{signed(b)}{n}({c}{n}) = {c * c}{n}²{signed(b * c)}{n}² = {mono(top, 2, n)}.",
+             f"{cd(d)} = ({d if d > 1 else ''}{n})²{signed(b)}{n}({d if d > 1 else ''}{n}) = {mono(bot, 2, n)}.",
+             f"Divide: {mono(top, 2, n)}/{mono(bot, 2, n)}. The {n}² cancels, leaving {num(top)}/{num(bot)} = {num(ans)}."]
+    item = _item("scaled_input", NONLIN_FN, level, fmt, stem, ans, steps, mistakes, fractions_ok=True,
+                 positive_only=False)
+    item.truth = {"b": b, "c": c, "d": d}
+    return item
+
+
+# ----------------------------------------------------------------------------- registry
+
+# Sebastian's own types (Dec 2) are live; the deck drafts above are built but wait for his review (not registered).
+FAMILY_LEVELS = {
+    "rectangle_model": LEVELS,
+    "exp_percent": LEVELS,
+    "exp_crossings": LEVELS,
+    "integer_pair": LEVELS,
+    "scaled_input": LEVELS,
+}
+
+FAMILIES = {
+    "rectangle_model": rectangle_model,
+    "exp_percent": exp_percent,
+    "exp_crossings": exp_crossings,
+    "integer_pair": integer_pair,
+    "scaled_input": scaled_input,
+}
+
+DRAFT_FAMILIES = {
+    "poly_subtract": poly_subtract,
+    "factor_patterns": factor_patterns,
+    "solve_formula": solve_formula,
+    "poly_division": poly_division,
+    "quadratic_solve": quadratic_solve,
+    "extraneous": extraneous,
+    "undefined_value": undefined_value,
+    "poly_zeros": poly_zeros,
+    "parabola_vertex": parabola_vertex,
+    "graph_shift": graph_shift,
+}
+
+mm.FAMILIES.update(FAMILIES)
+mm.FAMILY_LEVELS.update(FAMILY_LEVELS)
+mm.DOMAIN_OF.update({s: DOMAIN for s in SKILLS})

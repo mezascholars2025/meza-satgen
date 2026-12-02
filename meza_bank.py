@@ -55,6 +55,8 @@ def skill_families() -> dict[str, list[str]]:
     """Which skill each family belongs to, read from the [Skill: ...] tag of one sample question."""
     out: dict[str, list[str]] = defaultdict(list)
     for fam, make in mm.FAMILIES.items():
+        if fam not in mm.ALGEBRA_FAMILIES:  # other domains (Advanced Math) get their own bank later
+            continue
         item = make(random.Random(0), levels_for(fam)[0], "mcq")
         item.build_choices(random.Random(0), {})
         out[tag(item.to_record(), "Skill")].append(fam)
@@ -175,7 +177,7 @@ def summary(records: list[dict]) -> str:
     for name in ("Skill", "Difficulty"):
         counts = Counter(tag(r, name) for r in records)
         lines.append(f"{name}: " + ", ".join(f"{k} {v}" for k, v in counts.most_common()))
-    lines.append(f"Types: {len({r['family'] for r in records})} of {len(mm.FAMILIES)}")
+    lines.append(f"Types: {len({r['family'] for r in records})} of {len(mm.ALGEBRA_FAMILIES)}")
     lines.append("Formats: " + ", ".join(f"{k} {v}" for k, v in Counter(r["format"] for r in records).items()))
     lines.append("Keys: " + ", ".join(f"{k} {v}" for k, v in sorted(Counter(r["answer"] for r in records if r["format"] == "mcq").items())))
     return "\n".join(lines)

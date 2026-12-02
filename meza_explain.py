@@ -360,6 +360,31 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "hard": "Read each boundary's slope and y-intercept, then match solid or dashed (≤/≥ or </>) and the side that "
         "is shaded (above: greater; below: less).",
     },
+    # --- Advanced Math (meza_advmath.py)
+    "rectangle_model": {
+        "easy": "Name each part of the function. The variable is one side; a number times it is the other side (when "
+        "one side is that many times the other). Their product is the area.",
+        "medium": "Name each part of the function. Read which side the variable stands for, then what multiplying it "
+        "gives; a sum of sides is a perimeter, and 2 times a side counts that side twice.",
+        "hard": "The variable is the width, so 'the width plus a number' is the length. A number added to a side means "
+        "'that many units more,' not 'that many times.'",
+    },
+    "exp_percent": "In a(b)^x, b is the growth factor: each time the exponent goes up by 1, the value is multiplied "
+    "by b, an increase of (b − 1) × 100 percent. Find how much the exponent goes up, then multiply by b that many "
+    "times.",
+    "exp_crossings": "a(b)^x with a > 0 and b > 0 is always positive and only rises (b > 1) or only falls (b < 1). A "
+    "number added or subtracted outside moves the whole curve up or down, so it crosses the x-axis once if the shift "
+    "moves it across, and never if the shift moves it away.",
+    "integer_pair": "Turn each sentence into an equation, substitute the relationship into the other equation, and "
+    "solve. With a product you get a quadratic: keep the solution that is a positive integer, then answer exactly what "
+    "the question asks for.",
+    "scaled_input": {
+        "easy": "Replace every x with the input in parentheses, then simplify. The constant letter stays as it is.",
+        "medium": "Find each function value separately (replace x with the input), then add or subtract. f(a) + f(b) "
+        "is not f(a + b).",
+        "hard": "Find each function value in terms of the constant, then divide. When every term has the same power of "
+        "the constant, it cancels and leaves a number.",
+    },
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -441,6 +466,14 @@ TIPS: dict[str, str | dict[str, str]] = {
     "line_two_points": "Subtract in the same order in the top and the bottom.",
     "parallel_lines": "Parallel means the same slope; perpendicular means the negative reciprocal slope.",
     "ineq_system_graph": "Test the point in both inequalities.",
+    "rectangle_model": "Label each piece on the problem: write 'width' under the variable and 'length' under the "
+    "other factor before reading the choices.",
+    "exp_percent": "Plug in: compare f at two inputs that differ by the given amount (f(6) ÷ f(0) in Desmos) and "
+    "subtract 1.",
+    "exp_crossings": "Pick numbers that fit the conditions (like a = 10, b = 1, c = 3), graph it in Desmos, and count.",
+    "integer_pair": "Desmos: graph xy = the product and the relationship as a line, and read the point where both are "
+    "positive.",
+    "scaled_input": "Check with a number: let the constant be 1, work out each side, and compare with the choices.",
 }
 
 
@@ -460,7 +493,7 @@ def goal(stem: str) -> str:
         single = re.findall(r"(?<![A-Za-z])([a-z])(?![A-Za-z(])", target)
         note = f" (not just {single[0]})" if not var and len(set(single)) == 1 else ""
         return f"Find the value of {target}{note}."
-    m = re.search(r"what is the (.+?)\?", stem, re.I)
+    m = re.search(r"what (?:is|are) the (.+?)\?", stem, re.I)
     if m:
         return f"Find the {m.group(1).strip()}."
     m = re.search(r"what value of ([a-z]) (.+?)\?", stem, re.I)
@@ -505,7 +538,7 @@ def _sentence(why: str) -> str:
 
 def build(item, show_value) -> str:
     """The full explanation for a MathItem. show_value formats a numeric value the way the question shows it."""
-    lines = [f"[Domain: Algebra] [Skill: {item.skill}] [Difficulty: {item.level.title()}] [Subject: Math]"]
+    lines = [f"[Domain: {item.domain}] [Skill: {item.skill}] [Difficulty: {item.level.title()}] [Subject: Math]"]
     g = goal(item.stem)
     if g:
         lines.append(f"Goal: {g}")

@@ -11,7 +11,7 @@ def test_bank_is_spread_evenly():
     assert len(recs) == 100
     skills = Counter(mb.tag(r, "Skill") for r in recs)
     assert set(skills) == set(mb.SKILLS) and set(skills.values()) == {20}
-    assert {r["family"] for r in recs} == set(mm.FAMILIES)  # every question type
+    assert {r["family"] for r in recs} == set(mm.ALGEBRA_FAMILIES)  # every Algebra question type
     levels = Counter(mb.tag(r, "Difficulty").lower() for r in recs)
     for lv, share in mb.LEVEL_SHARE.items():
         assert abs(levels[lv] - 100 * share) <= 6, levels

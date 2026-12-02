@@ -80,7 +80,9 @@ def test_bad_rewording_keeps_the_template(bad):
 
 
 def test_blind_solver_must_agree():
-    item = next(make(f, lv, 5) for f, lv in CASES if make(f, lv, 5).fmt == "mcq" and rw.Reworder(None).wants(make(f, lv, 5)))
+    item = next(
+        make(f, lv, 5) for f, lv in CASES if make(f, lv, 5).fmt == "mcq" and rw.Reworder(None).wants(make(f, lv, 5))
+    )
     wrong = "A" if item.key != "A" else "B"
     stem = item.stem
     assert not rw.Reworder(good_writer, solver=lambda p: json.dumps({"answer": wrong})).tell(item)
