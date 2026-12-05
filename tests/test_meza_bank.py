@@ -51,3 +51,38 @@ def test_advanced_math_bank():
             assert set(r["choices"]) == {"A", "B", "C", "D"} and r["answer"] in r["choices"]
         else:
             assert r["choices"] == {} and r["answer"]
+
+
+def test_psda_bank():
+    """Problem-Solving and Data Analysis (Gabriel, Dec 5): skills sized by their number of question types, every type
+    about equally often, each type's own grid-in share (Skill 7 is multiple choice only)."""
+    import meza_psda as P
+
+    recs = mb.build(500, seed=5, bank="psda")
+    skills = Counter(mb.tag(r, "Skill") for r in recs)
+    assert [skills[s] for s in mb.PSDA_SKILLS] == [136, 91, 68, 80, 46, 45, 34]
+    fams = Counter(r["family"] for r in recs)
+    assert set(fams) == set(P.FAMILIES) and max(fams.values()) - min(fams.values()) <= 1
+    assert not set(mb.bank_families("psda")) & (set(mm.ALGEBRA_FAMILIES) | set(mb.bank_families("advanced-math")))
+    assert len({mb.fingerprint(r) for r in recs}) == 500
+    assert recs[0]["id"] == "psda-001" and recs[-1]["id"] == "psda-500"
+    levels = Counter(mb.tag(r, "Difficulty").lower() for r in recs)
+    for lv, share in mb.LEVEL_SHARE.items():
+        assert abs(levels[lv] - 500 * share) <= 10, levels
+    assert 0.15 < Counter(r["format"] for r in recs)["spr"] / 500 < 0.35
+    for r in recs:
+        assert mb.tag(r, "Domain") == P.DOMAIN
+        if r["format"] == "mcq":
+            assert set(r["choices"]) == {"A", "B", "C", "D"} and r["answer"] in r["choices"]
+        else:
+            assert r["choices"] == {} and r["answer"] and len(str(r["answer"])) <= 5
+            assert r["family"] not in P.CLAIM_FAMILIES
+
+
+def test_psda_bank_file_matches_the_builder():
+    """banks/psda.json is what `meza_bank.py psda --count 500 --seed 2026` builds."""
+    import json
+    from pathlib import Path
+
+    saved = json.loads((Path(__file__).resolve().parent.parent / "banks" / "psda.json").read_text(encoding="utf-8"))
+    assert mb.build(500, seed=2026, bank="psda") == saved

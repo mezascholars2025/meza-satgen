@@ -10,8 +10,9 @@ Update it in the same pull request whenever you add a rule or change how somethi
   key hidden, confirms any key change, and removes near-duplicates. **Don't edit `src/satgen/`.** Pull upstream
   fixes with `git fetch upstream && git merge upstream/main`.
 - Everything Meza-specific lives in the `meza_*` files, `data/meza_vocab_bank.json`, and `tests/test_meza_quality.py`.
-- Scope right now: **Reading and Writing**, and **Math: Algebra** (`meza_math.py`, Nov 25) and **Advanced Math**
-  (`meza_advmath.py`, Dec 2).
+- Scope right now: **Reading and Writing**, and **Math: Algebra** (`meza_math.py`, Nov 25), **Advanced Math**
+  (`meza_advmath.py`, Dec 2), and **Problem-Solving and Data Analysis** (`meza_psda.py`, Dec 4-5). Geometry and
+  Trigonometry has not been started.
 
 | File | What it does |
 |---|---|
@@ -21,6 +22,7 @@ Update it in the same pull request whenever you add a rule or change how somethi
 | `meza_context.txt` | The item-writing rulebook the writer model follows. |
 | `meza_export.py` | Builds `review.html` and `questions.csv` for human review. |
 | `meza_math.py` | Math questions built in code: numbers, answer, and wrong choices are computed, so every key is right. `python meza_math.py run --count 12` writes `runs/math-<date_time>/` with review.html and makes no API calls (template stories); `--ai-stories` lets the writer model word the word problems (uses credits); `--families linear_rate`. See "Math" below. |
+| `meza_psda.py` | Problem-Solving and Data Analysis, built in code like Algebra: all seven skills (44 question families, each with versions per level), charts and tables drawn in code. `python meza_math.py run --domain psda --count 24`. See "Problem-Solving and Data Analysis" below. |
 | `meza_bank.py` | Builds a fixed question bank for the portal. `python meza_bank.py algebra --count 100 --seed 2026 --out runs/algebra-bank` = 100 Algebra questions, 20 per skill, every type, no API calls. Upload its `questions.json` on the portal's Practice page. See "Question banks" below. |
 | `meza_explain.py` | Math explanations built by code from a template per question type: Goal (the golden rule), Key idea, numbered steps, Answer, why each wrong choice is wrong (grid-ins: common wrong answers), Tip. Written once; every question fills in its own numbers, so no AI or API credits are needed. See "Explanations" below. |
 | `meza_reword.py` | AI rewording for word problems built from templates (the families without a `story` plan): only the setup is reworded, equations/functions/variables are locked behind markers, every number must stay in order, a blind solver must agree, else the template wording stays. Used by `meza_bank.py --ai-stories`. |
@@ -424,6 +426,50 @@ material and was not used (source rule).
   three-letter spread test (`TWO_LETTER_FAMILIES`).
 - Review rounds 1-5 were published as artifacts for Sebastian; he approved the direction ("look great").
 
+## Problem-Solving and Data Analysis (Gabriel, Dec 4-5)
+
+Same method as Algebra and Advanced Math: Gabriel (Meza) wrote notes for each skill (question types, what changes from
+easy to hard, the mistakes behind the wrong answers, whether a type is multiple choice or grid-in), Claude built each
+type in code with a computed key and wrong choices from named mistakes, and every skill went through a review round
+(published as an artifact) before the next one started. Source: the notes are Meza's own, written from Meza's own
+questions and from memory (source rule). Everything lives in `meza_psda.py`, which registers into `meza_math`
+(`FAMILIES`, `FAMILY_LEVELS`, `DOMAIN_OF`, `GRID_IN_WEIGHT`); `tests/test_meza_psda.py` re-solves every version
+independently (it reads back the drawn charts and the Markdown tables).
+
+- **Families have versions.** A family covers one type of question and picks a version per question
+  (`VARIANTS[family][level] = [(version, weight, chance it is a grid-in)]`), so each level gets the mix and grid-in
+  share the notes describe; `item.variant` names the version, and `meza_explain` can pick a Key idea or Tip per version
+  (`"medium:range"` before `"medium"` before `"all"`).
+- **1. Ratios, rates, proportional relationships, and units (12 families):** unit_convert, rate_problems,
+  letter_rates, multi_step_rate, compare_multipliers, density_area, mass_density, simplest_ratio, equivalent_ratio,
+  ratio_equations, scale_shapes, keep_ratio (17 types from the notes; the notes' "estimate from a random sample" type
+  moved to Skill 6).
+- **2. Percentages (8):** percent_part_whole, percent_change, percent_multiplier, percent_original, two_changes,
+  percent_of_percent, chained_percent, scale_percent. Percent answers show as choices like 35%; a grid-in asks for p in
+  p%.
+- **3. One-variable data (6):** read_charts, center_measures, box_grouped, data_change, compare_sets, mean_totals.
+- **4. Two-variable data (7):** read_xy, fit_predict, fit_slope, best_model, lin_vs_exp, model_change, doubling. Graphs
+  and scatterplots are drawn in code; a drawn line of best fit is the exact least-squares line of the plotted points.
+  After the first review Gabriel asked for harder medium and hard questions (done); date questions stay inside one
+  month, so no question depends on knowing how many days a month has; repeated doubling is its own type.
+- **5. Probability and conditional probability (4):** prob_counts, table_prob, cond_prob, prob_backward. Probabilities
+  are fractions in simplest form (decimals when the question uses them); a probability choice is never 1 or more;
+  grid-ins say "Enter your answer as a fraction or a decimal, not as a percent." The hard "A or B" question uses a row
+  or a column and counts the overlap once.
+- **6. Inference from sample statistics and margin of error (4):** sample_estimate, moe_conclusion, plausible_range,
+  sample_size_moe. Estimates are always called a "best estimate." The hard "without" version follows Gabriel's orchard
+  example: one representative group gives a rounded percent, the student recovers the whole count (14.6% of 48 is 7
+  trees), and the question asks about the group without the trait. Percent margins of error match the sample size
+  (`pct_moe`: about 98/√n, to the nearest half), so a sample of 600 never comes with a 2% margin.
+- **7. Evaluating statistical claims (3, multiple choice only):** apply_group, sample_guarantee, biased_sample. In
+  "must be true" questions, a statement that must be true either describes the sample itself or uses "best estimate";
+  every other statement claims something exact beyond the sample (the population, another sample, another place).
+  About 60% of the I/II and I/II/III questions have no true statement; "Neither I nor II" and "None" are always choice
+  D (Gabriel's call), and the hard choices always include the one correct "X only." Cause and effect needs random
+  assignment; without it, only a relationship.
+- Review rounds: `runs/psda-review-1`, `pct-review-1`, `one-review-1`, `two-review-1`/`-2`, `prob-review-1`,
+  `inf-review-1`, `claim-review-1` (local only; `runs/` is not tracked). Gabriel approved every skill.
+
 ## Question banks for the portal (Sebastian, Nov 29)
 
 Students practice from a fixed bank in the portal (Practice > Algebra), not from questions generated on the spot:
@@ -460,6 +506,12 @@ construction" until their banks exist.
   works the same way as for Algebra). Tracked in `banks/advanced-math.json`; the portal ships the whole file as its
   built-in Advanced Math bank, and its drills deal it into about 47 timed drills (`advmath-*` slugs in the portal's
   `src/lib/drills.ts`).
+- **Problem-Solving and Data Analysis bank (Gabriel, Dec 5).** `python meza_bank.py psda --count 500 --seed 2026 --out
+  runs/psda-bank`: 500 questions, ids psda-001 to psda-500. Each skill's share follows its number of question types
+  (136 / 91 / 68 / 80 / 46 / 45 / 34), so each of the 44 types gets 11-12 questions; 30/40/30 difficulty; each type
+  keeps its own grid-in share from the notes (about 25% overall; Skill 7 has none). Template wording, no API calls.
+  Tracked in `banks/psda.json`; a test rebuilds it and compares. The portal ships it as a built-in bank (see the
+  portal's pull request).
 - `tests/test_meza_bank.py` checks the spread, the ids, and that every question can be graded by code.
 - **Explanations (Sebastian, Nov 29).** He wanted detailed explanations of why the right answer is right and why each
   wrong answer is wrong, written once with AI and then filled in by code so the bank never depends on AI. →
@@ -523,9 +575,9 @@ Audit decisions (Nov 24):
 
 - Math: the portal shows graphs from the `figure` SVG (as an image) and tables from markdown, so no extra work is needed
   there for new families that use either.
-- Math: the rest of Algebra from his deck (absolute value, function notation and composite functions), then the
-  other math domains. He describes question types; Claude builds them in code and tests offline
-  (no API batches).
+- Math: the rest of Algebra from his deck (absolute value, function notation and composite functions), then Geometry
+  and Trigonometry, the last math domain. Someone describes question types; Claude builds them in code and tests
+  offline (no API batches).
 
 - **Trap labels (proposed, not built):** a Words in Context trap list (most common meaning, other real meaning,
   wrong connotation, wrong degree, reversal, borrowed from elsewhere in the passage, grammatical but imprecise);
