@@ -196,12 +196,20 @@ Each rule below came from auditing output or from Sebastian's review rounds agai
   meaning families in `data/meza_transitions.json` (contrast, concession, replacement, cause, expected, purpose,
   addition, similarity, example, specification, clarification, emphasis, earlier, later, simultaneous, sudden,
   final step, summary, good turn, bad turn, unexpected), with common transitions Claude added marked "added".
-  Some families sit so close that both could fit the same blank (however / nevertheless, consequently / not
-  surprisingly, furthermore / likewise, specifically / namely ...); those are listed in `close_pairs`. → the
-  rulebook lists the bank; lint fails two choices from one family, a wrong choice from a family close to the key's,
-  a conjunction as a choice (but, although, yet, and, so: they make it a grammar question; "although" makes a
-  fragment), and "though" at the start of a sentence (mid-sentence only); it warns about a word outside the bank.
-  Still to come from Sebastian's notes: question versions, what changes from easy to hard, and the traps.
+  Conjunctions are never choices (but, although, yet, and, so: they make it a grammar question; "although" makes a
+  fragment).
+- **Transitions: spots, difficulty, and near misses (Sebastian, Dec 11).** The blank can start a sentence, follow a
+  semicolon, sit mid-clause (", ______,"), or end a sentence (his ice cream example: "..., though." / "..., however.").
+  Hard items are hard because several choices point in the same general direction and one just fits better (in
+  addition vs. for example: another point or an instance of this one? similarly vs. in addition: two goals each, or
+  one more detail?), and because the passage is denser (higher-level, dashes and colons, complex ideas); traps avoid
+  polar opposites. → families close enough to be near misses are listed in `close_pairs`; code plans each item
+  (`trn_assignment`): the spot by level, the key's family by weight (contrast and cause most), and the four exact
+  words, with 0 / 1 / 2 near misses at easy / medium / hard and every word able to sit in that spot (`positions` in
+  the JSON; e.g. "still" can't go mid-clause, "though" can't start a sentence). Lint fails two choices from one
+  family, more near misses than the level allows, a word that can't sit in the blank's spot (a grammar giveaway), and
+  a conjunction; it warns when a medium or hard item has no near miss. The generator rejects drafts that change the
+  planned words or spot.
 
 ## Math (Sebastian, Nov 25)
 

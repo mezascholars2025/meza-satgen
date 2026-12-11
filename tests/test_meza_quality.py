@@ -83,8 +83,8 @@ def test_lint_rules():
         "the second trial, which used a finer powder, produced one within minutes."
     )
     assert not lint(
-        "transitions", tp, tstem, {"A": "However", "B": "Nevertheless", "C": "For example", "D": "Therefore"}, "A", EXPL
-    ).ok
+        "transitions_easy", tp, tstem, {"A": "However", "B": "Nevertheless", "C": "For example", "D": "Therefore"}, "A",
+        EXPL).ok
     assert lint(
         "transitions", tp, tstem, {"A": "However", "B": "Similarly", "C": "For example", "D": "Therefore"}, "A", EXPL
     ).ok
@@ -1054,23 +1054,50 @@ def test_transition_close_families_and_conjunctions():
     tp = ("The small town museum expected only a few hundred visitors for the opening of its new wing in early "
           "spring. ______, more than four thousand people came on the first day.")
     ok = {"A": "Surprisingly", "B": "Similarly", "C": "For example", "D": "Previously"}
-    assert lint("transitions", tp, tstem, ok, "A", EXPL).ok
-    # "Unexpected" key with a contrast choice: both could fit.
+    assert lint("transitions_easy", tp, tstem, ok, "A", EXPL).ok
+    # Easy items: no near misses. "Unexpected" key with a contrast choice could both fit.
     close = {"A": "Surprisingly", "B": "However", "C": "For example", "D": "Previously"}
-    assert not lint("transitions", tp, tstem, close, "A", EXPL).ok
-    # Cause key with "not surprisingly" (expected result) as a wrong choice.
+    assert not lint("transitions_easy", tp, tstem, close, "A", EXPL).ok
+    assert lint("transitions_medium", tp, tstem, close, "A", EXPL).ok  # medium: exactly one near miss is the point
+    two = {"A": "Surprisingly", "B": "However", "C": "Nevertheless", "D": "Previously"}
+    assert not lint("transitions_medium", tp, tstem, two, "A", EXPL).ok
+    assert lint("transitions_hard", tp, tstem, two, "A", EXPL).ok  # hard: two choices in the same direction
     tp2 = ("Heavy rain fell for six straight days in the narrow farming valley last April. ______, the river rose "
            "above its banks and flooded two roads by the end of the week.")
-    assert not lint("transitions", tp2, tstem,
+    assert not lint("transitions_easy", tp2, tstem,
                     {"A": "Consequently", "B": "Not surprisingly", "C": "Previously", "D": "Specifically"}, "A", EXPL).ok
-    assert lint("transitions", tp2, tstem,
+    assert lint("transitions_easy", tp2, tstem,
                 {"A": "Consequently", "B": "Similarly", "C": "Previously", "D": "Specifically"}, "A", EXPL).ok
     # Conjunctions are not allowed as choices.
-    assert not lint("transitions", tp2, tstem,
+    assert not lint("transitions_easy", tp2, tstem,
                     {"A": "Consequently", "B": "Although", "C": "Previously", "D": "Specifically"}, "A", EXPL).ok
     # "though" cannot start a sentence.
-    assert not lint("transitions", tp2, tstem,
+    assert not lint("transitions_easy", tp2, tstem,
                     {"A": "Consequently", "B": "Though", "C": "Previously", "D": "Specifically"}, "A", EXPL).ok
+
+
+def test_transition_positions():
+    from meza_quality import transition_position
+    tstem = "Which choice completes the text with the most logical transition?"
+    end = ("Marcus and his sister walked twenty minutes to the new ice cream shop on Elm Street after school. The shop "
+           "had sold out of his favorite flavor, mint chip, ______.")
+    mid = ("The first bridge design relied on heavy steel beams that would have taken years to ship to the island. The "
+           "second design, ______, used local stone and could be finished in a single season.")
+    semi = ("The first bridge design relied on heavy steel beams that would have taken years to ship to the island; "
+            "______, the second design used local stone and could be finished in a single season.")
+    assert transition_position(end) == "end"
+    assert transition_position(mid) == "mid"
+    assert transition_position(semi) == "semicolon"
+    assert lint("transitions_easy", end, tstem,
+                {"A": "Though", "B": "For example", "C": "As a result", "D": "In addition"}, "A", EXPL).ok
+    # "previously" cannot close a sentence, so it would be a grammar giveaway.
+    assert not lint("transitions_easy", end, tstem,
+                    {"A": "Though", "B": "For example", "C": "As a result", "D": "Previously"}, "A", EXPL).ok
+    assert lint("transitions_easy", mid, tstem,
+                {"A": "By contrast", "B": "For example", "C": "As a result", "D": "Meanwhile"}, "A", EXPL).ok
+    # "still" cannot sit inside a clause.
+    assert not lint("transitions_easy", mid, tstem,
+                    {"A": "By contrast", "B": "Still", "C": "As a result", "D": "Meanwhile"}, "A", EXPL).ok
 
 
 def test_context_lists_every_bank_word():
@@ -1080,3 +1107,17 @@ def test_context_lists_every_bank_word():
     section = ctx[ctx.index("\ntransitions\n"):ctx.index("\nrhetorical_synthesis\n")]
     for w in TRANSITION_FAMILY:
         assert w in section, w
+
+
+def test_transition_plan_fits_every_level_and_spot():
+    from meza_quality import CLOSE_FAMILIES, TRANSITION_FAMILY, transition_fits
+    from meza_satgen import TRN_NEAR_MISSES, trn_assignment
+    for level in ("easy", "medium", "hard"):
+        for i in range(150):
+            a = trn_assignment(level, 2026, i)
+            words = [a["key"]] + [w for w, _ in a["near"] + a["far"]]
+            fams = [TRANSITION_FAMILY[w] for w in words]
+            assert len(set(fams)) == 4
+            assert all(transition_fits(w, a["position"]) for w in words)
+            near = [f for f in fams[1:] if frozenset((fams[0], f)) in CLOSE_FAMILIES]
+            assert len(near) == TRN_NEAR_MISSES[level], (level, a)

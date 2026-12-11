@@ -119,6 +119,27 @@ TRANSITIONS = json.loads((Path(__file__).parent / "data" / "meza_transitions.jso
 TRANSITION_GROUPS = {name: f["words"] for name, f in TRANSITIONS["families"].items()}
 TRANSITION_FAMILY = {w: name for name, ws in TRANSITION_GROUPS.items() for w in ws}
 CLOSE_FAMILIES = {frozenset(p) for p in TRANSITIONS["close_pairs"]}
+# Near-miss wrong choices (families close to the key's) by level: (fewest, most). Sebastian, Dec 11.
+TRANSITION_NEAR_MISS = {"easy": (0, 0), "medium": (1, 1), "hard": (1, 2)}
+
+
+def transition_position(passage: str) -> str:
+    """Where the transition blank sits: start, semicolon, mid, or end."""
+    b = re.escape(BLANK)
+    if re.search(r";\s*" + b, passage):
+        return "semicolon"
+    if re.search(r",\s*" + b + r"\s*[.?!]", passage):
+        return "end"
+    if re.search(r",\s*" + b + r"\s*,", passage) and not re.search(r"(^|[.?!][\"”]?\s+)" + b, passage):
+        return "mid"
+    return "start"
+
+
+def transition_fits(word: str, position: str) -> bool:
+    pos = TRANSITIONS["positions"]
+    if position in ("start", "semicolon"):
+        return word not in pos["start_never"]
+    return word in pos[position]
 STOP = set("""a an the and or but of to in on for with by from as at is are was were be been being that this
 these those it its their they them he she his her which who whom what when where while than then into
 about over under not no can could would should may might will has have had do does did such also more
@@ -509,12 +530,17 @@ def lint(qtype: str, passage: str, stem: str, choices: dict[str, str], answer: s
             r.fails.append("Boundaries choices must use the same words and differ only in punctuation.")
     if t == "transitions":
         fam = {}
+        position = transition_position(passage)
         for letter, v in choices.items():
             w = norm(v).lower().rstrip(",").strip()
             if w in TRANSITIONS["excluded"]:
                 r.fails.append(f'Choice {letter} ("{v}") is not allowed: {TRANSITIONS["excluded"][w]}.')
-            elif w in TRANSITION_FAMILY:
+                continue
+            if w in TRANSITION_FAMILY:
                 fam[letter] = TRANSITION_FAMILY[w]
+                if not transition_fits(w, position):
+                    r.fails.append(f'Choice {letter} ("{v}") cannot sit in this spot (the blank is {position}), so '
+                                   f"a student could reject it on grammar alone. Every choice must fit the spot.")
             else:
                 r.warns.append(f'Choice {letter} ("{v}") is not in the transition word bank '
                                f"(data/meza_transitions.json); add it to a family or pick a listed word.")
@@ -524,15 +550,15 @@ def lint(qtype: str, passage: str, stem: str, choices: dict[str, str], answer: s
             r.fails.append(f"Two choices come from the same transition family ({', '.join(sorted(dup))}), so both "
                            f"could fit. Use four different families.")
         kf = fam.get(answer)
-        close = sorted({g for k, g in fam.items() if k != answer and kf and frozenset((kf, g)) in CLOSE_FAMILIES})
-        if close:
-            r.fails.append(f"A wrong choice comes from a family too close to the key's ({kf} vs. "
-                           f"{', '.join(close)}), so it could also fit. Pick wrong choices whose relationship "
-                           f"clearly does not fit.")
-        starts = re.search(r"(^|[.?!]\s+)" + re.escape(BLANK), passage)
-        for letter, v in choices.items():
-            if norm(v).lower().rstrip(",").strip() in TRANSITIONS["mid_sentence_only"] and starts:
-                r.fails.append(f'Choice {letter} ("{v}") only works mid-sentence, but the blank starts a sentence.')
+        near = sorted({g for k, g in fam.items() if k != answer and kf and frozenset((kf, g)) in CLOSE_FAMILIES})
+        lo, hi = TRANSITION_NEAR_MISS.get(level, TRANSITION_NEAR_MISS["medium"])
+        if len(near) > hi:
+            r.fails.append(f"{len(near)} wrong choices come from families close to the key's ({kf} vs. "
+                           f"{', '.join(near)}); {level or 'medium'} items allow at most {hi}, because each one "
+                           f"could also fit.")
+        elif kf and len(near) < lo:
+            r.warns.append(f"No wrong choice is a near miss for the key's family ({kf}); {level} items should have "
+                           f"at least {lo} choice pointing in the same general direction.")
 
     # --- content rules ---
     low = text.lower()

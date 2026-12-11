@@ -37,6 +37,7 @@ from pathlib import Path
 
 from meza_quality import (PROBE_TYPES, base_type, describe, difficulty_of, features, lint, probe_feedback,
                           probe_votes, rhythm_check, vocab_used)
+from meza_quality import CLOSE_FAMILIES, TRANSITIONS, transition_fits, transition_position
 from meza_quality import FOCUS_CRITIC_PROMPT, FOCUS_CRITIC_SYSTEM, fingerprint, focus_problems
 from meza_quality import (TRAP_CRITIC_PROMPT, TRAP_CRITIC_SYSTEM, TSP_BANDS, TSP_TRAPS, TSP_TYPES, TSP_VERBS,
                           lead_verb, trap_critic_problems, trap_label_problems)
@@ -381,6 +382,95 @@ def coe_line(a: dict) -> str:
         desc = (f"the invented work is a {a['genre']}; mix quotation lengths from a short line to about 40 words, "
                 f"and end the text with a colon and the blank")
     return COE_LINE.format(desc=desc)
+
+
+# Transitions (Sebastian, Dec 11). Code picks the spot, the four words, and which wrong choices are near misses
+# (a family close to the key's): easy none, medium one, hard two. Hard passages are denser.
+TRN_POSITION_WEIGHTS = {
+    "easy": {"start": 7, "semicolon": 1, "mid": 1, "end": 1},
+    "medium": {"start": 5, "semicolon": 2, "mid": 2, "end": 1},
+    "hard": {"start": 4, "semicolon": 2, "mid": 3, "end": 1},
+}
+TRN_NEAR_MISSES = {"easy": 0, "medium": 1, "hard": 2}
+# How often each family is the correct answer: the workhorse relationships most, tone and time words least.
+TRN_KEY_WEIGHTS = {
+    "contrast": 5, "cause": 5, "concession": 3, "addition": 3, "example": 3, "similarity": 2, "specification": 2,
+    "replacement": 2, "clarification": 1, "emphasis": 1, "purpose": 1, "expected": 1, "unexpected": 1,
+    "earlier": 1, "later": 1, "final_step": 1, "summary": 1, "simultaneous": 1, "sudden": 0.5, "good_turn": 0.5,
+    "bad_turn": 0.5,
+}
+TRN_POSITIONS = {
+    "start": "at the start of a sentence, followed by a comma (\"... . ______, the ...\")",
+    "semicolon": "right after a semicolon joining two sentences, followed by a comma (\"...; ______, the ...\")",
+    "mid": "inside a clause, set off by commas (\"The second design, ______, used ...\")",
+    "end": "at the end of a sentence, after a comma (\"... his favorite flavor, ______.\")",
+}
+TRN_LEVEL = {
+    "easy": "Easy: plain, everyday sentences; the relationship is clear on a first read.",
+    "medium": "Medium: an academic topic; the relationship takes a moment of thought.",
+    "hard": ("Hard: a dense, higher-level passage (formal vocabulary, longer sentences, and a dash, colon, or "
+             "parenthetical where it reads naturally); the ideas are complex enough that the student must work out "
+             "how they relate before choosing."),
+}
+TRN_LINE = (
+    "\nREQUIRED TRANSITION PLAN FOR THIS ITEM:"
+    "\n- The blank sits {position}."
+    "\n- The correct answer is \"{key}\" ({key_family}: {key_meaning})."
+    "\n- The wrong choices are exactly: {wrong}. Write the choices capitalized only if the blank starts a sentence."
+    "{near}"
+    "\n- {level}"
+    "\n- In the explanation, say why each wrong choice does not fit, naming the relationship it would signal."
+)
+
+
+def norm_choice(v: str) -> str:
+    return " ".join(v.lower().strip().rstrip(",").split())
+
+
+def trn_assignment(level: str, seed: int, index: int) -> dict:
+    """Position, key, and wrong choices for one transitions item. Seeded per item."""
+    rng = random.Random(f"trn:{seed}:{index}")
+    fams = TRANSITIONS["families"]
+    weights = TRN_POSITION_WEIGHTS[level]
+    position = rng.choices(list(weights), weights=list(weights.values()))[0]
+    near_n = TRN_NEAR_MISSES[level]
+
+    def usable(f):
+        return [w for w in fams[f]["words"] if transition_fits(w, position)]
+
+    def close(a, b):
+        return frozenset((a, b)) in CLOSE_FAMILIES
+
+    for _ in range(200):
+        options = [f for f in fams if usable(f)]
+        key_f = rng.choices(options, weights=[TRN_KEY_WEIGHTS.get(f, 1) for f in options])[0]
+        near_pool = [f for f in fams if f != key_f and close(key_f, f) and usable(f)]
+        if len(near_pool) < near_n:
+            continue
+        near_fs = rng.sample(near_pool, near_n)
+        far_pool = [f for f in fams if f != key_f and f not in near_fs and not close(key_f, f) and usable(f)
+                    and not any(close(f, n) for n in near_fs)]
+        if len(far_pool) < 3 - near_n:
+            continue
+        far_fs = rng.sample(far_pool, 3 - near_n)
+        pick = lambda f: rng.choice(usable(f))  # noqa: E731
+        return {"position": position, "key": pick(key_f), "key_family": key_f,
+                "near": [(pick(f), f) for f in near_fs], "far": [(pick(f), f) for f in far_fs]}
+    raise RuntimeError(f"no transition plan for {level}/{position}")
+
+
+def trn_line(a: dict, level: str) -> str:
+    fams = TRANSITIONS["families"]
+    wrong = [w for w, _ in a["near"] + a["far"]]
+    near = ""
+    if a["near"]:
+        near = "".join(
+            f"\n- \"{w}\" is a NEAR MISS ({f}: {fams[f]['meaning']}). It points in the same general direction as "
+            f"the key, so write the passage so the relationship is clearly {a['key_family']} and NOT {f}; a careful "
+            f"reader should see why \"{a['key']}\" fits better." for w, f in a["near"])
+    return TRN_LINE.format(position=TRN_POSITIONS[a["position"]], key=a["key"], key_family=a["key_family"],
+                           key_meaning=fams[a["key_family"]]["meaning"],
+                           wrong=", ".join(f'\"{w}\"' for w in wrong), near=near, level=TRN_LEVEL[level])
 
 
 def key_plan(count: int, seed: int) -> list[int]:
@@ -728,6 +818,10 @@ class MezaPipeline(pipeline.Pipeline):
             coe = coe_assignment(qtype, level, self.seed, index)
         if coe:
             base_prompt += coe_line(coe)
+        trn: dict = {}
+        if base_type(qtype) == "transitions":
+            trn = trn_assignment(level, self.seed, index)
+            base_prompt += trn_line(trn, level)
         twist_ok = cid.get("shape") in TWIST_SHAPES or inf.get("shape") in INF_TWIST_SHAPES
         vocab, need, cap, plan = [], 0, 9, None
         if fmt == MCQ and QUALITY != "off" and not base_type(qtype).startswith(NO_VOCAB_TYPES):
@@ -784,6 +878,14 @@ class MezaPipeline(pipeline.Pipeline):
                         else lead_verb(q.choices.get(q.answer, "")) if base_type(qtype) in TSP_TYPES else "")
             shape = features(qtype, q.passage, key_mark, clue)
             problems = list(res.fails) + rhythm_check(shape, recent, twist_ok=twist_ok)
+            if trn:
+                got_words = sorted(norm_choice(v) for v in q.choices.values())
+                want_words = sorted([trn["key"]] + [w for w, _ in trn["near"] + trn["far"]])
+                if got_words != want_words or norm_choice(q.choices.get(q.answer, "")) != trn["key"]:
+                    problems.append(f"Use exactly the planned choices ({', '.join(want_words)}) with "
+                                    f"\"{trn['key']}\" as the correct answer.")
+                if transition_position(q.passage) != trn["position"]:
+                    problems.append(f"Put the blank {TRN_POSITIONS[trn['position']]}.")
             got = central_stem_kind(q.stem) if stem_kind else None
             if got and (got if got in ("standard", "question") else "variant") != stem_kind:
                 problems.append(f"Use the required stem for this item, word for word: {stem_text}")
