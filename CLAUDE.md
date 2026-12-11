@@ -192,6 +192,17 @@ Each rule below came from auditing output or from Sebastian's review rounds agai
   instead of being discarded. Format, length, stems, vocabulary, and rhythm rules still block. Also fixed: bank
   phrases like "grapple with" could never be matched in a passage.
 
+- **Transitions word bank (Sebastian, Dec 11).** Sebastian listed the transitions to use; they are sorted into 21
+  meaning families in `data/meza_transitions.json` (contrast, concession, replacement, cause, expected, purpose,
+  addition, similarity, example, specification, clarification, emphasis, earlier, later, simultaneous, sudden,
+  final step, summary, good turn, bad turn, unexpected), with common transitions Claude added marked "added".
+  Some families sit so close that both could fit the same blank (however / nevertheless, consequently / not
+  surprisingly, furthermore / likewise, specifically / namely ...); those are listed in `close_pairs`. → the
+  rulebook lists the bank; lint fails two choices from one family, a wrong choice from a family close to the key's,
+  a conjunction as a choice (but, although, yet, and, so: they make it a grammar question; "although" makes a
+  fragment), and "though" at the start of a sentence (mid-sentence only); it warns about a word outside the bank.
+  Still to come from Sebastian's notes: question versions, what changes from easy to hard, and the traps.
+
 ## Math (Sebastian, Nov 25)
 
 Sebastian paused the reading work to make the math generator really good, starting with Algebra. Sources: his own

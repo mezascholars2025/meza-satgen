@@ -1031,3 +1031,52 @@ def test_hard_quotation_slot_is_written_as_medium(monkeypatch):
     first = writer.prompts[0]
     assert "command_of_evidence_quotation_medium" in first and "REQUIRED VARIATION FOR THIS EVIDENCE ITEM" in first
     assert "an invented literary work" in first
+
+
+def test_transition_bank_covers_sebastians_list():
+    from meza_quality import TRANSITION_FAMILY, TRANSITIONS
+    sebastian = ["similarly", "in contrast", "consequently", "notwithstanding this", "on the other hand", "still",
+                 "eventually", "additionally", "hence", "furthermore", "likewise", "finally", "specifically",
+                 "though", "rather", "to that end", "not surprisingly", "however", "previously", "fortunately",
+                 "moreover", "thus", "nevertheless", "in conclusion", "in addition", "accordingly", "namely",
+                 "suddenly", "as a result"]
+    for w in sebastian:
+        assert w in TRANSITION_FAMILY, w
+    assert {"but", "although"} <= set(TRANSITIONS["excluded"])
+    words = [w for f in TRANSITIONS["families"].values() for w in f["words"]]
+    assert len(words) == len(set(words)), "a word sits in two families"
+    for a, b in TRANSITIONS["close_pairs"]:
+        assert a in TRANSITIONS["families"] and b in TRANSITIONS["families"]
+
+
+def test_transition_close_families_and_conjunctions():
+    tstem = "Which choice completes the text with the most logical transition?"
+    tp = ("The small town museum expected only a few hundred visitors for the opening of its new wing in early "
+          "spring. ______, more than four thousand people came on the first day.")
+    ok = {"A": "Surprisingly", "B": "Similarly", "C": "For example", "D": "Previously"}
+    assert lint("transitions", tp, tstem, ok, "A", EXPL).ok
+    # "Unexpected" key with a contrast choice: both could fit.
+    close = {"A": "Surprisingly", "B": "However", "C": "For example", "D": "Previously"}
+    assert not lint("transitions", tp, tstem, close, "A", EXPL).ok
+    # Cause key with "not surprisingly" (expected result) as a wrong choice.
+    tp2 = ("Heavy rain fell for six straight days in the narrow farming valley last April. ______, the river rose "
+           "above its banks and flooded two roads by the end of the week.")
+    assert not lint("transitions", tp2, tstem,
+                    {"A": "Consequently", "B": "Not surprisingly", "C": "Previously", "D": "Specifically"}, "A", EXPL).ok
+    assert lint("transitions", tp2, tstem,
+                {"A": "Consequently", "B": "Similarly", "C": "Previously", "D": "Specifically"}, "A", EXPL).ok
+    # Conjunctions are not allowed as choices.
+    assert not lint("transitions", tp2, tstem,
+                    {"A": "Consequently", "B": "Although", "C": "Previously", "D": "Specifically"}, "A", EXPL).ok
+    # "though" cannot start a sentence.
+    assert not lint("transitions", tp2, tstem,
+                    {"A": "Consequently", "B": "Though", "C": "Previously", "D": "Specifically"}, "A", EXPL).ok
+
+
+def test_context_lists_every_bank_word():
+    from pathlib import Path
+    from meza_quality import TRANSITION_FAMILY
+    ctx = (Path(__file__).parent.parent / "meza_context.txt").read_text(encoding="utf-8")
+    section = ctx[ctx.index("\ntransitions\n"):ctx.index("\nrhetorical_synthesis\n")]
+    for w in TRANSITION_FAMILY:
+        assert w in section, w

@@ -114,18 +114,11 @@ OVERUSED_TOPICS = ["bee", "pollinat", "sunflower", "bean seedling", "sea turtle"
                    "crow", "coral reef", "urban heat island"]
 ABSOLUTES = ["only", "always", "never", "all", "every", "none", "entirely", "completely", "proves",
              "proved", "impossible", "best", "certainly", "solely", "exclusively"]
-TRANSITION_GROUPS = {
-    "contrast": ["however", "nevertheless", "nonetheless", "by contrast", "in contrast", "still", "even so",
-                 "on the other hand", "conversely", "instead", "rather", "yet"],
-    "cause": ["therefore", "thus", "consequently", "as a result", "hence", "accordingly", "for this reason"],
-    "addition": ["moreover", "furthermore", "additionally", "in addition", "besides", "likewise", "similarly",
-                 "also"],
-    "example": ["for example", "for instance", "specifically", "to illustrate"],
-    "clarify": ["in other words", "that is", "put differently", "namely"],
-    "time": ["subsequently", "afterward", "afterwards", "later", "meanwhile", "finally", "previously",
-             "eventually", "first", "then", "next"],
-    "emphasis": ["in fact", "indeed", "of course", "granted", "admittedly", "to be sure"],
-}
+# Transition word bank: Sebastian's list (Dec 11) sorted into meaning families. See data/meza_transitions.json.
+TRANSITIONS = json.loads((Path(__file__).parent / "data" / "meza_transitions.json").read_text(encoding="utf-8"))
+TRANSITION_GROUPS = {name: f["words"] for name, f in TRANSITIONS["families"].items()}
+TRANSITION_FAMILY = {w: name for name, ws in TRANSITION_GROUPS.items() for w in ws}
+CLOSE_FAMILIES = {frozenset(p) for p in TRANSITIONS["close_pairs"]}
 STOP = set("""a an the and or but of to in on for with by from as at is are was were be been being that this
 these those it its their they them he she his her which who whom what when where while than then into
 about over under not no can could would should may might will has have had do does did such also more
@@ -515,16 +508,31 @@ def lint(qtype: str, passage: str, stem: str, choices: dict[str, str], answer: s
         if len(bare) > 1:
             r.fails.append("Boundaries choices must use the same words and differ only in punctuation.")
     if t == "transitions":
-        groups = []
-        for v in choices.values():
-            g = next((name for name, items in TRANSITION_GROUPS.items()
-                      if norm(v).lower().rstrip(",") in items), None)
-            if g:
-                groups.append(g)
+        fam = {}
+        for letter, v in choices.items():
+            w = norm(v).lower().rstrip(",").strip()
+            if w in TRANSITIONS["excluded"]:
+                r.fails.append(f'Choice {letter} ("{v}") is not allowed: {TRANSITIONS["excluded"][w]}.')
+            elif w in TRANSITION_FAMILY:
+                fam[letter] = TRANSITION_FAMILY[w]
+            else:
+                r.warns.append(f'Choice {letter} ("{v}") is not in the transition word bank '
+                               f"(data/meza_transitions.json); add it to a family or pick a listed word.")
+        groups = list(fam.values())
         dup = {g for g in groups if groups.count(g) > 1}
         if dup:
             r.fails.append(f"Two choices come from the same transition family ({', '.join(sorted(dup))}), so both "
                            f"could fit. Use four different families.")
+        kf = fam.get(answer)
+        close = sorted({g for k, g in fam.items() if k != answer and kf and frozenset((kf, g)) in CLOSE_FAMILIES})
+        if close:
+            r.fails.append(f"A wrong choice comes from a family too close to the key's ({kf} vs. "
+                           f"{', '.join(close)}), so it could also fit. Pick wrong choices whose relationship "
+                           f"clearly does not fit.")
+        starts = re.search(r"(^|[.?!]\s+)" + re.escape(BLANK), passage)
+        for letter, v in choices.items():
+            if norm(v).lower().rstrip(",").strip() in TRANSITIONS["mid_sentence_only"] and starts:
+                r.fails.append(f'Choice {letter} ("{v}") only works mid-sentence, but the blank starts a sentence.')
 
     # --- content rules ---
     low = text.lower()
