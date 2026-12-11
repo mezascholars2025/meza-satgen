@@ -37,6 +37,7 @@ from pathlib import Path
 
 from meza_quality import (PROBE_TYPES, base_type, describe, difficulty_of, features, lint, probe_feedback,
                           probe_votes, rhythm_check, vocab_used)
+from meza_quality import RS_TRAP_PLAN, RS_TRAPS, rs_trap_problems
 from meza_quality import CLOSE_FAMILIES, TRANSITIONS, transition_fits, transition_position
 from meza_quality import FOCUS_CRITIC_PROMPT, FOCUS_CRITIC_SYSTEM, fingerprint, focus_problems
 from meza_quality import (TRAP_CRITIC_PROMPT, TRAP_CRITIC_SYSTEM, TSP_BANDS, TSP_TRAPS, TSP_TYPES, TSP_VERBS,
@@ -473,6 +474,53 @@ def trn_line(a: dict, level: str) -> str:
                            wrong=", ".join(f'\"{w}\"' for w in wrong), near=near, level=TRN_LEVEL[level])
 
 
+# Rhetorical Synthesis (Sebastian, Dec 11). Code picks the goal and the trap behind each wrong answer by level:
+# easy has one or two choices that make no case at all; medium and hard use real details framed to look like the
+# goal; hard notes are denser and every choice speaks to the goal's topic.
+RS_GOALS = {
+    "significance": "emphasize the significance of [a person's work, a discovery, or an event]",
+    "difference": "emphasize a difference between [two things]",
+    "similarity": "emphasize a similarity between [two things]",
+    "introduce": "introduce [a person, work, or phenomenon] to an audience unfamiliar with it",
+    "study": "present the [study / research] and its findings",
+    "explain": "explain [how / why something works or happened]",
+    "advantage": "emphasize an advantage of [a method, design, or approach]",
+    "generalize": "make a generalization about [a category the notes illustrate]",
+}
+RS_GOAL_WEIGHTS = {"significance": 3, "difference": 3, "study": 3, "introduce": 2, "similarity": 2, "explain": 2,
+                   "advantage": 2, "generalize": 1}
+RS_NOTES = {
+    "easy": "4-5 short, plain notes, one fact each, on a familiar topic.",
+    "medium": "5 notes; some combine two facts; an academic topic.",
+    "hard": ("5-6 dense notes with precise, higher-level terms; the information the goal needs is spread across "
+             "two notes, so the student must combine them."),
+}
+RS_LINE = (
+    "\nREQUIRED PLAN FOR THIS RHETORICAL SYNTHESIS ITEM:"
+    "\n- Goal: the student wants to {goal}. Use it in the stem."
+    "\n- Notes: {notes}"
+    "\n- The notes must make the correct answer clear: if the goal asks what was most significant (or the main "
+    "difference, the key finding), a note states it, and the key says exactly that."
+    "\n- Wrong answers, one of each:\n{traps}"
+    "{topic}"
+    "\n- Add a \"traps\" field to the JSON mapping each wrong answer's letter to its trap type."
+)
+
+
+def rs_assignment(level: str, seed: int, index: int) -> dict:
+    rng = random.Random(f"rs:{seed}:{index}")
+    goal = rng.choices(list(RS_GOAL_WEIGHTS), weights=list(RS_GOAL_WEIGHTS.values()))[0]
+    return {"goal": goal, "traps": list(RS_TRAP_PLAN[level])}
+
+
+def rs_line(a: dict, level: str) -> str:
+    traps = "\n".join(f"  - {t}: {RS_TRAPS[t]}" for t in a["traps"])
+    topic = ("" if level == "easy" else
+             "\n- Every choice, the wrong ones included, must speak to the goal's topic (if the goal is significance, "
+             "each choice presents something as significant), so no choice can be crossed out for being off topic.")
+    return RS_LINE.format(goal=RS_GOALS[a["goal"]], notes=RS_NOTES[level], traps=traps, topic=topic)
+
+
 def key_plan(count: int, seed: int) -> list[int]:
     """Where each question's correct answer goes (0-3 for A-D). Every block of 4 uses each letter once, so a batch
     is evenly mixed and no letter appears more than twice in a row (satgen alone shuffles each question on its own,
@@ -818,6 +866,10 @@ class MezaPipeline(pipeline.Pipeline):
             coe = coe_assignment(qtype, level, self.seed, index)
         if coe:
             base_prompt += coe_line(coe)
+        rs: dict = {}
+        if base_type(qtype) == "rhetorical_synthesis":
+            rs = rs_assignment(level, self.seed, index)
+            base_prompt += rs_line(rs, level)
         trn: dict = {}
         if base_type(qtype) == "transitions":
             trn = trn_assignment(level, self.seed, index)
@@ -915,6 +967,8 @@ class MezaPipeline(pipeline.Pipeline):
             # Judgment calls (the reviewer-model critics and the passage-free probe) are "soft": after the last rewrite
             # they flag the question for human review instead of discarding it. Everything else must pass.
             soft: list[str] = []
+            if rs:
+                problems += rs_trap_problems(data.get("traps"), q.answer, level)
             if base_type(qtype) in TSP_TYPES:
                 problems += trap_label_problems(data.get("traps"), q.answer, level)
                 if not problems and QUALITY == "on" and TRAP_CRITIC == "on":

@@ -210,6 +210,15 @@ Each rule below came from auditing output or from Sebastian's review rounds agai
   family, more near misses than the level allows, a word that can't sit in the blank's spot (a grammar giveaway), and
   a conjunction; it warns when a medium or hard item has no near miss. The generator rejects drafts that change the
   planned words or spot.
+- **Rhetorical Synthesis traps (Sebastian, Dec 11).** Notes get denser with the level (hard: precise terms, and what
+  the goal needs is spread across two notes). The key does exactly what the notes support (if the goal asks for the
+  significance, a note states it). Wrong-answer traps from his notes: `minor_detail` (in the notes, but not the main
+  point: the classic trap), `spun_detail` (a real detail framed as the significance or difference), `no_case` (repeats
+  notes and makes no case: easy items only), `other_goal`, and `half_goal`. → code assigns the goal by weight and the
+  trap set by level (easy: no_case, no_case, minor_detail; medium: minor_detail, spun_detail, other_goal; hard:
+  spun_detail, minor_detail, half_goal); on medium and hard every choice speaks to the goal's topic. The writer labels
+  each wrong answer in a "traps" field, and `rs_trap_problems` rejects a draft whose labels don't match the plan.
+  Hand-written round 1 (3 items): the checker caught a key that was the longest choice.
 
 ## Math (Sebastian, Nov 25)
 

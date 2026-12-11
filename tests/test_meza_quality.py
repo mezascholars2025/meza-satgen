@@ -1121,3 +1121,20 @@ def test_transition_plan_fits_every_level_and_spot():
             assert all(transition_fits(w, a["position"]) for w in words)
             near = [f for f in fams[1:] if frozenset((fams[0], f)) in CLOSE_FAMILIES]
             assert len(near) == TRN_NEAR_MISSES[level], (level, a)
+
+
+def test_rhetorical_synthesis_trap_plan():
+    from meza_quality import RS_TRAP_PLAN, rs_trap_problems
+    from meza_satgen import rs_assignment, rs_line
+    assert rs_trap_problems({"A": "no_case", "B": "no_case", "D": "minor_detail"}, "C", "easy") == []
+    assert rs_trap_problems({"A": "minor_detail", "B": "spun_detail", "D": "other_goal"}, "C", "medium") == []
+    # Easy items need the "makes no case" choices; hard items never use them.
+    assert rs_trap_problems({"A": "minor_detail", "B": "spun_detail", "D": "other_goal"}, "C", "easy")
+    assert rs_trap_problems({"A": "no_case", "B": "spun_detail", "D": "minor_detail"}, "C", "hard")
+    assert rs_trap_problems(None, "C", "hard")
+    assert rs_trap_problems({"A": "made_up", "B": "spun_detail", "D": "minor_detail"}, "C", "hard")
+    for level in RS_TRAP_PLAN:
+        a = rs_assignment(level, 2026, 3)
+        line = rs_line(a, level)
+        assert all(t in line for t in RS_TRAP_PLAN[level])
+        assert ("speak to the goal's topic" in line) == (level != "easy")

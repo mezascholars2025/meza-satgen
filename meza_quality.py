@@ -807,6 +807,38 @@ Reply with JSON only, keyed by letter, for the three wrong answers:
 {{"<letter>": {{"accurate_content": true, "on_topic": true, "tempting": 3, "trap": "<type>", "why": "<one short sentence>"}}}}"""
 
 
+# Rhetorical Synthesis wrong-answer traps (Sebastian, Dec 11).
+RS_TRAPS = {
+    "minor_detail": "an accurate detail from the notes that is real but not the main point the goal asks for (the "
+                    "classic trap: it was in the notes, but it is not the best answer)",
+    "spun_detail": "takes a real detail from the notes and frames it as if it accomplishes the goal (calls it the "
+                   "significance, the difference, the advantage) when the notes point to something else",
+    "no_case": "restates facts from the notes but never addresses the goal at all; it makes no case for anything",
+    "other_goal": "accomplishes a different, reasonable goal (describes when the goal is to compare, gives background "
+                  "when the goal is to present a finding)",
+    "half_goal": "does only part of what the goal asks (one of the two things compared, the study without its "
+                 "finding, the claim without the evidence)",
+}
+RS_TRAP_PLAN = {
+    "easy": ["no_case", "no_case", "minor_detail"],
+    "medium": ["minor_detail", "spun_detail", "other_goal"],
+    "hard": ["spun_detail", "minor_detail", "half_goal"],
+}
+
+
+def rs_trap_problems(traps: object, answer: str, level: str) -> list[str]:
+    """Checks the writer's trap labels against the plan for the level (Sebastian's notes)."""
+    wrong = [k for k in CHOICE_KEYS if k != answer]
+    if not isinstance(traps, dict) or any(str(traps.get(k, "")).strip() not in RS_TRAPS for k in wrong):
+        return ['Add a "traps" field to the JSON that maps each WRONG answer\'s letter to one trap type from: '
+                + ", ".join(RS_TRAPS) + "."]
+    got = sorted(str(traps[k]).strip() for k in wrong)
+    want = sorted(RS_TRAP_PLAN.get(level, RS_TRAP_PLAN["medium"]))
+    if got != want:
+        return [f"Use exactly these trap types for the wrong answers: {', '.join(want)} (you used {', '.join(got)})."]
+    return []
+
+
 def trap_label_problems(traps: object, answer: str, level: str) -> list[str]:
     """Checks the writer's own labels: one valid trap type per wrong answer; harder items mix types."""
     wrong = [k for k in CHOICE_KEYS if k != answer]
