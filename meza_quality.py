@@ -463,6 +463,18 @@ def lint(qtype: str, passage: str, stem: str, choices: dict[str, str], answer: s
         notes = [ln for ln in passage.splitlines() if ln.strip().startswith("- ")]
         if not 4 <= len(notes) <= 6:
             r.fails.append(f"Rhetorical synthesis needs 4-6 notes, each on a line starting with '- '; found {len(notes)}.")
+        lens = [len(ln.strip()[2:].split()) for ln in notes]
+        lo, hi = RS_NOTE_WORDS
+        bad = [n for n in lens if not lo <= n <= hi]
+        if bad:
+            r.fails.append(f"Each note must be {lo}-{hi} words; these are not: {', '.join(map(str, bad))} words. "
+                           f"Real notes are full, specific statements, not fragments.")
+        if lens:
+            avg = sum(lens) / len(lens)
+            a_lo, a_hi = RS_NOTE_AVG
+            if not a_lo - 0.5 <= avg <= a_hi + 0.5:
+                r.fails.append(f"The notes average {avg:.1f} words; they should average {a_lo}-{a_hi} "
+                               f"(mix shorter and longer notes).")
         if "student has taken the following notes" not in passage:
             r.fails.append('Begin with "While researching a topic, a student has taken the following notes:"')
     if ("LITERATURE" in subject.upper() and "STUDIES" not in subject.upper() and "invented" not in subject
@@ -819,6 +831,8 @@ RS_TRAPS = {
     "half_goal": "does only part of what the goal asks (one of the two things compared, the study without its "
                  "finding, the claim without the evidence)",
 }
+RS_NOTE_WORDS = (8, 27)   # words per note (Sebastian, Dec 11)
+RS_NOTE_AVG = (13, 16)    # average words per note
 RS_TRAP_PLAN = {
     "easy": ["no_case", "no_case", "minor_detail"],
     "medium": ["minor_detail", "spun_detail", "other_goal"],

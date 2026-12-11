@@ -1138,3 +1138,31 @@ def test_rhetorical_synthesis_trap_plan():
         line = rs_line(a, level)
         assert all(t in line for t in RS_TRAP_PLAN[level])
         assert ("speak to the goal's topic" in line) == (level != "easy")
+
+
+def test_rhetorical_synthesis_note_length():
+    head = "While researching a topic, a student has taken the following notes:\n"
+    stem = ("The student wants to emphasize how the surface temperatures of Venus and Mars differ. Which choice most "
+            "effectively uses relevant information from the notes to accomplish this goal?")
+    good = [
+        "- Venus and Mars are Earth's nearest planetary neighbors, with Venus orbiting closer to the Sun and Mars "
+        "farther away.",
+        "- Venus is wrapped in a thick atmosphere made mostly of carbon dioxide, which traps heat near the surface.",
+        "- The average surface temperature on Venus is about 465°C (870°F), hot enough to melt lead.",
+        "- Mars has a thin atmosphere that holds very little heat.",
+        "- The average surface temperature on Mars is about −60°C (−80°F).",
+    ]
+    choices = {"A": "Venus and Mars are Earth's nearest planetary neighbors in the solar system.",
+               "B": "Mars has a thin atmosphere, and its average surface temperature is about −60°C.",
+               "C": "Venus has a thick atmosphere made mostly of carbon dioxide, while Mars has a thin atmosphere.",
+               "D": "Venus averages a scorching 465°C at its surface, while Mars averages a frigid −60°C."}
+    expl = "[Domain: Expression of Ideas] [Skill: Rhetorical Synthesis] [Difficulty: Easy] [Subject: Science] x"
+    assert lint("rhetorical_synthesis_easy", head + "\n".join(good), stem, choices, "D", expl).ok
+    short = good[:3] + ["- Mars has a thin atmosphere.", good[4]]  # a 5-word fragment
+    res = lint("rhetorical_synthesis_easy", head + "\n".join(short), stem, choices, "D", expl)
+    assert any("8-27 words" in f for f in res.fails)
+    terse = ["- Venus and Mars are Earth's two nearest neighbors.", "- Venus has a thick carbon dioxide atmosphere.",
+             "- Venus averages about 465°C at its surface.", "- Mars has a thin, cold atmosphere today.",
+             "- Mars averages about −60°C at its surface."]
+    res = lint("rhetorical_synthesis_easy", head + "\n".join(terse), stem, choices, "D", expl)
+    assert any("average" in f for f in res.fails)

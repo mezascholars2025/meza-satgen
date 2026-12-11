@@ -219,6 +219,9 @@ Each rule below came from auditing output or from Sebastian's review rounds agai
   spun_detail, minor_detail, half_goal); on medium and hard every choice speaks to the goal's topic. The writer labels
   each wrong answer in a "traps" field, and `rs_trap_problems` rejects a draft whose labels don't match the plan.
   Hand-written round 1 (3 items): the checker caught a key that was the longest choice.
+- **Rhetorical Synthesis note length (Sebastian, Dec 11).** Round 1's notes were too short (some 5 words). Real notes
+  run 8-27 words each and average 13-16. → `RS_NOTE_WORDS` / `RS_NOTE_AVG`; lint fails a note outside 8-27 words or
+  an average outside 13-16 (±0.5), and the writer's plan states both.
 
 ## Math (Sebastian, Nov 25)
 

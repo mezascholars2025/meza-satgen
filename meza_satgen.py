@@ -490,15 +490,16 @@ RS_GOALS = {
 RS_GOAL_WEIGHTS = {"significance": 3, "difference": 3, "study": 3, "introduce": 2, "similarity": 2, "explain": 2,
                    "advantage": 2, "generalize": 1}
 RS_NOTES = {
-    "easy": "4-5 short, plain notes, one fact each, on a familiar topic.",
-    "medium": "5 notes; some combine two facts; an academic topic.",
+    "easy": "4-5 plain notes on a familiar topic.",
+    "medium": "5 notes on an academic topic; some combine two facts.",
     "hard": ("5-6 dense notes with precise, higher-level terms; the information the goal needs is spread across "
              "two notes, so the student must combine them."),
 }
 RS_LINE = (
     "\nREQUIRED PLAN FOR THIS RHETORICAL SYNTHESIS ITEM:"
     "\n- Goal: the student wants to {goal}. Use it in the stem."
-    "\n- Notes: {notes}"
+    "\n- Notes: {notes} Every note is a full statement of 8-27 words, and the notes average 13-16 words "
+    "(mix shorter and longer ones)."
     "\n- The notes must make the correct answer clear: if the goal asks what was most significant (or the main "
     "difference, the key finding), a note states it, and the key says exactly that."
     "\n- Wrong answers, one of each:\n{traps}"
