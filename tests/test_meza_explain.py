@@ -28,7 +28,9 @@ def test_explanation_sections(family, level):
         for fmt in ("mcq", "spr"):
             r = make(family, level, fmt, seed)
             lines = r["explanation"].split("\n")
-            assert lines[0].startswith("[Domain: Algebra]")
+            assert lines[0].startswith(
+                f"[Domain: {mm.DOMAIN_OF[mm.FAMILIES[family](random.Random(0), level, 'mcq').skill]}]"
+            )
             for head in ("Goal: ", "Key idea: ", "Step 1: ", "Answer: ", "Tip: "):
                 assert any(line.startswith(head) for line in lines), (family, level, fmt, head)
             if r["format"] == "mcq":
@@ -45,7 +47,10 @@ def test_explanation_sections(family, level):
 def test_goal_follows_the_golden_rule():
     assert me.goal("If 4x + 5 = 29, what is the value of 9x − 7?") == "Find the value of 9x − 7 (not just x)."
     assert me.goal("What is the value of k?") == "Find the value of k."
-    assert me.goal("For what value of r does the system have no solution?") == "Find the value of r for which the system has no solution."
+    assert (
+        me.goal("For what value of r does the system have no solution?")
+        == "Find the value of r for which the system has no solution."
+    )
     assert me.goal("How many hours after starting will Sofia have exactly 600 boxes left to pack?") == (
         "Find how many hours after starting Sofia will have exactly 600 boxes left to pack."
     )

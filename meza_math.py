@@ -79,6 +79,11 @@ def spr_answer(n) -> str:
     return str(n.numerator) if n.denominator == 1 else f"{n.numerator}/{n.denominator}"
 
 
+def grid_decimal(n) -> str:
+    """Grid-in answer as a terminating decimal (ASCII minus, no commas): Fraction(364, 5) -> '72.8'."""
+    return dec(n).replace(MINUS, "-").replace(",", "")
+
+
 # ----------------------------------------------------------------------------- the item
 
 
@@ -103,6 +108,12 @@ class MathItem:
     truth: dict | None = None  # values of the constants behind the question (for tests)
     decimals: bool = False  # show numeric choices as decimals (0.4) instead of fractions (2/5)
     figure: str = ""  # an SVG graph shown between the passage and the question
+    spr_decimal: bool = False  # grid-in answer shown as a decimal (72.8) instead of a fraction (364/5)
+
+    @property
+    def domain(self) -> str:
+        """The SAT content domain ("Algebra", "Advanced Math"), from the skill (see DOMAIN_OF)."""
+        return DOMAIN_OF.get(self.skill, "Algebra")
 
     def build_choices(self, rng: random.Random, used: dict[str, int] | None = None) -> None:
         """Four numeric choices in ascending order (as on the SAT): the answer plus three distinct real mistakes. The
@@ -182,7 +193,7 @@ class MathItem:
         import meza_explain
 
         if self.fmt == "spr":
-            show = spr_answer
+            show = grid_decimal if self.spr_decimal else spr_answer
         elif self.key_text:
             show = lambda v: v  # noqa: E731
         else:
@@ -197,7 +208,7 @@ class MathItem:
             "figure": self.figure,
             "stem": self.stem,
             "choices": self.choices,
-            "answer": self.key if self.fmt == "mcq" else spr_answer(self.answer),
+            "answer": self.key if self.fmt == "mcq" else (grid_decimal if self.spr_decimal else spr_answer)(self.answer),
             "explanation": self.explanation(),
             "family": self.family,
         }
@@ -235,6 +246,7 @@ def graph_svg(
     line_names=(),
     shade=(),
     dashed=(),
+    curves=(),
 ) -> str:
     """An SAT-style graph drawn in code, so every number is exact. A light grid (x_n grid steps right of 0 and x_lo
     left of it; likewise y), dark axes through the origin, numbered ticks, and solid lines given as (slope,
@@ -334,6 +346,24 @@ def graph_svg(
                 f'<line x1="{X(x1):.1f}" y1="{Y(y1):.1f}" x2="{X(x2):.1f}" y2="{Y(y2):.1f}" stroke="black" '
                 f'stroke-width="2.2"{dash}/>'
             )
+    for f in curves:  # curves (Advanced Math): sampled finely, cut where they leave the grid
+        segs, cur = [], []
+        for i in range(401):
+            xv = float(x_min) + (float(x_max) - float(x_min)) * i / 400
+            try:
+                yv = float(f(xv))
+            except (OverflowError, ZeroDivisionError, ValueError):
+                yv = float("inf")
+            if float(y_min) <= yv <= float(y_max):
+                cur.append(f"{X(Fraction(xv).limit_denominator(10**6)):.1f},{Y(Fraction(yv).limit_denominator(10**6)):.1f}")
+            elif cur:
+                segs.append(cur)
+                cur = []
+        if cur:
+            segs.append(cur)
+        for seg in segs:
+            if len(seg) > 1:
+                out.append(f'<polyline points="{" ".join(seg)}" fill="none" stroke="black" stroke-width="2.2"/>')
     for xv, yv in points:
         out.append(f'<circle cx="{X(xv):.1f}" cy="{Y(yv):.1f}" r="3.5" fill="black"/>')
     for n, name in enumerate(line_names):
@@ -5873,6 +5903,11 @@ FAMILIES = {
 }
 
 
+ALGEBRA_FAMILIES = tuple(FAMILIES)  # Advanced Math (meza_advmath.py) adds its own families below
+ALGEBRA_SKILLS = (SKILL, FUNC_SKILL, TWO_SKILL, SYS_SKILL, INEQ_SKILL)
+DOMAIN_OF: dict[str, str] = {s: "Algebra" for s in ALGEBRA_SKILLS}
+
+
 # ----------------------------------------------------------------------------- stories (word problems)
 
 STORY_PROMPT = """Write the word problem for a Digital SAT Math question (Algebra, {level}).
@@ -5905,9 +5940,10 @@ Reply with JSON only: {{"setup": "<the sentences>"}}"""
 SOLVE_MCQ_PROMPT = 'Answer this SAT math question. Reply with JSON only: {{"answer": "<A, B, C, or D>"}}\n\n{question}'
 
 
-def story_numbers_ok(stem: str, given: list) -> list[str]:
+def story_numbers_ok(stem: str, given: list, plain: frozenset = frozenset()) -> list[str]:
     """Every planned number exactly once, in the planned order (so each keeps its role), and nothing else. Decimals
-    such as $0.10 count as one number."""
+    such as $0.10 count as one number. Numbers in `plain` (years like 2020, written without a comma in the template)
+    may stay that way."""
     found = [Fraction(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", stem)]
     given = [Fraction(n) for n in given]
     problems = []
@@ -5919,7 +5955,7 @@ def story_numbers_ok(stem: str, given: list) -> list[str]:
             f"number keeps its role"
         )
     for n in given:
-        if n >= 1000 and n.denominator == 1 and num(n) not in stem:
+        if n >= 1000 and n.denominator == 1 and num(n) not in stem and n not in plain:
             problems.append(f"write {n} as {num(n)}")
     if not stem.strip().endswith("?"):
         problems.append("the story must end with the question")
@@ -6022,7 +6058,8 @@ def main(argv: list[str]) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     run = sub.add_parser("run")
     run.add_argument("--count", type=int, default=8)
-    run.add_argument("--families", default=",".join(FAMILIES))
+    run.add_argument("--domain", choices=["algebra", "advanced-math", "all"], default="all")
+    run.add_argument("--families", default=None, help="comma-separated families (default: every family in --domain)")
     run.add_argument("--seed", type=int, default=None)
     run.add_argument(
         "--ai-stories",
@@ -6041,7 +6078,15 @@ def main(argv: list[str]) -> int:
             claude_caller(os.environ.get("MEZA_MATH_WRITER", "claude-sonnet-5-5")),
             claude_caller(os.environ.get("MEZA_MATH_SOLVER", "claude-haiku-5-5"), temperature=0.0),
         )
-    items = generate(args.count, args.families.split(","), seed, story)
+    if args.families:
+        families = args.families.split(",")
+    elif args.domain == "algebra":
+        families = list(ALGEBRA_FAMILIES)
+    elif args.domain == "advanced-math":
+        families = [f for f in FAMILIES if f not in ALGEBRA_FAMILIES]
+    else:
+        families = list(FAMILIES)
+    items = generate(args.count, families, seed, story)
     (out / "questions.json").write_text(
         json.dumps([i.to_record() for i in items], indent=2, ensure_ascii=False), encoding="utf-8"
     )
@@ -6056,5 +6101,11 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+# Advanced Math lives in its own file and registers its families here (FAMILIES, FAMILY_LEVELS, DOMAIN_OF). This import
+# stays at the very end: meza_advmath imports this module and needs everything above to exist already.
+import meza_advmath  # noqa: E402, F401
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    import meza_math  # run as the real module (not __main__), so Advanced Math registers into the same FAMILIES
+
+    sys.exit(meza_math.main(sys.argv[1:]))

@@ -360,6 +360,174 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "hard": "Read each boundary's slope and y-intercept, then match solid or dashed (≤/≥ or </>) and the side that "
         "is shaded (above: greater; below: less).",
     },
+    # --- Advanced Math (meza_advmath.py)
+    "rectangle_model": {
+        "easy": "Name each part of the function. The variable is one side; a number times it is the other side (when "
+        "one side is that many times the other). Their product is the area.",
+        "medium": "Name each part of the function. Read which side the variable stands for, then what multiplying it "
+        "gives; a sum of sides is a perimeter, and 2 times a side counts that side twice.",
+        "hard": "The variable is the width, so 'the width plus a number' is the length. A number added to a side means "
+        "'that many units more,' not 'that many times.'",
+    },
+    "exp_percent": "In a(b)^x, b is the growth factor: each time the exponent goes up by 1, the value is multiplied "
+    "by b, an increase of (b − 1) × 100 percent. Find how much the exponent goes up, then multiply by b that many "
+    "times.",
+    "exp_crossings": "a(b)^x with a > 0 and b > 0 is always positive and only rises (b > 1) or only falls (b < 1). A "
+    "number added or subtracted outside moves the whole curve up or down, so it crosses the x-axis once if the shift "
+    "moves it across, and never if the shift moves it away.",
+    "integer_pair": "Turn each sentence into an equation, substitute the relationship into the other equation, and "
+    "solve. With a product you get a quadratic: keep the solution that is a positive integer, then answer exactly what "
+    "the question asks for.",
+    "scaled_input": {
+        "easy": "Replace every x with the input in parentheses, then simplify. The constant letter stays as it is.",
+        "medium": "Find each function value separately (replace x with the input), then add or subtract. f(a) + f(b) "
+        "is not f(a + b).",
+        "hard": "Find each function value in terms of the constant, then divide. When every term has the same power of "
+        "the constant, it cancels and leaves a number.",
+    },    "exp_word_model": {
+        "easy": "Growth or decay by r% each time: y = (starting amount)(1 + r)^x for growth, (1 − r)^x for decay, with "
+        "r as a decimal. The exponent counts how many times the change happens.",
+        "medium": "The base comes from the percent (1 + r or 1 − r). The exponent must count the number of changes: x/k "
+        "when the change happens once every k units, and x/12 when x is in months but the rate is per year.",
+        "hard": "Multiply by the base once for every period that passes. Count the periods first (time ÷ length of one "
+        "period), then raise the base to that power.",
+    },
+    "graph_intercept_meaning": {
+        "easy": "The y-intercept is the point where x = 0, the start. Its y-value is the starting amount.",
+        "medium": "A point (x, y) on the graph means: at time x, the amount is y. Read which axis is which.",
+        "hard": "Two points one unit apart give the growth factor (second y ÷ first y); the percent change is the "
+        "factor minus 1, as a percent.",
+    },
+    "graph_point_meaning": "Read the point as (x, y) using the axis titles: x is the input (time or distance), y is the "
+    "output (height). Then say where the point is on the graph: the start (x = 0), the top (the maximum), or where the "
+    "height is 0.",
+    "table_combo": "First find the linear function from the table: slope from two rows, then the y-intercept. Then "
+    "build the new function from it piece by piece; its y-intercept is its value at x = 0.",
+    "quad_letter_intercept": {
+        "easy": "A parabola is symmetric about its vertex line x = h, so the two x-intercepts are the same distance "
+        "from h, on opposite sides.",
+        "medium": "The two x-intercepts of ax² + bx + c add to −b/a (they are also equally far from the vertex line "
+        "x = −b/(2a)).",
+        "hard": "Use what doesn't depend on the unknown constant: the x-intercepts add to −b/a; and the y-intercept is "
+        "f(0), which you can get from the factored form a(x − r)(x − s).",
+    },
+    "translate_function": {
+        "easy": "Up or down changes the number outside (K tells the truth). Left or right changes the number inside the "
+        "parentheses, the opposite way (H lies).",
+        "medium": "Moving the graph up or down adds or subtracts that amount from the whole function, so only the "
+        "constant term changes.",
+        "hard": "Moving the graph left by d replaces every x with x + d (right: x − d). Replace every x, then multiply "
+        "out and combine like terms.",
+    },
+    "func_extreme": {
+        "easy": "A squared term is never negative and is 0 at the vertex, so the constant is the maximum or minimum.",
+        "medium": "The vertex is halfway between the zeros of the product; plug that x in to get the value.",
+        "hard": "Let u stand for the repeated group (like x − 4). Then it is a plain quadratic in u: its vertex is at "
+        "u = −b/(2a); plug that in.",
+    },
+    "func_y_intercept": "The y-intercept is where x = 0. Put 0 in for every x and simplify carefully: signs inside "
+    "parentheses, powers before multiplying, and exponents that are not 0.",    "revenue_max": {
+        "easy": "Revenue that rises and then falls is a downward parabola; its vertex (price, revenue) is the best price "
+        "and the most money.",
+        "medium": "The best price is the x-value of the vertex, x = −b/(2a); the most money is R at that price.",
+        "hard": "Revenue = price × number sold. Build R(x) = x(N − kx), then use its vertex: halfway between the two "
+        "prices that make R = 0.",
+    },
+    "func_in_equation": "Solve the equation for f(x) first (undo the added number, then divide), so f(x) is by itself. "
+    "Then find its maximum or minimum from the vertex.",
+    "model_feature_meaning": "Match each feature to its meaning: the y-intercept is the output when the input is 0 (the "
+    "start); the vertex's y-value is the greatest or least output; its x-value is the input where that happens; an "
+    "x-intercept is where the output is 0.",
+    "vertex_meaning": "Find the vertex (read it from vertex form, go halfway between the zeros, or use −b/(2a)), then "
+    "say it in context: the first coordinate is the input, the second is the greatest or least output.",
+    "sequence_nth": "Multiplying by the same number each time is exponential: f(n) = (first term)(ratio)^(n − 1). Adding "
+    "the same number each time is linear: f(n) = (first term) + (difference)(n − 1). Use n − 1 because the first term "
+    "has had no changes yet.",
+    "rectangle_area_solve": "Let one side be the variable, write the other side in terms of it, set length × width equal "
+    "to the area, and solve (keep the positive solution). Then answer exactly what the question asks for.",
+    "exp_letter": {
+        "easy": "A percent change r makes the base 1 + r (growth) or 1 − r (decay), with r as a decimal.",
+        "medium": "The exponent must go up by 1 each time the change happens: if it happens every k units, the exponent "
+        "is t/k.",
+        "hard": "Put in the given time and amount, then divide by the base raised to that power to find the starting "
+        "amount.",
+    },
+    "table_to_function": "Check how y changes: the same multiplier each step is exponential, the same difference is "
+    "linear, and up-then-down is quadratic. The y-value at x = 0 is the starting value (or constant term). Desmos "
+    "regression gives the equation directly.",
+    "two_letter_exp": "At x = 0 the power becomes 1 (anything to the 0 is 1), so the y-intercept gives one letter (or "
+    "a product of letters). Then use the second fact to find the other letter.",
+    "extreme_x_domain": {
+        "easy": "In vertex form, the maximum or minimum happens at x = h (watch the sign inside the parentheses).",
+        "medium": "The maximum or minimum happens at the vertex: x = −b/(2a), or halfway between the zeros.",
+        "hard": "If x is limited to an interval, check where the vertex is. If it's outside the interval, the "
+        "extreme is at the endpoint nearest the vertex; the opposite extreme is at the endpoint farther away.",
+    },
+    "graph_to_table": "Read points where the graph crosses grid intersections, then find the table where every row is "
+    "on the graph. One wrong row is enough to rule a table out.",
+    "monthly_growth": "Growth of r% a month multiplies by 1 + r each month: after n months the amount is "
+    "P(1 + r)^n. The increase is that amount minus the starting amount P.",
+    "shift_through_point": "Write the new function: up k adds k outside; right h replaces x with x − h; left h with "
+    "x + h. Then put the given point into the new function and solve for the unknown.",    # --- Nonlinear equations in one variable and systems of equations in two variables
+    "quad_no_solution_letter": "A quadratic ax² + bx + c = 0 has no real solution exactly when b² − 4ac < 0 (zero gives "
+    "one solution, positive gives two). Write that inequality with the letter in it and solve; then pick the least or "
+    "greatest integer that fits.",
+    "solve_in_terms": "Treat the other letter like a number: clear parentheses or fractions, collect the x-terms on one "
+    "side and the rest on the other, then divide. A quadratic may factor with the letter inside each factor.",
+    "quad_expression_value": "Look for the expression inside the equation before solving for x: x² by itself, or a "
+    "multiple of the x-terms. Solve for that whole piece, then build the expression the question asks for.",
+    "quad_formula_root": "When b² − 4ac is not a perfect square, use x = (−b ± √(b² − 4ac))/(2a), simplify the square "
+    "root, and divide every term by any common factor. + gives the greater solution when a > 0.",
+    "curve_intersection": "Where two graphs intersect, their y-values are equal: set the two functions equal, move "
+    "everything to one side, and solve. Plug the x-value back in for the y-coordinate.",
+    "system_letter_solution": "A horizontal line y = c touches a parabola once at its vertex; for a slanted line, set the "
+    "equations equal and make b² − 4ac = 0 for exactly one solution (< 0 for none).",
+    "which_quad_property": "Check b² − 4ac for each equation: positive means two real solutions, zero means exactly one, "
+    "negative means none.",
+    "factored_solution": "A product is 0 when one of its factors is 0. Set each factor equal to 0 and solve; a factor "
+    "like x² + 4 is never 0 for a real x.",
+    "abs_equation": "|A| = B (with B ≥ 0) means A = B or A = −B. Get the absolute value by itself first, then solve both "
+    "equations and pick the solution the question asks for.",
+    "sum_product_solutions": "Move every term to one side to get ax² + bx + c = 0. The solutions add to −b/a and "
+    "multiply to c/a, so there is no need to find them.",
+    "quad_rearrange_solution": "Multiply out both sides, move everything to one side, and solve the quadratic (factor, "
+    "use the formula, or graph both sides in Desmos and read where they meet).",
+    "system_graph_choice": "Check each feature: does the parabola open the right way, is its vertex in the right place "
+    "(watch the sign inside the parentheses), does the line cross the y-axis at the right number and slant the right way?",
+    "graph_f_equals_g": "f(a) = g(a) asks where the two graphs meet: set f(x) = g(x) and solve; a is an x-value of an "
+    "intersection point.",
+    "factor_out_letter": "Move every term with the letter you want to one side and everything else to the other, factor "
+    "that letter out, then divide by what is left in the parentheses.",    # --- Equivalent expressions
+    "equiv_expression": {
+        "easy": "Distribute each outside term to every term inside its parentheses (a minus sign in front flips every "
+        "sign), then combine like terms: the same letters with the same exponents.",
+        "medium": "Power of a power: multiply exponents. Dividing the same base: subtract exponents. Numbers in front "
+        "are raised to the power and divided like any other numbers.",
+        "hard": "To add fractions, use a common denominator: multiply each top by the other fraction's denominator, then "
+        "add the tops over the product of the denominators.",
+    },
+    "factor_letter": {
+        "easy": "Factor the quadratic: two numbers that multiply to c and add to b. Each factor x + k gives one possible "
+        "k.",
+        "medium": "Factor the quadratic (with a ≠ 1, look for two numbers that multiply to a·c and add to b), then match "
+        "the factor with the form given.",
+        "hard": "(x + p)(x + q) = x² + (p + q)x + pq. The constant fixes pq; list the integer pairs and their sums to "
+        "find the greatest or least k = p + q.",
+    },
+    "identity_constants": "Equal for all values of x means the two sides are the same expression: multiply out, then "
+    "match the x² terms, the x-terms, and the constants. (A shortcut for a + b + c is plugging in x = 1.)",
+    "poly_subtract": "A minus sign in front of parentheses flips the sign of every term inside (and a number in front "
+    "multiplies every term). Then combine like terms.",
+    "factor_patterns": "Know the patterns: a² − b² = (a + b)(a − b); (a ± b)² = a² ± 2ab + b²; a³ + b³ = "
+    "(a + b)(a² − ab + b²); a³ − b³ = (a − b)(a² + ab + b²).",
+    "solve_formula": "Undo the formula step by step, in reverse order, doing the same thing to both sides, until the "
+    "letter you want is alone. Undo a square with a square root and a fraction by multiplying.",
+    "poly_division": {
+        "easy": "x − k is a factor of p(x) exactly when p(k) = 0.",
+        "medium": "The remainder when p(x) is divided by x − k is p(k) (or the last number of the synthetic division).",
+        "hard": "Synthetic division: list every coefficient (0 for a missing power), bring down, multiply by k, add; the "
+        "bottom row is the quotient, one degree lower, and the last number is the remainder.",
+    },
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -441,6 +609,54 @@ TIPS: dict[str, str | dict[str, str]] = {
     "line_two_points": "Subtract in the same order in the top and the bottom.",
     "parallel_lines": "Parallel means the same slope; perpendicular means the negative reciprocal slope.",
     "ineq_system_graph": "Test the point in both inequalities.",
+    "rectangle_model": "Label each piece on the problem: write 'width' under the variable and 'length' under the "
+    "other factor before reading the choices.",
+    "exp_percent": "Plug in: compare f at two inputs that differ by the given amount (f(6) ÷ f(0) in Desmos) and "
+    "subtract 1.",
+    "exp_crossings": "Pick numbers that fit the conditions (like a = 10, b = 1, c = 3), graph it in Desmos, and count.",
+    "integer_pair": "Desmos: graph xy = the product and the relationship as a line, and read the point where both are "
+    "positive.",
+    "scaled_input": "Check with a number: let the constant be 1, work out each side, and compare with the choices.",    "exp_word_model": "Check the first step: after one period the amount should be the start times the base.",
+    "graph_intercept_meaning": "Say the point out loud with units: 'at x hours, there are y bacteria.'",
+    "graph_point_meaning": "Find the point on the graph: top = maximum, left edge (x = 0) = start, on the x-axis = ground.",
+    "table_combo": "Desmos: type the table, use a regression y₁ ~ mx₁ + b, then define the new function and find its "
+    "value at 0.",
+    "quad_letter_intercept": "Graph it in Desmos (use any value for a missing constant that fits the given point).",
+    "translate_function": "Check in Desmos: graph f and your answer; the answer should be the same curve, moved.",
+    "func_extreme": "Graph it in Desmos and click the vertex.",
+    "func_y_intercept": "Graph it in Desmos and click where it crosses the y-axis.",    "revenue_max": "Golden rule: does it ask for the price or for the money? They are the two coordinates of the vertex.",
+    "func_in_equation": "Get f(x) alone before finding the vertex, or graph the solved f(x) in Desmos.",
+    "model_feature_meaning": "Say each feature with its units: input units for an x-value, output units for a y-value.",
+    "vertex_meaning": "Graph it in Desmos, click the vertex, then put both numbers into the sentence with their units.",
+    "sequence_nth": "Check your choice: f(1) must equal the first term, and f(2) the second.",
+    "rectangle_area_solve": "Desmos: graph y = (one side)(other side) and y = the area; the x-value where they meet is "
+    "the side.",
+    "exp_letter": "Plug numbers in: after one period, the amount should change by exactly the percent given.",
+    "table_to_function": "Desmos: type the table, then y₁ ~ ab^x₁ (exponential) or y₁ ~ ax₁² + bx₁ + c (quadratic).",
+    "two_letter_exp": "Start with the y-intercept: put x = 0 into the function first.",
+    "extreme_x_domain": "Graph it in Desmos with the domain {a ≤ x ≤ b} after the function, and look at both ends.",
+    "graph_to_table": "Test one row at a time and cross out a table as soon as one row is off the graph.",
+    "monthly_growth": "Golden rule: 'how much did it increase' means subtract the starting amount.",
+    "shift_through_point": "Check: put the point into your new function; both sides should match.",    "quad_no_solution_letter": "Check your answer and the next integer over: one should give no solution, the other not.",
+    "solve_in_terms": "Check: let the other letter be 1, solve for x, and compare with the choices.",
+    "quad_expression_value": "Golden rule: the question asks for the expression, not x.",
+    "quad_formula_root": "Desmos: graph y = (left side) and read the x-intercepts, then compare decimals with the choices.",
+    "curve_intersection": "Desmos: graph both functions and click the intersection points.",
+    "system_letter_solution": "Desmos: add a slider for the letter and move it until the graphs just touch.",
+    "which_quad_property": "Desmos: graph each one; no x-intercepts means no real solutions, touching once means one.",
+    "factored_solution": "Watch a number in front of x: 2x − 5 = 0 gives x = 5/2, not 5.",
+    "abs_equation": "Check both answers in the original equation; an absolute value can't equal a negative number.",
+    "sum_product_solutions": "Move every term to one side before using −b/a or c/a.",
+    "quad_rearrange_solution": "Desmos: type the whole equation; it draws a vertical line at each solution.",
+    "system_graph_choice": "Cross out a graph as soon as one feature is wrong.",
+    "graph_f_equals_g": "Desmos: graph both and click where they cross.",
+    "factor_out_letter": "Check: pick numbers for the other letters, solve, and test each choice.",    "equiv_expression": "Desmos check: graph the original and a choice; equivalent expressions give the same graph.",
+    "factor_letter": "Desmos: graph the quadratic; a factor x + k means a zero at x = −k.",
+    "identity_constants": "Plug in easy values of x (0 and 1) on both sides to get quick equations for the letters.",
+    "poly_subtract": "Rewrite the subtraction as adding the opposite of every term before combining.",
+    "factor_patterns": "Check by multiplying your answer back out.",
+    "solve_formula": "Check: pick numbers, find the letter from the formula, and test each choice.",
+    "poly_division": "Desmos: graph p(x); it crosses the x-axis at x = k exactly when x − k is a factor.",
 }
 
 
@@ -460,7 +676,7 @@ def goal(stem: str) -> str:
         single = re.findall(r"(?<![A-Za-z])([a-z])(?![A-Za-z(])", target)
         note = f" (not just {single[0]})" if not var and len(set(single)) == 1 else ""
         return f"Find the value of {target}{note}."
-    m = re.search(r"what is the (.+?)\?", stem, re.I)
+    m = re.search(r"what (?:is|are) the (.+?)\?", stem, re.I)
     if m:
         return f"Find the {m.group(1).strip()}."
     m = re.search(r"what value of ([a-z]) (.+?)\?", stem, re.I)
@@ -495,6 +711,10 @@ def goal(stem: str) -> str:
     m = re.search(r"(?:^|[.?!,]\s+)([Ww]hich [^?]+)\?", stem)
     if m:
         return f"Find {m.group(1)[0].lower()}{m.group(1)[1:]}."
+    # Any other question ("At what price ...?", "By how much ...?"): repeat it, so the goal is still in front of them.
+    m = re.search(r"(?:^|[.!?]\s+)([A-Z][^.!?]*\?)\s*$", stem)
+    if m:
+        return f"Answer exactly what it asks: {m.group(1)[0].lower()}{m.group(1)[1:]}"
     return ""
 
 
@@ -505,7 +725,7 @@ def _sentence(why: str) -> str:
 
 def build(item, show_value) -> str:
     """The full explanation for a MathItem. show_value formats a numeric value the way the question shows it."""
-    lines = [f"[Domain: Algebra] [Skill: {item.skill}] [Difficulty: {item.level.title()}] [Subject: Math]"]
+    lines = [f"[Domain: {item.domain}] [Skill: {item.skill}] [Difficulty: {item.level.title()}] [Subject: Math]"]
     g = goal(item.stem)
     if g:
         lines.append(f"Goal: {g}")
