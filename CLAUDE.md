@@ -192,6 +192,37 @@ Each rule below came from auditing output or from Sebastian's review rounds agai
   instead of being discarded. Format, length, stems, vocabulary, and rhythm rules still block. Also fixed: bank
   phrases like "grapple with" could never be matched in a passage.
 
+- **Transitions word bank (Sebastian, Dec 11).** Sebastian listed the transitions to use; they are sorted into 21
+  meaning families in `data/meza_transitions.json` (contrast, concession, replacement, cause, expected, purpose,
+  addition, similarity, example, specification, clarification, emphasis, earlier, later, simultaneous, sudden,
+  final step, summary, good turn, bad turn, unexpected), with common transitions Claude added marked "added".
+  Conjunctions are never choices (but, although, yet, and, so: they make it a grammar question; "although" makes a
+  fragment).
+- **Transitions: spots, difficulty, and near misses (Sebastian, Dec 11).** The blank can start a sentence, follow a
+  semicolon, sit mid-clause (", ______,"), or end a sentence (his ice cream example: "..., though." / "..., however.").
+  Hard items are hard because several choices point in the same general direction and one just fits better (in
+  addition vs. for example: another point or an instance of this one? similarly vs. in addition: two goals each, or
+  one more detail?), and because the passage is denser (higher-level, dashes and colons, complex ideas); traps avoid
+  polar opposites. → families close enough to be near misses are listed in `close_pairs`; code plans each item
+  (`trn_assignment`): the spot by level, the key's family by weight (contrast and cause most), and the four exact
+  words, with 0 / 1 / 2 near misses at easy / medium / hard and every word able to sit in that spot (`positions` in
+  the JSON; e.g. "still" can't go mid-clause, "though" can't start a sentence). Lint fails two choices from one
+  family, more near misses than the level allows, a word that can't sit in the blank's spot (a grammar giveaway), and
+  a conjunction; it warns when a medium or hard item has no near miss. The generator rejects drafts that change the
+  planned words or spot.
+- **Rhetorical Synthesis traps (Sebastian, Dec 11).** Notes get denser with the level (hard: precise terms, and what
+  the goal needs is spread across two notes). The key does exactly what the notes support (if the goal asks for the
+  significance, a note states it). Wrong-answer traps from his notes: `minor_detail` (in the notes, but not the main
+  point: the classic trap), `spun_detail` (a real detail framed as the significance or difference), `no_case` (repeats
+  notes and makes no case: easy items only), `other_goal`, and `half_goal`. → code assigns the goal by weight and the
+  trap set by level (easy: no_case, no_case, minor_detail; medium: minor_detail, spun_detail, other_goal; hard:
+  spun_detail, minor_detail, half_goal); on medium and hard every choice speaks to the goal's topic. The writer labels
+  each wrong answer in a "traps" field, and `rs_trap_problems` rejects a draft whose labels don't match the plan.
+  Hand-written round 1 (3 items): the checker caught a key that was the longest choice.
+- **Rhetorical Synthesis note length (Sebastian, Dec 11).** Round 1's notes were too short (some 5 words). Real notes
+  run 8-27 words each and average 13-16. → `RS_NOTE_WORDS` / `RS_NOTE_AVG`; lint fails a note outside 8-27 words or
+  an average outside 13-16 (±0.5), and the writer's plan states both.
+
 ## Math (Sebastian, Nov 25)
 
 Sebastian paused the reading work to make the math generator really good, starting with Algebra. Sources: his own

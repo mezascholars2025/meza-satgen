@@ -114,18 +114,32 @@ OVERUSED_TOPICS = ["bee", "pollinat", "sunflower", "bean seedling", "sea turtle"
                    "crow", "coral reef", "urban heat island"]
 ABSOLUTES = ["only", "always", "never", "all", "every", "none", "entirely", "completely", "proves",
              "proved", "impossible", "best", "certainly", "solely", "exclusively"]
-TRANSITION_GROUPS = {
-    "contrast": ["however", "nevertheless", "nonetheless", "by contrast", "in contrast", "still", "even so",
-                 "on the other hand", "conversely", "instead", "rather", "yet"],
-    "cause": ["therefore", "thus", "consequently", "as a result", "hence", "accordingly", "for this reason"],
-    "addition": ["moreover", "furthermore", "additionally", "in addition", "besides", "likewise", "similarly",
-                 "also"],
-    "example": ["for example", "for instance", "specifically", "to illustrate"],
-    "clarify": ["in other words", "that is", "put differently", "namely"],
-    "time": ["subsequently", "afterward", "afterwards", "later", "meanwhile", "finally", "previously",
-             "eventually", "first", "then", "next"],
-    "emphasis": ["in fact", "indeed", "of course", "granted", "admittedly", "to be sure"],
-}
+# Transition word bank: Sebastian's list (Dec 11) sorted into meaning families. See data/meza_transitions.json.
+TRANSITIONS = json.loads((Path(__file__).parent / "data" / "meza_transitions.json").read_text(encoding="utf-8"))
+TRANSITION_GROUPS = {name: f["words"] for name, f in TRANSITIONS["families"].items()}
+TRANSITION_FAMILY = {w: name for name, ws in TRANSITION_GROUPS.items() for w in ws}
+CLOSE_FAMILIES = {frozenset(p) for p in TRANSITIONS["close_pairs"]}
+# Near-miss wrong choices (families close to the key's) by level: (fewest, most). Sebastian, Dec 11.
+TRANSITION_NEAR_MISS = {"easy": (0, 0), "medium": (1, 1), "hard": (1, 2)}
+
+
+def transition_position(passage: str) -> str:
+    """Where the transition blank sits: start, semicolon, mid, or end."""
+    b = re.escape(BLANK)
+    if re.search(r";\s*" + b, passage):
+        return "semicolon"
+    if re.search(r",\s*" + b + r"\s*[.?!]", passage):
+        return "end"
+    if re.search(r",\s*" + b + r"\s*,", passage) and not re.search(r"(^|[.?!][\"”]?\s+)" + b, passage):
+        return "mid"
+    return "start"
+
+
+def transition_fits(word: str, position: str) -> bool:
+    pos = TRANSITIONS["positions"]
+    if position in ("start", "semicolon"):
+        return word not in pos["start_never"]
+    return word in pos[position]
 STOP = set("""a an the and or but of to in on for with by from as at is are was were be been being that this
 these those it its their they them he she his her which who whom what when where while than then into
 about over under not no can could would should may might will has have had do does did such also more
@@ -449,6 +463,18 @@ def lint(qtype: str, passage: str, stem: str, choices: dict[str, str], answer: s
         notes = [ln for ln in passage.splitlines() if ln.strip().startswith("- ")]
         if not 4 <= len(notes) <= 6:
             r.fails.append(f"Rhetorical synthesis needs 4-6 notes, each on a line starting with '- '; found {len(notes)}.")
+        lens = [len(ln.strip()[2:].split()) for ln in notes]
+        lo, hi = RS_NOTE_WORDS
+        bad = [n for n in lens if not lo <= n <= hi]
+        if bad:
+            r.fails.append(f"Each note must be {lo}-{hi} words; these are not: {', '.join(map(str, bad))} words. "
+                           f"Real notes are full, specific statements, not fragments.")
+        if lens:
+            avg = sum(lens) / len(lens)
+            a_lo, a_hi = RS_NOTE_AVG
+            if not a_lo - 0.5 <= avg <= a_hi + 0.5:
+                r.fails.append(f"The notes average {avg:.1f} words; they should average {a_lo}-{a_hi} "
+                               f"(mix shorter and longer notes).")
         if "student has taken the following notes" not in passage:
             r.fails.append('Begin with "While researching a topic, a student has taken the following notes:"')
     if ("LITERATURE" in subject.upper() and "STUDIES" not in subject.upper() and "invented" not in subject
@@ -515,16 +541,36 @@ def lint(qtype: str, passage: str, stem: str, choices: dict[str, str], answer: s
         if len(bare) > 1:
             r.fails.append("Boundaries choices must use the same words and differ only in punctuation.")
     if t == "transitions":
-        groups = []
-        for v in choices.values():
-            g = next((name for name, items in TRANSITION_GROUPS.items()
-                      if norm(v).lower().rstrip(",") in items), None)
-            if g:
-                groups.append(g)
+        fam = {}
+        position = transition_position(passage)
+        for letter, v in choices.items():
+            w = norm(v).lower().rstrip(",").strip()
+            if w in TRANSITIONS["excluded"]:
+                r.fails.append(f'Choice {letter} ("{v}") is not allowed: {TRANSITIONS["excluded"][w]}.')
+                continue
+            if w in TRANSITION_FAMILY:
+                fam[letter] = TRANSITION_FAMILY[w]
+                if not transition_fits(w, position):
+                    r.fails.append(f'Choice {letter} ("{v}") cannot sit in this spot (the blank is {position}), so '
+                                   f"a student could reject it on grammar alone. Every choice must fit the spot.")
+            else:
+                r.warns.append(f'Choice {letter} ("{v}") is not in the transition word bank '
+                               f"(data/meza_transitions.json); add it to a family or pick a listed word.")
+        groups = list(fam.values())
         dup = {g for g in groups if groups.count(g) > 1}
         if dup:
             r.fails.append(f"Two choices come from the same transition family ({', '.join(sorted(dup))}), so both "
                            f"could fit. Use four different families.")
+        kf = fam.get(answer)
+        near = sorted({g for k, g in fam.items() if k != answer and kf and frozenset((kf, g)) in CLOSE_FAMILIES})
+        lo, hi = TRANSITION_NEAR_MISS.get(level, TRANSITION_NEAR_MISS["medium"])
+        if len(near) > hi:
+            r.fails.append(f"{len(near)} wrong choices come from families close to the key's ({kf} vs. "
+                           f"{', '.join(near)}); {level or 'medium'} items allow at most {hi}, because each one "
+                           f"could also fit.")
+        elif kf and len(near) < lo:
+            r.warns.append(f"No wrong choice is a near miss for the key's family ({kf}); {level} items should have "
+                           f"at least {lo} choice pointing in the same general direction.")
 
     # --- content rules ---
     low = text.lower()
@@ -771,6 +817,40 @@ For each wrong answer give:
 
 Reply with JSON only, keyed by letter, for the three wrong answers:
 {{"<letter>": {{"accurate_content": true, "on_topic": true, "tempting": 3, "trap": "<type>", "why": "<one short sentence>"}}}}"""
+
+
+# Rhetorical Synthesis wrong-answer traps (Sebastian, Dec 11).
+RS_TRAPS = {
+    "minor_detail": "an accurate detail from the notes that is real but not the main point the goal asks for (the "
+                    "classic trap: it was in the notes, but it is not the best answer)",
+    "spun_detail": "takes a real detail from the notes and frames it as if it accomplishes the goal (calls it the "
+                   "significance, the difference, the advantage) when the notes point to something else",
+    "no_case": "restates facts from the notes but never addresses the goal at all; it makes no case for anything",
+    "other_goal": "accomplishes a different, reasonable goal (describes when the goal is to compare, gives background "
+                  "when the goal is to present a finding)",
+    "half_goal": "does only part of what the goal asks (one of the two things compared, the study without its "
+                 "finding, the claim without the evidence)",
+}
+RS_NOTE_WORDS = (8, 27)   # words per note (Sebastian, Dec 11)
+RS_NOTE_AVG = (13, 16)    # average words per note
+RS_TRAP_PLAN = {
+    "easy": ["no_case", "no_case", "minor_detail"],
+    "medium": ["minor_detail", "spun_detail", "other_goal"],
+    "hard": ["spun_detail", "minor_detail", "half_goal"],
+}
+
+
+def rs_trap_problems(traps: object, answer: str, level: str) -> list[str]:
+    """Checks the writer's trap labels against the plan for the level (Sebastian's notes)."""
+    wrong = [k for k in CHOICE_KEYS if k != answer]
+    if not isinstance(traps, dict) or any(str(traps.get(k, "")).strip() not in RS_TRAPS for k in wrong):
+        return ['Add a "traps" field to the JSON that maps each WRONG answer\'s letter to one trap type from: '
+                + ", ".join(RS_TRAPS) + "."]
+    got = sorted(str(traps[k]).strip() for k in wrong)
+    want = sorted(RS_TRAP_PLAN.get(level, RS_TRAP_PLAN["medium"]))
+    if got != want:
+        return [f"Use exactly these trap types for the wrong answers: {', '.join(want)} (you used {', '.join(got)})."]
+    return []
 
 
 def trap_label_problems(traps: object, answer: str, level: str) -> list[str]:

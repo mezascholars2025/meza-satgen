@@ -1,0 +1,388 @@
+{
+  "_source": "Sebastian's transition list (Dec 11, 2026), sorted into meaning families, plus common transitions Claude added (marked in 'added'). Meza's own list; no College Board or commercial material.",
+  "families": {
+    "contrast": {
+      "meaning": "the next idea differs from or opposes the one before",
+      "words": [
+        "however",
+        "in contrast",
+        "by contrast",
+        "on the other hand",
+        "conversely",
+        "though"
+      ],
+      "added": [
+        "by contrast",
+        "conversely"
+      ]
+    },
+    "concession": {
+      "meaning": "the next idea holds true despite the one before",
+      "words": [
+        "still",
+        "nevertheless",
+        "nonetheless",
+        "notwithstanding this",
+        "even so",
+        "regardless",
+        "despite this"
+      ],
+      "added": [
+        "nonetheless",
+        "even so",
+        "regardless",
+        "despite this"
+      ]
+    },
+    "replacement": {
+      "meaning": "after a negative, the next idea is what is true instead",
+      "words": [
+        "rather",
+        "instead"
+      ],
+      "added": [
+        "instead"
+      ]
+    },
+    "cause": {
+      "meaning": "the next idea is a result of the one before",
+      "words": [
+        "consequently",
+        "hence",
+        "thus",
+        "as a result",
+        "accordingly",
+        "therefore",
+        "for this reason"
+      ],
+      "added": [
+        "therefore",
+        "for this reason"
+      ]
+    },
+    "expected": {
+      "meaning": "the next idea is what the one before would lead you to expect",
+      "words": [
+        "not surprisingly",
+        "predictably",
+        "as expected"
+      ],
+      "added": [
+        "predictably",
+        "as expected"
+      ]
+    },
+    "purpose": {
+      "meaning": "the next idea is an action taken to reach a goal just stated",
+      "words": [
+        "to that end",
+        "to this end",
+        "with this goal in mind"
+      ],
+      "added": [
+        "to this end",
+        "with this goal in mind"
+      ]
+    },
+    "addition": {
+      "meaning": "the next idea adds another point of the same kind",
+      "words": [
+        "additionally",
+        "furthermore",
+        "moreover",
+        "in addition",
+        "besides"
+      ],
+      "added": [
+        "besides"
+      ]
+    },
+    "similarity": {
+      "meaning": "the next idea is alike in some way to the one before",
+      "words": [
+        "similarly",
+        "likewise",
+        "in the same way"
+      ],
+      "added": [
+        "in the same way"
+      ]
+    },
+    "example": {
+      "meaning": "the next idea is an instance of the general point before",
+      "words": [
+        "for example",
+        "for instance",
+        "to illustrate"
+      ],
+      "added": [
+        "for example",
+        "for instance",
+        "to illustrate"
+      ]
+    },
+    "specification": {
+      "meaning": "the next idea names exactly which one, or gives the precise detail",
+      "words": [
+        "specifically",
+        "namely",
+        "in particular"
+      ],
+      "added": [
+        "in particular"
+      ]
+    },
+    "clarification": {
+      "meaning": "the next idea restates the one before in plainer terms",
+      "words": [
+        "in other words",
+        "that is",
+        "put differently"
+      ],
+      "added": [
+        "in other words",
+        "that is",
+        "put differently"
+      ]
+    },
+    "emphasis": {
+      "meaning": "the next idea goes further than, or strengthens, the one before",
+      "words": [
+        "in fact",
+        "indeed"
+      ],
+      "added": [
+        "in fact",
+        "indeed"
+      ]
+    },
+    "earlier": {
+      "meaning": "the next idea happened before the one just described",
+      "words": [
+        "previously",
+        "earlier",
+        "before this"
+      ],
+      "added": [
+        "earlier",
+        "before this"
+      ]
+    },
+    "later": {
+      "meaning": "the next idea happened after the one just described",
+      "words": [
+        "eventually",
+        "subsequently",
+        "later",
+        "afterward"
+      ],
+      "added": [
+        "subsequently",
+        "later",
+        "afterward"
+      ]
+    },
+    "simultaneous": {
+      "meaning": "the next idea happened at the same time",
+      "words": [
+        "meanwhile",
+        "at the same time"
+      ],
+      "added": [
+        "meanwhile",
+        "at the same time"
+      ]
+    },
+    "sudden": {
+      "meaning": "the next idea happened abruptly and without warning",
+      "words": [
+        "suddenly",
+        "all of a sudden"
+      ],
+      "added": [
+        "all of a sudden"
+      ]
+    },
+    "final_step": {
+      "meaning": "the next idea is the last step or item in a sequence",
+      "words": [
+        "finally",
+        "lastly"
+      ],
+      "added": [
+        "lastly"
+      ]
+    },
+    "summary": {
+      "meaning": "the next idea sums up or concludes what came before",
+      "words": [
+        "in conclusion",
+        "in short",
+        "in sum",
+        "overall"
+      ],
+      "added": [
+        "in short",
+        "in sum",
+        "overall"
+      ]
+    },
+    "good_turn": {
+      "meaning": "the next idea is a welcome outcome",
+      "words": [
+        "fortunately",
+        "luckily"
+      ],
+      "added": [
+        "luckily"
+      ]
+    },
+    "bad_turn": {
+      "meaning": "the next idea is an unwelcome outcome",
+      "words": [
+        "unfortunately",
+        "regrettably"
+      ],
+      "added": [
+        "unfortunately",
+        "regrettably"
+      ]
+    },
+    "unexpected": {
+      "meaning": "the next idea goes against what the one before would lead you to expect",
+      "words": [
+        "surprisingly",
+        "remarkably"
+      ],
+      "added": [
+        "surprisingly",
+        "remarkably"
+      ]
+    }
+  },
+  "close_pairs": [
+    [
+      "contrast",
+      "concession"
+    ],
+    [
+      "contrast",
+      "replacement"
+    ],
+    [
+      "contrast",
+      "unexpected"
+    ],
+    [
+      "concession",
+      "unexpected"
+    ],
+    [
+      "cause",
+      "expected"
+    ],
+    [
+      "cause",
+      "purpose"
+    ],
+    [
+      "addition",
+      "similarity"
+    ],
+    [
+      "addition",
+      "emphasis"
+    ],
+    [
+      "example",
+      "specification"
+    ],
+    [
+      "addition",
+      "example"
+    ],
+    [
+      "specification",
+      "clarification"
+    ],
+    [
+      "later",
+      "final_step"
+    ],
+    [
+      "later",
+      "sudden"
+    ],
+    [
+      "final_step",
+      "summary"
+    ]
+  ],
+  "excluded": {
+    "but": "a conjunction: after a period it is informal, and with a comma it is a grammar question, not a logic one",
+    "although": "a subordinating conjunction: it would turn the sentence into a fragment, so the choice is wrong for grammar and gives itself away",
+    "yet": "a conjunction, same problem as 'but'",
+    "and": "a conjunction, same problem as 'but'",
+    "so": "a conjunction, same problem as 'but'"
+  },
+  "near_miss_note": "Families close enough that a student must think about which fits better. Easy items use none as wrong choices; medium items use one; hard items use two (Sebastian, Dec 11: hard choices point in the same general direction, and one just fits better).",
+  "positions": {
+    "_note": "Every word can start a sentence or follow a semicolon, except those in start_never. Only words listed under mid can sit inside a clause (', however,'), and only words under end can close a sentence (', though.').",
+    "start_never": [
+      "though"
+    ],
+    "mid": [
+      "however",
+      "though",
+      "therefore",
+      "thus",
+      "consequently",
+      "nevertheless",
+      "nonetheless",
+      "instead",
+      "as a result",
+      "for example",
+      "for instance",
+      "in fact",
+      "indeed",
+      "moreover",
+      "furthermore",
+      "in addition",
+      "likewise",
+      "similarly",
+      "specifically",
+      "in particular",
+      "meanwhile",
+      "in other words",
+      "that is",
+      "accordingly",
+      "in contrast",
+      "by contrast",
+      "on the other hand",
+      "conversely",
+      "subsequently",
+      "fortunately",
+      "unfortunately",
+      "surprisingly",
+      "not surprisingly",
+      "predictably",
+      "regardless",
+      "even so"
+    ],
+    "end": [
+      "though",
+      "however",
+      "instead",
+      "nonetheless",
+      "nevertheless",
+      "regardless",
+      "as a result",
+      "for example",
+      "for instance",
+      "in contrast",
+      "by contrast",
+      "in addition",
+      "even so"
+    ]
+  }
+}
