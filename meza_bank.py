@@ -12,8 +12,10 @@ Algebra bank from meza_math.py (every answer computed, no API calls) and spreads
 
     python meza_bank.py algebra                        # 100 questions -> runs/bank-algebra-<date_time>/
     python meza_bank.py algebra --count 100 --seed 2026 --out runs/algebra-bank
+    python meza_bank.py psda --count 500 --seed 2026 --out runs/psda-bank     # Problem-Solving and Data Analysis
 
 Upload the folder's questions.json on the portal's Practice page (admins: Practice > Algebra bank > Add questions).
+The Advanced Math and Problem-Solving and Data Analysis banks also ship with the portal as built-in banks.
 """
 
 from __future__ import annotations
@@ -43,12 +45,23 @@ ADV_SKILLS = (
     "Nonlinear equations in one variable and systems of equations in two variables",
     "Equivalent expressions",
 )
+PSDA_SKILLS = mm.meza_psda.SKILLS
 # Each bank: its domain tag, skills in portal order, id prefix, and each skill's share of the questions. Algebra splits
 # evenly; Advanced Math gives Nonlinear functions (23 types) and Nonlinear equations (17 types) more than Equivalent
 # expressions (7 types), so every type gets about 10-14 questions in a 500-question bank (Sebastian, Dec 2).
+# Problem-Solving and Data Analysis (Gabriel, Dec 5): each skill's share follows its number of question types (12, 8, 6,
+# 7, 4, 4, 3 of 44), so every type gets about 11-12 questions; each type keeps the grid-in share from the Meza notes
+# (GRID_IN_WEIGHT; Skill 7 has none) instead of the flat 1 in 4.
 BANKS = {
     "algebra": {"domain": DOMAIN, "skills": SKILLS, "prefix": "alg", "shares": None},
     "advanced-math": {"domain": "Advanced Math", "skills": ADV_SKILLS, "prefix": "adv", "shares": (0.44, 0.36, 0.20)},
+    "psda": {
+        "domain": mm.meza_psda.DOMAIN,
+        "skills": PSDA_SKILLS,
+        "prefix": "psda",
+        "shares": "types",
+        "grid": "per type",
+    },
 }
 LEVEL_SHARE = {"easy": 0.3, "medium": 0.4, "hard": 0.3}
 GRID_IN_SHARE = 0.25
@@ -64,9 +77,14 @@ def levels_for(family: str) -> tuple[str, ...]:
 
 
 def bank_families(bank: str = "algebra") -> list[str]:
-    """The families in a bank: Algebra's, or the ones meza_advmath registered (every other family, for now)."""
-    algebra = BANKS[bank]["domain"] == DOMAIN
-    return [f for f in mm.FAMILIES if (f in mm.ALGEBRA_FAMILIES) == algebra]
+    """The families in a bank, in registration order: Algebra's (meza_math.py), Advanced Math's (meza_advmath.py), or
+    Problem-Solving and Data Analysis's (meza_psda.py). No bank mixes in another's families."""
+    domain = BANKS[bank]["domain"]
+    if domain == DOMAIN:
+        return list(mm.ALGEBRA_FAMILIES)
+    if bank == "psda":
+        return [f for f in mm.FAMILIES if f in mm.meza_psda.FAMILIES]
+    return [f for f in mm.FAMILIES if f in mm.meza_advmath.FAMILIES]
 
 
 def skill_families(bank: str = "algebra") -> dict[str, list[str]]:
@@ -94,12 +112,25 @@ def split_shares(total: int, shares: tuple[float, ...]) -> list[int]:
     return out
 
 
+def split_by_types(total: int, types: list[int]) -> list[int]:
+    """Shares in proportion to the number of question types, rounded by largest remainder (500 -> 136, 91, 68, 80,
+    46, 45, 34 for PSDA)."""
+    exact = [total * t / sum(types) for t in types]
+    out = [int(x) for x in exact]
+    for i in sorted(range(len(out)), key=lambda i: -(exact[i] - out[i]))[: total - sum(out)]:
+        out[i] += 1
+    return out
+
+
 def plan(count: int, rng: random.Random, bank: str = "algebra") -> list[tuple[str, str, str, str]]:
     """(skill, family, level, format) for every slot."""
     by_skill = skill_families(bank)
     spec = BANKS[bank]
     skills = spec["skills"]
-    sizes = split_shares(count, spec["shares"]) if spec["shares"] else split_evenly(count, len(skills))
+    if spec["shares"] == "types":
+        sizes = split_by_types(count, [len(by_skill[s]) for s in skills])
+    else:
+        sizes = split_shares(count, spec["shares"]) if spec["shares"] else split_evenly(count, len(skills))
     level_count: Counter[str] = Counter()
     last_level: dict[str, str] = {}
     slots = []
@@ -118,6 +149,11 @@ def plan(count: int, rng: random.Random, bank: str = "algebra") -> list[tuple[st
             level_count[level] += 1
             last_level[fam] = level
             slots.append((skill, fam, level, "mcq"))
+    if spec.get("grid") == "per type":  # each type's own grid-in share, from the notes
+        return [
+            (skill, fam, level, "spr" if rng.random() < mm.GRID_IN_WEIGHT.get((fam, level), 0) else "mcq")
+            for skill, fam, level, _ in slots
+        ]
     # About 1 in 4 grid-in overall, picked among the slots whose type can be a grid-in at that level.
     can = [i for i, (_, fam, level, _) in enumerate(slots) if allows_grid_in(fam, level)]
     for i in rng.sample(can, min(len(can), round(count * GRID_IN_SHARE))):

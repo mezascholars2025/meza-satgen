@@ -109,6 +109,18 @@ class MathItem:
     decimals: bool = False  # show numeric choices as decimals (0.4) instead of fractions (2/5)
     figure: str = ""  # an SVG graph shown between the passage and the question
     spr_decimal: bool = False  # grid-in answer shown as a decimal (72.8) instead of a fraction (364/5)
+    style: str = ""  # numeric choices shown as percents ("percent": 35%) or prices ("money": $67.50); grid-ins stay plain
+    cents: bool = False  # money choices: show cents on every choice (set when any choice has cents)
+    variant: str = ""  # which version of the family this is (explanations can pick a key idea per version)
+
+    def show_choice(self, v) -> str:
+        """How a numeric choice is printed: as a number, or as a percent or a price when the question asks for one."""
+        base = dec if self.decimals else num
+        if self.style == "percent":
+            return base(v) + "%"
+        if self.style == "money":
+            return f"${float(v):,.2f}" if self.cents else f"${int(v):,}"
+        return base(v)
 
     @property
     def domain(self) -> str:
@@ -153,8 +165,8 @@ class MathItem:
                     seen.add(v)
                     wrong.append((v, "an arithmetic slip near the correct value"))
         values = sorted([(self.answer, "")] + wrong[:3], key=lambda v: v[0])
-        show = dec if self.decimals else num
-        self.choices = {k: show(v) for k, (v, _) in zip("ABCD", values, strict=True)}
+        self.cents = any(v.denominator != 1 for v, _ in values)
+        self.choices = {k: self.show_choice(v) for k, (v, _) in zip("ABCD", values, strict=True)}
         self.key = next(k for k, (v, _) in zip("ABCD", values, strict=True) if v == self.answer)
         self.mistakes = list(wrong[:3])
         if used is not None:
@@ -197,7 +209,7 @@ class MathItem:
         elif self.key_text:
             show = lambda v: v  # noqa: E731
         else:
-            show = dec if self.decimals else num
+            show = self.show_choice
         return meza_explain.build(self, show)
 
     def to_record(self) -> dict:
@@ -5906,6 +5918,9 @@ FAMILIES = {
 ALGEBRA_FAMILIES = tuple(FAMILIES)  # Advanced Math (meza_advmath.py) adds its own families below
 ALGEBRA_SKILLS = (SKILL, FUNC_SKILL, TWO_SKILL, SYS_SKILL, INEQ_SKILL)
 DOMAIN_OF: dict[str, str] = {s: "Algebra" for s in ALGEBRA_SKILLS}
+# (family, level) -> chance a planned question is a grid-in; 0.25 when not listed. Problem-Solving and Data Analysis
+# (meza_psda.py) sets its own from the Meza notes ("mostly grid-in", "multiple choice only", ...).
+GRID_IN_WEIGHT: dict[tuple[str, str], float] = {}
 
 
 # ----------------------------------------------------------------------------- stories (word problems)
@@ -6028,13 +6043,14 @@ def claude_caller(model: str, temperature: float = 1.0):
 
 
 def plan(count: int, families: list[str], rng: random.Random) -> list[tuple[str, str, str]]:
-    """Spread families and levels evenly; about 3 in 4 multiple choice (the rest grid-in), as on the test."""
+    """Spread families and levels evenly; about 3 in 4 multiple choice (the rest grid-in), as on the test, unless a
+    family sets its own grid-in share (GRID_IN_WEIGHT)."""
     slots = []
     for i in range(count):
         fam = families[i % len(families)]
         levels = FAMILY_LEVELS.get(fam, LEVELS)
         level = levels[(i // len(families)) % len(levels)]
-        fmt = "spr" if rng.random() < 0.25 else "mcq"
+        fmt = "spr" if rng.random() < GRID_IN_WEIGHT.get((fam, level), 0.25) else "mcq"
         slots.append((fam, level, fmt))
     return slots
 
@@ -6058,7 +6074,7 @@ def main(argv: list[str]) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     run = sub.add_parser("run")
     run.add_argument("--count", type=int, default=8)
-    run.add_argument("--domain", choices=["algebra", "advanced-math", "all"], default="all")
+    run.add_argument("--domain", choices=["algebra", "advanced-math", "psda", "all"], default="all")
     run.add_argument("--families", default=None, help="comma-separated families (default: every family in --domain)")
     run.add_argument("--seed", type=int, default=None)
     run.add_argument(
@@ -6083,7 +6099,9 @@ def main(argv: list[str]) -> int:
     elif args.domain == "algebra":
         families = list(ALGEBRA_FAMILIES)
     elif args.domain == "advanced-math":
-        families = [f for f in FAMILIES if f not in ALGEBRA_FAMILIES]
+        families = list(meza_advmath.FAMILIES)
+    elif args.domain == "psda":
+        families = list(meza_psda.FAMILIES)
     else:
         families = list(FAMILIES)
     items = generate(args.count, families, seed, story)
@@ -6101,9 +6119,11 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-# Advanced Math lives in its own file and registers its families here (FAMILIES, FAMILY_LEVELS, DOMAIN_OF). This import
-# stays at the very end: meza_advmath imports this module and needs everything above to exist already.
-import meza_advmath  # noqa: E402, F401
+# Advanced Math and Problem-Solving and Data Analysis live in their own files and register their families here
+# (FAMILIES, FAMILY_LEVELS, DOMAIN_OF, GRID_IN_WEIGHT). These imports stay at the very end: each module imports this one
+# and needs everything above to exist already.
+import meza_advmath  # noqa: E402
+import meza_psda  # noqa: E402
 
 if __name__ == "__main__":
     import meza_math  # run as the real module (not __main__), so Advanced Math registers into the same FAMILIES

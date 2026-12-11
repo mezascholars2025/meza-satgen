@@ -384,7 +384,8 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "is not f(a + b).",
         "hard": "Find each function value in terms of the constant, then divide. When every term has the same power of "
         "the constant, it cancels and leaves a number.",
-    },    "exp_word_model": {
+    },
+    "exp_word_model": {
         "easy": "Growth or decay by r% each time: y = (starting amount)(1 + r)^x for growth, (1 − r)^x for decay, with "
         "r as a decimal. The exponent counts how many times the change happens.",
         "medium": "The base comes from the percent (1 + r or 1 − r). The exponent must count the number of changes: x/k "
@@ -426,7 +427,8 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "u = −b/(2a); plug that in.",
     },
     "func_y_intercept": "The y-intercept is where x = 0. Put 0 in for every x and simplify carefully: signs inside "
-    "parentheses, powers before multiplying, and exponents that are not 0.",    "revenue_max": {
+    "parentheses, powers before multiplying, and exponents that are not 0.",
+    "revenue_max": {
         "easy": "Revenue that rises and then falls is a downward parabola; its vertex (price, revenue) is the best price "
         "and the most money.",
         "medium": "The best price is the x-value of the vertex, x = −b/(2a); the most money is R at that price.",
@@ -468,7 +470,7 @@ IDEAS: dict[str, str | dict[str, str]] = {
     "monthly_growth": "Growth of r% a month multiplies by 1 + r each month: after n months the amount is "
     "P(1 + r)^n. The increase is that amount minus the starting amount P.",
     "shift_through_point": "Write the new function: up k adds k outside; right h replaces x with x − h; left h with "
-    "x + h. Then put the given point into the new function and solve for the unknown.",    # --- Nonlinear equations in one variable and systems of equations in two variables
+    "x + h. Then put the given point into the new function and solve for the unknown.",  # --- Nonlinear equations in one variable and systems of equations in two variables
     "quad_no_solution_letter": "A quadratic ax² + bx + c = 0 has no real solution exactly when b² − 4ac < 0 (zero gives "
     "one solution, positive gives two). Write that inequality with the letter in it and solve; then pick the least or "
     "greatest integer that fits.",
@@ -497,7 +499,7 @@ IDEAS: dict[str, str | dict[str, str]] = {
     "graph_f_equals_g": "f(a) = g(a) asks where the two graphs meet: set f(x) = g(x) and solve; a is an x-value of an "
     "intersection point.",
     "factor_out_letter": "Move every term with the letter you want to one side and everything else to the other, factor "
-    "that letter out, then divide by what is left in the parentheses.",    # --- Equivalent expressions
+    "that letter out, then divide by what is left in the parentheses.",  # --- Equivalent expressions
     "equiv_expression": {
         "easy": "Distribute each outside term to every term inside its parentheses (a minus sign in front flips every "
         "sign), then combine like terms: the same letters with the same exponents.",
@@ -528,6 +530,383 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "hard": "Synthetic division: list every coefficient (0 for a missing power), bring down, multiply by k, add; the "
         "bottom row is the quotient, one degree lower, and the last number is the remainder.",
     },
+    # --- Problem-Solving and Data Analysis (meza_psda.py): Ratios, rates, proportional relationships, and units
+    "unit_convert": {
+        "easy": "Decide whether the new unit is smaller or bigger. A smaller unit means more of them, so multiply by "
+        "the conversion number; a bigger unit means fewer, so divide.",
+        "medium": "Convert one step at a time and write the units after every step (hours to minutes to seconds). For "
+        "a rate, change the amount and the time separately; for an area, square the conversion number.",
+        "hard": "Chain the facts so the units cancel, and check whether each step multiplies or divides. Square units "
+        "need the factor squared (1 yard = 3 feet, so 1 square yard = 9 square feet), and so does a time squared. "
+        "Round only at the end.",
+    },
+    "rate_problems": {
+        "easy": "Rate × time = total, total ÷ time = rate, and total ÷ rate = time. Decide which of the three the "
+        "question asks for.",
+        "medium": "Make the units match before multiplying or dividing: change hours to minutes (× 60) or minutes to "
+        "hours (÷ 60) so they agree with the rate, and keep track of the decimal point.",
+        "hard": "Build the rate from the totals first (total ÷ time), then use it. When two parts have different "
+        "times, add the totals and the times; don't average the two rates.",
+    },
+    "letter_rates": "Treat each letter like a number. Write the rate for one unit (one minute, one hour, one item), "
+    "then multiply by how many units the question asks about, changing units the same way you would with numbers.",
+    "multi_step_rate": {
+        "easy": "Do one step at a time: first the total (a count times a size, or an amount times a price), then the "
+        "unit change or the percent.",
+        "medium": "Chain the rates so the units cancel: miles ÷ (miles per gallon) = gallons, and gallons × (dollars "
+        "per gallon) = dollars. Change a supply into the container's unit before dividing.",
+        "hard": "Plan the chain of units from what you have to what the question asks for (liters → milliliters → "
+        "bottles → bottles per hour), then do one step at a time.",
+    },
+    "compare_multipliers": {
+        "easy": "Find each group separately (a fraction of the total), then subtract to see how many more.",
+        "medium": "Change the run time into the same unit as the repeat times, divide to count each machine's parts, "
+        "then subtract.",
+        "hard": "Compare through a shared amount: find the time (or total) in one situation, then see how much the "
+        "other does in that same time. With a letter, subtract the fractions over a common denominator.",
+    },
+    "density_area": {
+        "easy": "Density = amount ÷ area, so amount = density × area and area = amount ÷ density.",
+        "medium": "Use only the area that counts (subtract the part that can't be used), or find how much the density "
+        "changed before multiplying by the area.",
+        "hard": "Find the area first (from the sides, a ratio, or a formula), or split the region into parts with "
+        "their own densities and add the parts' totals.",
+    },
+    "mass_density": {
+        "easy": "Density is mass per unit of volume, so mass = density × volume.",
+        "medium": "Find the cube's volume first (edge × edge × edge), then density = mass ÷ volume.",
+        "hard": "Volume first: a cube is edge³, and a sphere is 4/3 πr³ with r half the diameter. To go from a mass "
+        "back to an edge, find the volume (mass ÷ density), then take the cube root.",
+    },
+    "simplest_ratio": {
+        "easy": "Write the two amounts in the order the question names them, then divide both by their greatest "
+        "common factor.",
+        "medium": "Find each rate first (total ÷ count), then write the two rates as a ratio and simplify.",
+        "hard": "For part to whole, add the parts to get the whole. To join two ratios, rewrite them so the shared "
+        "quantity has the same number in both.",
+    },
+    "equivalent_ratio": {
+        "easy": "Equivalent ratios scale by the same number: find how many times bigger one known value is, then "
+        "scale the other by the same amount.",
+        "medium": "Cross multiply (or scale) to find the missing value; with a letter, keep it in the expression. If "
+        "the unknown is inside an expression like x + 3, find that expression first, then x.",
+        "hard": "Cross multiply, then collect the unknown on one side. With a total and a ratio, add the parts to "
+        "find the size of one part.",
+    },
+    "ratio_equations": {
+        "easy": "Divide both sides by the same thing to get the ratio the question asks for (from 3x = 12y, divide "
+        "both sides by 3y to get x/y).",
+        "medium": "Find x/y from the given equation, then rewrite the expression using x/y (for example, (x + y)/y = "
+        "x/y + 1), or substitute for one letter.",
+        "hard": "Solve each equation for one letter in terms of the next (a in terms of b, b in terms of c), then "
+        "substitute.",
+    },
+    "scale_shapes": {
+        "easy": "The scale factor is a new length ÷ the matching old length; multiply every length by it.",
+        "medium": "Write the scale as a ratio (model to real, or length to width) and set up a proportion; a letter "
+        "stays in the expression.",
+        "hard": "Use the scale first (find the real length in the scale's unit), then change to the unit the question "
+        "asks for.",
+    },
+    "keep_ratio": {
+        "easy": "Keeping a ratio means multiplying both amounts by the same number.",
+        "medium": "Find the ratio (or the rate) first. An increase in one amount gives an increase in the other equal "
+        "to the ratio times that increase.",
+        "hard": "Check each choice: a change keeps the ratio only if the new amounts simplify to the same ratio (or "
+        "the rate stays the same).",
+    },
+    # --- Percentages (meza_psda.py)
+    "percent_part_whole": {
+        "easy": "Part = percent × whole, with the percent as a decimal (35% = 0.35). To find what percent a part is, "
+        "divide the part by the whole and multiply by 100.",
+        "medium": "Work backward with whole = part ÷ percent (as a decimal). In a two-way table, divide by the total "
+        "of the row the question names, not the grand total.",
+        "hard": "Change a small percent to a decimal carefully (0.35% = 0.0035). When the groups are percents and "
+        "only one group is a count, find that group's percent, then the whole.",
+    },
+    "percent_change": {
+        "easy": "New amount = start × (1 + percent) for an increase, or start × (1 − percent) for a decrease. Percent "
+        "change = change ÷ starting value × 100.",
+        "medium": "Percent change = (new − old) ÷ old × 100. If y = 1.35x, then y is 35% greater than x: subtract 1 "
+        "from the multiplier.",
+        "hard": "Read the two values carefully, then divide the change by the starting value. A change can be more "
+        "than 100%: tripling is a 200% increase.",
+    },
+    "percent_multiplier": {
+        "easy": "Increasing by p% multiplies by (1 + p/100); decreasing multiplies by (1 − p/100). So a 20% increase "
+        "gives 1.2x.",
+        "medium": "Write the percent as a decimal and add it to 1 (increase) or take it from 1 (decrease). To read "
+        "the percent from a multiplier, find its distance from 1 and multiply by 100.",
+        "hard": "Multiply the starting coefficient by the multiplier (1.5x grown by 20% is 1.5 × 1.2 = 1.8x). A fixed "
+        "percent of the original for each item adds up: P = rate × number of items.",
+    },
+    "percent_original": {
+        "easy": "The new amount is the original times the multiplier, so divide the new amount by the multiplier (by "
+        "1.1 after a 10% increase).",
+        "medium": "Divide the new amount by the multiplier: by 1.08 after an 8% increase, by 0.85 after a 15% "
+        "decrease.",
+        "hard": "Divide by the multiplier to get the original. If the question asks how many were removed, take the "
+        "percent of the original (or subtract what is left).",
+    },
+    "two_changes": {
+        "easy": "Do the changes one at a time: the second percent applies to the new amount, not the original.",
+        "medium": "The same percent twice means multiplying by the same multiplier twice (0.85 × 0.85), not one 30% "
+        "drop.",
+        "hard": "Multiply the multipliers (1.4 × 0.75 = 1.05, a 5% increase). To work backward, divide by the product "
+        "of the multipliers.",
+    },
+    "percent_of_percent": {
+        "easy": "Take the second percent of the first group, not of everyone: 30% of half is 15% of the whole.",
+        "medium": "A percent of a percent multiplies: 25% of 40% is 0.25 × 40% = 10%.",
+        "hard": "Multiply down the layers, then subtract from 100% if the question asks who is left out. When parts "
+        "have different percents, find each part's share of the whole and add them.",
+    },
+    "chained_percent": {
+        "easy": "'p% of' means multiply by p/100; 'p% greater than' means multiply by 1 + p/100; 'p% less than' means "
+        "multiply by 1 − p/100.",
+        "medium": "Turn each statement into an equation, then substitute one into the other.",
+        "hard": "Write each statement as a multiplier, start from the letter you know, and multiply along the chain.",
+    },
+    "scale_percent": {
+        "easy": "When the drawing gets k times bigger, each unit on the drawing stands for 1/k as much real distance.",
+        "medium": "Enlarging by p% multiplies drawing lengths by 1 + p/100, so divide the real distance per unit by "
+        "that number.",
+        "hard": "Find the new length of one old unit (× 1 + p/100 for an enlargement, × 1 − p/100 for a reduction), "
+        "then divide the real distance by it.",
+    },
+    # --- One-variable data (meza_psda.py)
+    "read_charts": {
+        "easy": "Find the bar, row, or column of dots the question names and read its count from the scale; for 'how "
+        "many more,' subtract two counts.",
+        "medium": "In a frequency table, the data values are in one column and how often they occur is in the other. "
+        "A value with frequency 0 is not in the data. For 'at least,' include the row at the cutoff.",
+        "hard": "Each row stands for many data values: multiply each value by its frequency to find the total, or add "
+        "the frequencies of every row that fits the condition.",
+    },
+    "center_measures": {
+        "easy": "The median is the middle value of an ordered list; the mean is the total divided by the number of "
+        "values.",
+        "medium": "Put the values in order first. With an even count, the median is the mean of the two middle "
+        "values. In a frequency table, count through the frequencies to find the middle data value, and divide the "
+        "total by the sum of the frequencies, not by the number of rows.",
+        "hard": "For each group, find where its median falls: the middle position for an odd count, or the mean of "
+        "the two middle values for an even count. Then compare.",
+    },
+    "box_grouped": {
+        "easy": "In a box plot, the line inside the box is the median; the box edges are the first and third "
+        "quartiles, and the whisker ends are the minimum and maximum.",
+        "medium": "Find the position of the median (the middle value), then use running totals to see which row of "
+        "the table holds that position.",
+        "hard": "Range = maximum − minimum, read whisker end to whisker end. A box plot shows the median, quartiles, "
+        "and extremes, but never the mean. From intervals, the smallest possible mean uses the lowest value each "
+        "interval allows.",
+    },
+    "data_change": {
+        "easy": "Adding a value above the mean raises the mean; adding a value below the mean lowers it.",
+        "medium": "Adding the same number to every value shifts the center by that number but leaves the spread the "
+        "same. A change far from the middle moves the mean but often not the median. Removing the value farthest from "
+        "the mean changes the mean the most.",
+        "hard": "Check each measure separately. The median depends only on the middle values, so it stays put when "
+        "those don't change; the mean depends on every value.",
+    },
+    "compare_sets": {
+        "easy": "Compute each mean (total ÷ count) and compare them.",
+        "medium": "Judge standard deviation by eye: a shifted copy has the same spread, and values bunched near the "
+        "center have a smaller standard deviation. A few large values pull the mean above the median.",
+        "hard": "Symmetric data have the mean equal to the median. Scaling every frequency by the same k does not "
+        "change the mean or the median. A summary table shows only what it lists.",
+    },
+    "mean_totals": {
+        "easy": "Mean × count = total. Find the total the mean requires, then subtract the values you know.",
+        "medium": "Write the condition as an equation using totals: mean = total ÷ count.",
+        "hard": "Work with totals, not means: total = mean × count. Subtract totals to find a removed value, and add "
+        "totals (then divide by the combined count) to combine groups.",
+    },
+    # --- Two-variable data (meza_psda.py)
+    "read_xy": {
+        "easy": "Each point's height is its value: find the x-value on the horizontal axis, go straight up to the "
+        "graph, and read straight across to the vertical axis. The greatest value is the highest point.",
+        "medium": "Average rate of change = (change in y) ÷ (change in x) between two points; it is negative when the "
+        "value falls. When only every other gridline is numbered, count gridlines to read the values in between. "
+        "'Increased the most' is about the steepest rise, and a mean of several readings is their total ÷ how many.",
+        "medium:avg": "Read each year's value (count gridlines up from a numbered one when needed), add the values, "
+        "and divide by how many years there are, counting both the first and the last year.",
+        "medium:change": "The greatest increase between two consecutive years is the steepest rising segment, not the "
+        "highest point. Read each value, counting gridlines from a numbered one, and subtract.",
+        "medium:match": "Match each part of the story to a piece of the graph: a constant rate is a straight segment, "
+        "no change is a flat segment, a faster rate is a steeper segment, and going back down is a falling segment.",
+        "hard": "When x counts days after a date, turn each date into an x-value first: subtract the starting day "
+        "(June 15 is 15 − 3 = 12 days after June 3). Then read the graph at that x, not at the date itself.",
+        "hard:running": "On a running-total graph, the steepness is the rate: flat means a rate of 0, and a higher "
+        "total is not a faster rate.",
+        "hard:running_rate": "The average rate over a stretch of a running-total graph is (change in total) ÷ "
+        "(number of days). Days when the total stays flat still count as days.",
+    },
+    "fit_predict": {
+        "easy": "A prediction comes from the line (or the trend), not from a data point: go up from the x-value to the "
+        "line and read across.",
+        "medium": "Actual value = the data point; predicted value = the line at the same x. A point above the line has "
+        "an actual value greater than predicted.",
+        "hard": "Find the data point the question describes first, then compare it with the model at the same x. The "
+        "model predicts too much for points below it.",
+        "hard:curve": "A prediction comes from the model, not from the data points: go up from the x-value to the "
+        "curve and read across.",
+        "hard:curve_gap": "Actual value = the data point; predicted value = the curve at the same x. Read both, "
+        "counting gridlines from a numbered one, then subtract.",
+        "hard:described": "Apply the conditions in order: first keep only the points on the named side, then find the "
+        "highest of those. Use the equation to compute the predicted value at its x.",
+        "hard:greater": "Count only the points on the named side. The model predicts too much for points below the "
+        "line.",
+    },
+    "fit_slope": {
+        "medium:meaning": "The slope is the predicted change in y for each increase of 1 in x, in y's units: when y is "
+        "in thousands of dollars, a slope of 1.5 means $1,500.",
+        "hard:several": "Put the change in x into x's units first (30 minutes = 0.5 hour; 500 feet = 0.5 thousand "
+        "feet), multiply by the slope, then give the answer in the units the question asks for.",
+        "easy": "Points that rise from left to right show a positive association (positive slope); points that fall "
+        "show a negative one.",
+        "medium": "Slope = rise ÷ run using the numbers on the axes, not the count of grid squares. It is the "
+        "predicted change in y for each increase of 1 in x.",
+        "hard": "The slope is the change for 1 unit of x: multiply it by the number of units for a bigger change, and "
+        "read the scale when each gridline stands for several units.",
+    },
+    "best_model": {
+        "easy": "Check signs first: the direction of the data gives the sign of the slope, and where the data meet the "
+        "y-axis gives the sign of the y-intercept.",
+        "easy:exp_growth": "In y = a(b)^x, a is the value at x = 0 and b is the factor for each step of 1: greater "
+        "than 1 for growth.",
+        "easy:graph_fit": "A line of best fit follows the direction of the data and has points on both sides of it "
+        "along its whole length.",
+        "medium": "Estimate the y-intercept where the data meet x = 0 and the slope from two far-apart spots, then "
+        "check each choice at both ends of the data: the right line passes through the middle of the points at both "
+        "ends.",
+        "hard": "The y-intercept is the value at x = 0, even when the axis starts somewhere else: extend the line "
+        "back to x = 0.",
+        "hard:quad": "A parabola that opens down has a negative x² coefficient, and one that opens up has a positive "
+        "one. The constant term is where the parabola crosses the y-axis.",
+        "hard:decay": "In y = a(b)^x, a is the value at x = 0 and b is the factor for each step of 1: between 0 and 1 "
+        "for decay.",
+    },
+    "lin_vs_exp": {
+        "medium:table": "Linear means y changes by the same amount for each increase of 1 in x. Check the x-steps as "
+        "well as the y-steps: equal y-changes over unequal x-steps are not linear.",
+        "easy": "Linear: the same amount added or subtracted each step (a straight line). Exponential: multiplied by "
+        "the same factor each step (a curve).",
+        "medium": "A percent of the current amount each period is exponential; a percent of a fixed amount is just a "
+        "fixed amount, so it is linear. In a table, check whether y changes by the same amount for each 1 in x.",
+        "hard": "A constant percent of x is a constant times x: linear. Exponential growth adds more each period, so "
+        "it eventually passes any linear growth.",
+    },
+    "model_change": {
+        "easy": "A point on the line doesn't move it. A point above or below the line at the middle x-value shifts the "
+        "line up or down without tilting it.",
+        "medium": "Multiplying every y-value by k multiplies both the slope and the y-intercept by k. Adding c to "
+        "every y-value then raises the y-intercept by c and leaves the slope alone.",
+        "hard": "A point far from the line pulls the line toward it (removing one lets the line move away). Compare "
+        "its x-value with the mean of the x-values: a pull right of the middle tilts the slope one way, a pull left of "
+        "the middle tilts it the other way.",
+    },
+    "doubling": {
+        "easy": "Each doubling multiplies by 2, so k doublings multiply by 2^k. To go back to the start, divide by "
+        "2^k.",
+        "medium": "Count the doublings first (time ÷ time per doubling), then multiply or divide by 2 to that power.",
+        "medium:time": "Find the growth factor (final ÷ start) and write it as a power of 2 to count the doublings; "
+        "then multiply by the time per doubling.",
+        "hard": "Put the whole time span into one unit first (minutes, or days), divide by the time per doubling, then "
+        "divide by 2 to that power.",
+    },
+    "prob_counts": {
+        "easy": "Probability = (number of ways that fit) ÷ (total number). The bottom is everything that could be "
+        "picked; 'not' means the total minus the ones that fit.",
+        "easy:rate": "'k out of every m' is the probability k ÷ m. 'Not' is 1 minus that probability.",
+        "medium": "Find the total first by adding every group (or by working out the groups that are described as "
+        "fractions); then the probability is the part that fits over that total.",
+        "medium:expr": "The total is the sum of every group's expression. The probability is the group's expression "
+        "over that total.",
+        "hard": "Count only the numbers that pass both tests. The bottom is every number that could be picked, not "
+        "just the ones in the second condition's range.",
+        "hard:expr3": "Add all three groups for the total; 'not' a color means the other two groups on top.",
+    },
+    "table_prob": {
+        "easy": "When one person or thing is picked from the whole table, the bottom of the fraction is the grand "
+        "total. A row or column total goes on top.",
+        "easy:missing": "Every cell adds up to the grand total, so the missing cell is the grand total minus all the "
+        "other cells.",
+        "medium": "'A and B' is one cell. Over the whole group, it goes over the grand total (add every cell when no "
+        "totals are shown).",
+        "hard": "Fill in what is missing from the totals that are given, then put the part that fits over the grand "
+        "total.",
+        "hard:either": "'A or B' is the row plus the column minus the cell they share, so the overlap is counted "
+        "once. The bottom is the grand total.",
+    },
+    "cond_prob": {
+        "all": "'Given that,' 'of the,' and 'if one of the ___ is selected' name the group you choose from. That "
+        "group's total is the bottom of the fraction; the part of it that fits is the top.",
+        "medium:closest": "Find the fraction of the column total first, then compare each group's count with it.",
+        "hard:props": "Proportions work like counts: divide the cell by the given group's total, not by 1.",
+        "hard:story": "Work out how many are in the given group from the story first. That number is the bottom.",
+    },
+    "prob_backward": {
+        "easy": "Number = probability × total.",
+        "medium": "Turn each probability into a count (probability × total), then subtract them from the total.",
+        "hard": "A 'given that' probability is a fraction of that row or column. Use it to find the group's total, "
+        "then the missing cell.",
+        "hard:round": "The expected number is probability × total. Round only at the end.",
+    },
+    "sample_estimate": {
+        "easy": "A random sample stands in for the whole group: the fraction of the sample with the trait, times the "
+        "size of the whole group, is the best estimate.",
+        "easy:mean": "Find the mean of the sample first; the mean per unit times the number of units is the best "
+        "estimate of the total.",
+        "medium": "Add the sample counts that fit the question first, then scale that fraction up to the whole group.",
+        "medium:statement": "A sample can only estimate the whole group. A conclusion should call the number a best "
+        "estimate, never an exact count.",
+        "medium:range": "Work out the best estimate (it does not need to be a whole number), then find the range it "
+        "falls in.",
+        "hard": "A count of people or things is a whole number, so turn a rounded percent back into a count first. "
+        "Then scale the representative group up: the number of groups times the average group size.",
+        "hard:win": "Estimate each side's votes for the whole group, then subtract: the difference in the sample "
+        "fraction times the number of voters.",
+    },
+    "moe_conclusion": {
+        "all": "Estimate ± margin of error gives the plausible values for the mean or percent of the whole "
+        "population that was sampled. Inside the range is plausible; outside is unlikely but not impossible.",
+        "medium": "The plausible range is about one number: the mean or percent of the population that was sampled. "
+        "It says nothing about individual values, the sample itself, or a larger group.",
+        "hard:recording": "A margin of error measures only the variation that comes from random sampling. It does "
+        "not cover mistakes in how the data were collected or recorded.",
+    },
+    "plausible_range": {
+        "all": "The plausible values run from estimate − margin of error to estimate + margin of error.",
+        "medium:find_moe": "The margin of error is the distance from the estimate to either end of the range: half "
+        "the range's width.",
+        "hard": "Find the plausible percents first (estimate ± margin), then turn each end into a count by taking "
+        "that percent of the whole population.",
+    },
+    "sample_size_moe": {
+        "all": "With margins of error calculated the same way, a larger random sample gives a smaller margin of "
+        "error. Sample size does not push the estimate up or down.",
+        "hard:double": "A larger sample makes the margin of error smaller, but doubling the sample does not halve it.",
+    },
+    "apply_group": {
+        "all": "Results from a random sample apply to the whole group the sample was chosen from: every limit on who "
+        "could be chosen (place, grade, age, subject) stays. They do not apply to a group with people who could not "
+        "have been chosen.",
+        "hard:table": "A table can show part of the sample; the results still apply to the whole group the full "
+        "sample was chosen from.",
+        "hard:cause": "Random sampling lets results apply to the population sampled. Only random assignment of the "
+        "treatments lets you conclude cause and effect; without it, only a relationship.",
+    },
+    "sample_guarantee": {
+        "all": "A random sample guarantees facts about the sample itself and that its result is the best estimate "
+        "for the population. It guarantees nothing exact about the population, another sample, or another place.",
+    },
+    "biased_sample": {
+        "all": "A sample represents a population only if everyone in it could be chosen at random. If the way people "
+        "were chosen is tied to what is being measured, the results are biased, however many are asked.",
+        "hard": "People who choose to respond (call-in, online, or text polls) often feel more strongly than others, "
+        "so a volunteer sample is biased. Neither a bigger poll nor a poll biased the other way fixes it.",
+    },
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -550,8 +929,7 @@ TIPS: dict[str, str | dict[str, str]] = {
     "no_solution_k": "No solution = same slope, different y-intercept: two parallel lines in Desmos.",
     "how_many_solutions": "In Desmos, graph each side as its own line: crossing lines (one solution), parallel lines "
     "(none), or the same line (infinitely many).",
-    "infinite_two_constants": "Write the simplified left side right above the right side and match them term by "
-    "term.",
+    "infinite_two_constants": "Write the simplified left side right above the right side and match them term by term.",
     "fraction_decimal": {
         "easy": "Multiplying every term by 10 turns 0.4x + 1.2 = 3.6 into 4x + 12 = 36.",
         "medium": "Every term gets multiplied by the denominator, including the terms without fractions.",
@@ -616,7 +994,8 @@ TIPS: dict[str, str | dict[str, str]] = {
     "exp_crossings": "Pick numbers that fit the conditions (like a = 10, b = 1, c = 3), graph it in Desmos, and count.",
     "integer_pair": "Desmos: graph xy = the product and the relationship as a line, and read the point where both are "
     "positive.",
-    "scaled_input": "Check with a number: let the constant be 1, work out each side, and compare with the choices.",    "exp_word_model": "Check the first step: after one period the amount should be the start times the base.",
+    "scaled_input": "Check with a number: let the constant be 1, work out each side, and compare with the choices.",
+    "exp_word_model": "Check the first step: after one period the amount should be the start times the base.",
     "graph_intercept_meaning": "Say the point out loud with units: 'at x hours, there are y bacteria.'",
     "graph_point_meaning": "Find the point on the graph: top = maximum, left edge (x = 0) = start, on the x-axis = ground.",
     "table_combo": "Desmos: type the table, use a regression y₁ ~ mx₁ + b, then define the new function and find its "
@@ -624,7 +1003,8 @@ TIPS: dict[str, str | dict[str, str]] = {
     "quad_letter_intercept": "Graph it in Desmos (use any value for a missing constant that fits the given point).",
     "translate_function": "Check in Desmos: graph f and your answer; the answer should be the same curve, moved.",
     "func_extreme": "Graph it in Desmos and click the vertex.",
-    "func_y_intercept": "Graph it in Desmos and click where it crosses the y-axis.",    "revenue_max": "Golden rule: does it ask for the price or for the money? They are the two coordinates of the vertex.",
+    "func_y_intercept": "Graph it in Desmos and click where it crosses the y-axis.",
+    "revenue_max": "Golden rule: does it ask for the price or for the money? They are the two coordinates of the vertex.",
     "func_in_equation": "Get f(x) alone before finding the vertex, or graph the solved f(x) in Desmos.",
     "model_feature_meaning": "Say each feature with its units: input units for an x-value, output units for a y-value.",
     "vertex_meaning": "Graph it in Desmos, click the vertex, then put both numbers into the sentence with their units.",
@@ -637,7 +1017,8 @@ TIPS: dict[str, str | dict[str, str]] = {
     "extreme_x_domain": "Graph it in Desmos with the domain {a ≤ x ≤ b} after the function, and look at both ends.",
     "graph_to_table": "Test one row at a time and cross out a table as soon as one row is off the graph.",
     "monthly_growth": "Golden rule: 'how much did it increase' means subtract the starting amount.",
-    "shift_through_point": "Check: put the point into your new function; both sides should match.",    "quad_no_solution_letter": "Check your answer and the next integer over: one should give no solution, the other not.",
+    "shift_through_point": "Check: put the point into your new function; both sides should match.",
+    "quad_no_solution_letter": "Check your answer and the next integer over: one should give no solution, the other not.",
     "solve_in_terms": "Check: let the other letter be 1, solve for x, and compare with the choices.",
     "quad_expression_value": "Golden rule: the question asks for the expression, not x.",
     "quad_formula_root": "Desmos: graph y = (left side) and read the x-intercepts, then compare decimals with the choices.",
@@ -650,25 +1031,115 @@ TIPS: dict[str, str | dict[str, str]] = {
     "quad_rearrange_solution": "Desmos: type the whole equation; it draws a vertical line at each solution.",
     "system_graph_choice": "Cross out a graph as soon as one feature is wrong.",
     "graph_f_equals_g": "Desmos: graph both and click where they cross.",
-    "factor_out_letter": "Check: pick numbers for the other letters, solve, and test each choice.",    "equiv_expression": "Desmos check: graph the original and a choice; equivalent expressions give the same graph.",
+    "factor_out_letter": "Check: pick numbers for the other letters, solve, and test each choice.",
+    "equiv_expression": "Desmos check: graph the original and a choice; equivalent expressions give the same graph.",
     "factor_letter": "Desmos: graph the quadratic; a factor x + k means a zero at x = −k.",
     "identity_constants": "Plug in easy values of x (0 and 1) on both sides to get quick equations for the letters.",
     "poly_subtract": "Rewrite the subtraction as adding the opposite of every term before combining.",
     "factor_patterns": "Check by multiplying your answer back out.",
     "solve_formula": "Check: pick numbers, find the letter from the formula, and test each choice.",
     "poly_division": "Desmos: graph p(x); it crosses the x-axis at x = k exactly when x − k is a factor.",
+    # --- Problem-Solving and Data Analysis (meza_psda.py)
+    "unit_convert": "Write each fact as a fraction equal to 1 (12 inches / 1 foot) and check that the units you don't "
+    "want cancel. Sense check: a smaller unit means a bigger number.",
+    "rate_problems": "Write the units with every number (pages per minute × minutes = pages). If the units don't come "
+    "out to what the question asks for, the setup is wrong.",
+    "letter_rates": "Pick easy numbers for the letters, work the answer out with arithmetic, and see which expression "
+    "gives the same number.",
+    "multi_step_rate": {
+        "easy": "A fee taken away leaves (100 − fee)% of the amount; a tax added gives (100 + tax)%.",
+        "medium": "Write the units with every number; the units you don't want should cancel (miles ÷ miles per "
+        "gallon = gallons).",
+        "hard": "Before calculating, write the chain of units from start to finish; each step should cancel one unit.",
+    },
+    "compare_multipliers": {
+        "easy": "'How many more' is a subtraction of two totals; neither total alone is the answer.",
+        "medium": "'How many more' is a subtraction of two totals; neither total alone is the answer.",
+        "hard": "Find the shared amount first (the same number of hours for both pumps, or the same n), then compare.",
+    },
+    "density_area": "Check the units: (people per square mile) × (square miles) = people.",
+    "mass_density": "A cube's volume uses the edge three times; squaring it gives the area of one face, not the "
+    "volume.",
+    "simplest_ratio": "Order matters: 'red to green' puts red first.",
+    "equivalent_ratio": "Ratios multiply; they don't add. Keeping the same difference instead of the same ratio is "
+    "the most common trap.",
+    "ratio_equations": "Check which letter is on top: x/y and y/x are reciprocals, and both usually appear as choices.",
+    "scale_shapes": "Match corresponding sides (the same part of each shape) before you divide.",
+    "keep_ratio": "Adding the same number to both amounts changes a ratio; multiplying both by the same number keeps "
+    "it.",
+    # --- Percentages (meza_psda.py)
+    "percent_part_whole": "Move the decimal point two places to change a percent to a decimal, then check the answer "
+    "is a sensible size.",
+    "percent_change": "Always divide by the starting value, not the new one.",
+    "percent_multiplier": "Check with x = 100: increasing 100 by 9% gives 109, so the multiplier is 1.09.",
+    "percent_original": "Taking 8% off the new amount does not undo an 8% increase, because the 8% was of the smaller "
+    "original.",
+    "two_changes": "Never add or subtract the two percents; multiply the multipliers.",
+    "percent_of_percent": "Ask 'percent of what?' for every percent in the question.",
+    "chained_percent": "Start from 100 and follow each statement in order to check your answer.",
+    "scale_percent": "Sense check: a bigger drawing means each unit covers less real distance, and a smaller drawing "
+    "means more.",
+    # --- One-variable data (meza_psda.py)
+    "read_charts": "Read the axis labels first so you know which numbers are values and which are counts.",
+    "center_measures": "Always order the data before finding a median.",
+    "box_grouped": "A box plot can't tell you the mean or the number of values.",
+    "data_change": "'Must be true' means true for every possible case, not just one.",
+    "compare_sets": "Calculate means and medians when the values are given, but judge standard deviation by looking: "
+    "the SAT never asks you to calculate it.",
+    "mean_totals": "Turn every mean into a total first; totals can be added and subtracted, means can't.",
+    # --- Two-variable data (meza_psda.py)
+    "read_xy": "Read the axis titles and units before reading any values.",
+    "fit_predict": "'Predicted' means the line or curve; 'actual' means the data point.",
+    "fit_slope": "Always read the scale on each axis; one gridline is not always one unit.",
+    "best_model": "Rule out choices by sign first, then by size.",
+    "lin_vs_exp": "Ask: is the same amount added each step, or is the amount multiplied by the same number?",
+    "model_change": {
+        "all": "Picture the new point pulling the line toward it, like a magnet.",
+        "medium": "Multiplying every y-value by k is like changing the units of y: the whole line stretches by k.",
+    },
+    "doubling": "Doubling k times multiplies by 2^k, not by 2 × k.",
+    "prob_counts": "Before you divide, say what the bottom is: every item that could be picked.",
+    "table_prob": {
+        "all": "No 'given that' or 'of the' means the whole table, so the bottom is the grand total.",
+        "easy:missing": "Check: add your x to the other cells. You should get the grand total.",
+    },
+    "cond_prob": {
+        "all": "Circle the group after 'given that' or 'of the.' Its total, and only its total, goes on the bottom.",
+        "medium:closest": "Work out the fraction of the column total once; it is one number to compare every count "
+        "with. A group's own total does not matter here.",
+    },
+    "prob_backward": "Check your count: divide it by the total and see if you get the probability back.",
+    "sample_estimate": "Check the size of your answer: it should be about the same share of the whole group as the "
+    "trait is of the sample.",
+    "moe_conclusion": "Look for 'plausible' and the full range (estimate − margin to estimate + margin), about the "
+    "same group that was sampled.",
+    "plausible_range": "Write both ends before you look at the choices: estimate − margin and estimate + margin.",
+    "sample_size_moe": "Bigger random sample, smaller margin of error; the estimate itself is not pushed either way.",
+    "apply_group": "Read every limit in 'selected a random sample of ___' and keep all of them in your answer.",
+    "sample_guarantee": "'Must be true' rules out anything exact beyond the sample. Look for statements about the "
+    "sample itself or that use 'best estimate.'",
+    "biased_sample": "Ask who could have been chosen. If some people could not, or chose themselves, the sample is "
+    "biased; sample size is not the problem.",
 }
 
 
-def _pick(table: dict, family: str, level: str) -> str:
+def _pick(table: dict, family: str, level: str, variant: str = "") -> str:
     v = table.get(family, "")
     if isinstance(v, dict):
-        return v.get(level) or v.get("all") or next(iter(v.values()))
+        return v.get(f"{level}:{variant}") or v.get(level) or v.get("all") or next(iter(v.values()))
     return v
 
 
 def goal(stem: str) -> str:
     """The golden rule: say exactly what the question asks for. Empty when the stem isn't a 'what is ...' question."""
+    stem = re.sub(r"\s*Enter your answer [^?]*$", "", stem)  # a grid-in note after the question is not the question
+    # Conditional probability: the group chosen from is half of what is asked, so the goal keeps it.
+    m = re.search(r"Given that an? ([a-z ]+?) selected at random (.+?), what is the probability that (.+?)\?", stem)
+    if m:
+        return f"Find the probability that {m.group(3)}, given that the {m.group(1)} {m.group(2)}."
+    m = re.search(r"[Oo]ne of the (.+?) is selected at random[,.] [Ww]hat is the probability that (.+?)\?", stem)
+    if m:
+        return f"Find the probability that {m.group(2)}, choosing only from the {m.group(1)}."
     m = re.search(r"what is the value of (.+?)\?", stem, re.I)
     if m:
         target = m.group(1).strip()
@@ -697,7 +1168,9 @@ def goal(stem: str) -> str:
         return "Find how many solutions the equation has."
     # "How many hours after starting will Sofia have ...?" -> "Find how many hours after starting Sofia will have ..."
     aux = r"(will|can|could|must|should|does|do|did|is|are|was|were)"
-    m = re.search(rf"[Hh]ow many ([^?]+?) {aux} ((?:the |plant |tank |account )?[A-Za-z]+(?:'s [a-z]+| [A-Z])?) ([^?]+)\?", stem)
+    m = re.search(
+        rf"[Hh]ow many ([^?]+?) {aux} ((?:the |plant |tank |account )?[A-Za-z]+(?:'s [a-z]+| [A-Z])?) ([^?]+)\?", stem
+    )
     if m:
         verb = {"does": "", "do": "", "did": ""}.get(m.group(2), m.group(2) + " ")
         rest = m.group(4).strip()
@@ -729,7 +1202,7 @@ def build(item, show_value) -> str:
     g = goal(item.stem)
     if g:
         lines.append(f"Goal: {g}")
-    idea = _pick(IDEAS, item.family, item.level)
+    idea = _pick(IDEAS, item.family, item.level, item.variant)
     if idea:
         lines.append(f"Key idea: {idea}")
     for n, step in enumerate(item.steps, start=1):
@@ -755,7 +1228,7 @@ def build(item, show_value) -> str:
             lines.append("Common wrong answers:")
             for value, why in common:
                 lines.append(f"{show_value(value)}: {_sentence(why)}")
-    tip = _pick(TIPS, item.family, item.level)
+    tip = _pick(TIPS, item.family, item.level, item.variant)
     if tip:
         lines.append(f"Tip: {tip}")
     return "\n".join(lines)

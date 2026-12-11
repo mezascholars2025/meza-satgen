@@ -13,7 +13,7 @@ import meza_math as mm  # noqa: E402
 
 
 def value(text: str) -> Fraction:
-    return Fraction(text.replace(",", "").replace(mm.MINUS, "-"))
+    return Fraction(text.replace(",", "").replace(mm.MINUS, "-").replace("%", "").replace("$", ""))
 
 
 def solve_linear(stem: str) -> Fraction:
