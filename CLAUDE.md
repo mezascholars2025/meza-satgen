@@ -12,7 +12,8 @@ Update it in the same pull request whenever you add a rule or change how somethi
 - Everything Meza-specific lives in the `meza_*` files, `data/meza_vocab_bank.json`, and `tests/test_meza_quality.py`.
 - Scope right now: **Reading and Writing**, and **Math: Algebra** (`meza_math.py`, Nov 25), **Advanced Math**
   (`meza_advmath.py`, Dec 2), **Problem-Solving and Data Analysis** (`meza_psda.py`, Dec 4-5), and **Geometry and
-  Trigonometry** (`meza_geometry.py`, Dec 20; Area and volume done, the other three skills in progress).
+  Trigonometry** (`meza_geometry.py`, Dec 20; Area and volume and Lines, angles, and triangles done; Right triangles
+  and trigonometry and Circles next).
 
 | File | What it does |
 |---|---|
@@ -497,7 +498,20 @@ formulas, checks the given numbers appear in the question or figure, and checks 
   surface area when every dimension is k times, volume from the surface area), cube_measures, dimension_expression (the
   height is c more or less than the radius -> which equation gives the volume), removed_area, similar_area (any shape
   but a circle), rect_percent_area.
-- Review round: `runs/geo-review-1` (local only).
+- **2. Lines, angles, and triangles (15 families):** similarity_condition (which extra fact proves similarity:
+  angle-angle, or side-angle-side with the sides that form the equal angle; side-side-angle is the trap),
+  intersecting_lines, parallel_angles (hard: a triangle between the parallel lines), triangle_angles (medium: which
+  could be another angle), similar_parts (hard: triangle DEF's vertices are k times ABC's, so the angles match; the
+  choices are t°, (90 − t)°, ...), congruent_angle (hard: the correspondence is out of alphabetical order),
+  right_triangle_points, parallel_triangles (a segment parallel to a side, the bowtie, and the area of the small
+  triangle), must_be_true (I/II: which would prove ℓ ∥ m, from numbered angles 1-8; III: similar triangles from
+  AD = k·AB and AE = k·AC), inner_triangle_angle, pentagon_angles (FG ∥ HI, so G + H = 180°), square_triangles,
+  dilation_angle, inner_pythagorean_area, proof_statement (equilateral; ℓ ∥ m by a supplementary-angle rule; with
+  ℓ ∥ m given, what proves t ⟂ m, where every trap is true for any parallel lines). `Fig` draws figures from named
+  points (segments, angle labels on the bisector, side labels, right-angle marks, parallel arrows) and sizes the
+  canvas to fit.
+- Review rounds: `runs/geo-review-1` (Area and volume), `runs/geo-review-2` (Lines, angles, and triangles); local
+  only.
 
 ## Question banks for the portal (Sebastian, Nov 29)
 

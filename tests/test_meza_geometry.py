@@ -15,7 +15,7 @@ import pytest
 import meza_geometry as G
 import meza_math as mm
 
-CASES = [(f, lv) for f in G.FAMILIES for lv in mm.LEVELS]
+CASES = [(f, lv) for f in G.AREA_FAMILIES for lv in mm.LEVELS]
 
 
 def make(family, level, fmt, seed):
@@ -275,7 +275,7 @@ def test_pi_answers_ask_for_k_on_grid_ins(family, level):
 
 
 def test_figures_are_plain_svg():
-    for family, level in CASES:
+    for family, level in [(f, lv) for f in G.FAMILIES for lv in mm.LEVELS]:
         for seed in range(5):
             fig = make(family, level, "mcq", seed).figure
             if fig:
@@ -331,3 +331,182 @@ def test_expression_keys_check_by_substitution():
                 for key, text in item.choices.items():
                     right = all(value(text, letter, v) == want(v) for v in (7, 11))
                     assert right == (key == item.key), (family, k, text)
+
+
+# ----------------------------------------------------------------------------- Lines, angles, and triangles
+
+
+def expr_value(text: str, x) -> Fraction:
+    """'(3x + 10)°' or '(5x − 30)°' at x."""
+    m = re.fullmatch(r"\((\d+)x ([+−]) (\d+)\)°", text)
+    assert m, text
+    c = int(m.group(3)) * (1 if m.group(2) == "+" else -1)
+    return int(m.group(1)) * Fraction(x) + c
+
+
+def fig_labels(item) -> list[str]:
+    return re.findall(r">([^<>]+)</text>", item.figure)
+
+
+def solve_inter(t, item):
+    if t["kind"] == "two":
+        return F(t["a"] if t["across"] else 180 - t["a"])
+    if t["kind"] == "expr":
+        exprs = [lab for lab in fig_labels(item) if "x" in lab and lab.startswith("(")]
+        assert len(exprs) == 2 and expr_value(exprs[0], t["x"]) == expr_value(exprs[1], t["x"]) == t["v"]
+        return F(180 - t["v"]) if t["adj"] else F(t["x"])
+    return F(180 - t["a"] - t["b"])
+
+
+def solve_par(t, item):
+    group = {"UR": 0, "LL": 0, "UL": 1, "LR": 1}
+    if t["kind"] == "between":
+        return F(180 - t["alpha"] - t["beta"])
+    a = t["a"]
+    m1 = a if group[t["p1"]] == 0 else 180 - a
+    m2 = a if group[t["p2"]] == 0 else 180 - a
+    if t["kind"] == "direct":
+        return F(m2)
+    exprs = [lab for lab in fig_labels(item) if "x" in lab and lab.startswith("(")]
+    assert expr_value(exprs[0], t["x"]) == m1 and expr_value(exprs[1], t["x"]) == m2
+    return F(t["x"])
+
+
+def solve_tri_ang(t, item):
+    if t["kind"] == "two":
+        return F(180 - t["a"] - t["b"])
+    if t["kind"] == "could":
+        room = 180 - t["a"]
+        assert item.answer < room and all(v >= room for v, _ in item.mistakes)
+        return item.answer
+    x, c, d = t["x"], t["c"], t["d"]
+    angles = [x, 2 * x + c, 3 * x - d]
+    assert sum(angles) == 180
+    return F(max(angles))
+
+
+def solve_sim_parts(t, item):
+    if t["kind"] == "side":
+        return Fraction(t["bc"]) * Fraction(t["de"]) / t["ab"]
+    return F(180 - t["a"] - t["e"])
+
+
+def solve_cong(t, item):
+    return F(90 - t["p"]) if t["kind"] == "right" else F(180 - t["a"] - t["e"])
+
+
+def solve_rtp(t, item):
+    a = 90 - t["b"]
+    if t["kind"] == "easy":
+        return F(180 - a - t["aed"])
+    ade = 180 - a - (180 - t["ced"])
+    return F(ade) if t["kind"] == "medium" else F(180 - ade)
+
+
+def solve_par_tri(t, item):
+    if t["kind"] == "nested":
+        return Fraction(t["de"] * (t["ad"] + t["db"]), t["ad"])
+    if t["kind"] == "bowtie":
+        return Fraction(t["ab"] * t["ce"], t["ac"])
+    de = Fraction(t["bc"] * t["ad"], t["ad"] + t["db"])
+    return de * t["ad"] / 2
+
+
+def solve_inner(t, item):
+    if t["kind"] == "exterior":
+        return F(t["b"] + t["bad"])
+    if t["kind"] == "inside":
+        return F(180 - (180 - t["adb"]) - t["c"])
+    bad = 180 - t["b"] - (180 - t["adc"])
+    return F(bad + t["dac"])
+
+
+def solve_pent(t, item):
+    if t["kind"] == "sum":
+        return F(540 - sum(t["angs"]))
+    if t["kind"] == "pair":
+        return F(180 - t["g"])
+    return F(540 - 180 - t["f"] - t["j"])
+
+
+def solve_square(t, item):
+    p = t["p"]
+    if t["kind"] == "corner":
+        return F(90 - p)
+    return F(180 - (90 - p) - (90 - t["q"]))
+
+
+def solve_dilate(t, item):
+    if t["kind"] == "same":
+        return F(t["b"])
+    if t["kind"] == "third":
+        return F(180 - t["a"] - t["b"])
+    x = t["x"]
+    assert t["p"] * x + t["c1"] == t["q"] * x + t["c2"]  # angle A equals angle D
+    return F(180 - (t["p"] * x + t["c1"]) - t["other"])
+
+
+def solve_inner_pyth(t, item):
+    ad, cd = t["ad"], t["cd"]
+    ac = math.isqrt(ad * ad - cd * cd)
+    assert ac * ac + cd * cd == ad * ad
+    if t["kind"] == "small":
+        return Fraction(ac * cd, 2)
+    if t["kind"] == "big":
+        return Fraction(ac * (cd + t["db"]), 2)
+    return Fraction(ac * t["db"], 2)
+
+
+LINE_SOLVE = {
+    "intersecting_lines": solve_inter,
+    "parallel_angles": solve_par,
+    "triangle_angles": solve_tri_ang,
+    "similar_parts": solve_sim_parts,
+    "congruent_angle": solve_cong,
+    "right_triangle_points": solve_rtp,
+    "parallel_triangles": solve_par_tri,
+    "inner_triangle_angle": solve_inner,
+    "pentagon_angles": solve_pent,
+    "square_triangles": solve_square,
+    "dilation_angle": solve_dilate,
+    "inner_pythagorean_area": solve_inner_pyth,
+}
+
+
+@pytest.mark.parametrize("family", sorted(G.LINE_FAMILIES))
+def test_lines_keys(family):
+    for level in mm.LEVELS:
+        for seed in range(60):
+            for fmt in ("mcq", "spr"):
+                item = make(family, level, fmt, seed)
+                assert item.skill == G.LINES and mm.DOMAIN_OF[item.skill] == G.DOMAIN
+                if item.key_text:
+                    assert item.choices[item.key] == item.key_text and len(set(item.choices.values())) == 4
+                    continue
+                assert item.answer == LINE_SOLVE[family](item.truth, item), (family, level, item.truth, item.stem)
+                if item.fmt == "mcq":
+                    assert item.choices[item.key] == item.show_choice(item.answer)
+                    assert all(0 < v for v, _ in item.mistakes)
+
+
+def test_coordinate_dilation_key():
+    for seed in range(40):
+        item = make("similar_parts", "hard", "mcq", seed)
+        assert item.key_text == ("t°" if item.truth["ask_e"] else f"(90 {mm.MINUS} t)°")
+
+
+def test_roman_numeral_keys_follow_the_statements():
+    for level in mm.LEVELS:
+        for seed in range(60):
+            item = make("must_be_true", level, "mcq", seed)
+            truth = item.truth["truth"]
+            picked = {"I only": [0], "II only": [1], "I and II": [0, 1], "I and II only": [0, 1],
+                      "Neither I nor II": [], "I, II, and III": [0, 1, 2]}[item.key_text]
+            assert [i in picked for i in range(len(truth))] == truth
+            if item.truth["kind"] == "parallel":  # each statement's verdict matches the rule for parallel lines
+                stmts = re.findall(r"Angle (\d) and angle (\d) (are equal|add to 180°)", item.stem)
+                equal_ok = {(1, 5), (3, 7), (3, 5), (4, 6), (2, 8), (2, 6), (4, 8), (1, 7)}
+                supp_ok = {(3, 6), (4, 5), (2, 7), (1, 8)}
+                for (p, q, rel), ok in zip(stmts, truth, strict=True):
+                    pair = (int(p), int(q))
+                    assert ok == (pair in (equal_ok if rel == "are equal" else supp_ok)), (pair, rel, ok)

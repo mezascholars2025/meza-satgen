@@ -1013,6 +1013,85 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "all": "A p% increase multiplies a length by 1 + p/100 and a p% decrease by 1 − p/100. The area is multiplied "
         "by both factors.",
     },
+    # --- Geometry and Trigonometry (meza_geometry.py): Lines, angles, and triangles
+    "similarity_condition": {
+        "all": "Triangles are similar by angle-angle (two pairs of matching angles equal) or side-angle-side (one pair "
+        "of matching angles equal and the two pairs of sides that form them in the same ratio). Matching parts sit in "
+        "the same position in the names: A with D, B with E, C with F.",
+    },
+    "intersecting_lines": {
+        "all": "Vertical angles (across from each other) are equal; angles next to each other along a line add to "
+        "180°.",
+        "medium": "Set the two vertical angles equal and solve for x; then use 180° for an angle next to them.",
+        "hard": "Use a vertical angle to move a known angle next to the others along one line, then subtract from "
+        "180°.",
+    },
+    "parallel_angles": {
+        "all": "When a line crosses two parallel lines, the four angles at one crossing copy the four at the other. "
+        "Angles in matching places, alternate interior angles, and alternate exterior angles are equal; same-side "
+        "interior angles add to 180°.",
+        "hard": "Turn each given angle into an angle of the triangle (a straight line, or alternate interior angles), "
+        "then use the 180° in a triangle.",
+    },
+    "triangle_angles": {
+        "all": "The three angles of a triangle add to 180°.",
+        "medium": "The other two angles share whatever is left of 180°, so each one is less than that.",
+        "hard": "Add the three expressions, set the sum to 180, solve for x, then find the angle asked for.",
+    },
+    "similar_parts": {
+        "all": "Similar triangles have equal matching angles and matching sides in one ratio (the scale factor). Use "
+        "the order of the letters to match the parts.",
+        "hard": "Multiplying every coordinate by the same positive k is a dilation: the triangles are similar, so the "
+        "angles don't change.",
+    },
+    "congruent_angle": {
+        "all": "Congruent triangles have equal matching angles. Match the letters by their order in the statement, "
+        "then use the 180° in a triangle to find the angle no one gave you.",
+    },
+    "right_triangle_points": {
+        "all": "The two acute angles of a right triangle add to 90°; angles along a straight line add to 180°; and "
+        "each small triangle's angles add to 180°.",
+    },
+    "parallel_triangles": {
+        "all": "A segment parallel to one side of a triangle cuts off a smaller triangle similar to the whole one, so "
+        "matching sides are in one ratio.",
+        "medium": "Two segments that cross between parallel lines make two similar triangles (vertical angles and "
+        "alternate interior angles).",
+        "hard": "Find the missing side with the ratio of the similar triangles, then use ½ × base × height.",
+    },
+    "must_be_true": {
+        "all": "Check each statement on its own. Equal corresponding, alternate interior, or alternate exterior angles "
+        "prove two lines parallel; so do same-side angles that add to 180°. Vertical angles and angles along one line "
+        "prove nothing: they are equal (or add to 180°) whatever the lines do.",
+        "hard": "Two sides in the same ratio around a shared angle make the triangles similar: matching sides scale by "
+        "the ratio, matching angles are equal, the cut is parallel, and areas scale by the ratio squared.",
+    },
+    "inner_triangle_angle": {
+        "all": "Angles along a straight line add to 180°, and the angles of each triangle add to 180°. An outside angle "
+        "of a triangle equals the sum of the two inside angles across from it.",
+    },
+    "pentagon_angles": {
+        "all": "The angles of a pentagon add to (5 − 2) × 180 = 540°.",
+        "medium": "A side that crosses two parallel sides makes same-side interior angles, which add to 180°.",
+        "hard": "The two angles between the parallel sides add to 180°, so the other three add to 540 − 180 = 360°.",
+    },
+    "square_triangles": {
+        "all": "Every corner of a square is 90°, so the two acute angles of each corner triangle add to 90°; the "
+        "angles along a side add to 180°.",
+    },
+    "dilation_angle": {
+        "all": "A dilation multiplies every side length by the scale factor but leaves every angle the same.",
+    },
+    "inner_pythagorean_area": {
+        "all": "Use the Pythagorean theorem in the small right triangle to find the missing leg, then use it as a "
+        "height in ½ × base × height.",
+        "hard": "A triangle's height can fall outside it: for triangle ABD, the height from A is AC.",
+    },
+    "proof_statement": {
+        "all": "A statement proves something only if it could be false otherwise. Statements that are always true "
+        "(vertical angles, angles along a line, facts already given) prove nothing.",
+        "easy": "A triangle is equilateral when all its angles are 60° (equal angles face equal sides).",
+    },
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -1246,6 +1325,22 @@ TIPS: dict[str, str | dict[str, str]] = {
     "removed_area": "Subtract areas, not side lengths.",
     "similar_area": "Square the side factor for areas; don't just multiply by it.",
     "rect_percent_area": "Multiply the factors (1.1 × 1.1 = 1.21, a 21% increase); don't add the percents.",
+    # --- Geometry and Trigonometry (meza_geometry.py): Lines, angles, and triangles
+    "similarity_condition": "Check that the sides in the choice touch the equal angle and that their ratio matches.",
+    "intersecting_lines": "Across: equal. Side by side: add to 180°.",
+    "parallel_angles": "If the angles look the same size, they are equal; if one is acute and one obtuse, they add to 180°.",
+    "triangle_angles": "After finding x, answer the question: is it asking for x or for an angle?",
+    "similar_parts": "Write the matching pairs (A–D, B–E, C–F) before you use any number.",
+    "congruent_angle": "Write the matches in order first; the letters may not be in alphabetical order.",
+    "right_triangle_points": "Find angle A first; most of the other angles follow from it.",
+    "parallel_triangles": "Use the whole side of the big triangle (AD + DB), not just the piece DB.",
+    "must_be_true": "A statement that is always true can't prove anything.",
+    "inner_triangle_angle": "Mark every angle you can find on the figure before you answer.",
+    "pentagon_angles": "Interior angles of an n-sided polygon add to (n − 2) × 180°.",
+    "square_triangles": "Label each corner triangle's angles: 90° and two angles that add to 90°.",
+    "dilation_angle": "Scale factors change lengths, never angles.",
+    "inner_pythagorean_area": "Know the common right triangles: 3-4-5, 5-12-13, 8-15-17, 7-24-25.",
+    "proof_statement": "Ask of each choice: is it true no matter what? If so, it can't be the proof.",
 }
 
 

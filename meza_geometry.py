@@ -2153,6 +2153,1616 @@ VARIANTS["rect_percent_area"] = {
 }
 
 
+# ============================================================================= 2. Lines, angles, and triangles
+
+LINES = SKILLS[1]
+
+
+class Fig:
+    """A figure drawn from named points: segments, full lines, angle labels, side labels, right-angle marks, and
+    parallel arrows. The canvas fits whatever was drawn (plus a margin)."""
+
+    def __init__(self):
+        self.body: list[str] = []
+        self.pts: dict[str, tuple[float, float]] = {}
+        self.xs: list[float] = []
+        self.ys: list[float] = []
+
+    def _see(self, x, y, pad=0):
+        self.xs += [x - pad, x + pad]
+        self.ys += [y - pad, y + pad]
+
+    def pt(self, name, x, y, label=True, away=None, dot=False):
+        """A point; its letter is placed away from `away` (a point) or below-left by default."""
+        self.pts[name] = (x, y)
+        self._see(x, y)
+        if dot:
+            self.body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="{INK}"/>')
+        if label:
+            ax, ay = away if away else (x + 1, y - 1)
+            dx, dy = x - ax, y - ay
+            n = math.hypot(dx, dy) or 1
+            lx, ly = x + dx / n * 15, y + dy / n * 15 + 5
+            self.body.append(_t(lx, ly, name, italic=False))
+            self._see(lx, ly, 10)
+        return self
+
+    def seg(self, a, b, dash=False, ext=0.0):
+        (x1, y1), (x2, y2) = self.pts[a], self.pts[b]
+        if ext:
+            dx, dy = x2 - x1, y2 - y1
+            n = math.hypot(dx, dy)
+            x1, y1, x2, y2 = x1 - dx / n * ext, y1 - dy / n * ext, x2 + dx / n * ext, y2 + dy / n * ext
+            self._see(x1, y1)
+            self._see(x2, y2)
+        self.body.append(_l(x1, y1, x2, y2, dash=dash, w=1.6))
+        return self
+
+    def angle(self, v, a, b, text, r=30, size=13):
+        """Label the angle a-v-b (the smaller one) on its bisector."""
+        (vx, vy), (ax, ay), (bx, by) = self.pts[v], self.pts[a], self.pts[b]
+        ua = ((ax - vx), (ay - vy))
+        ub = ((bx - vx), (by - vy))
+        na, nb = math.hypot(*ua), math.hypot(*ub)
+        mx, my = ua[0] / na + ub[0] / nb, ua[1] / na + ub[1] / nb
+        nm = math.hypot(mx, my) or 1
+        r = r + max(0, len(text) - 3) * 3.2  # longer labels ("(2x + 20)°") sit further out
+        lx, ly = vx + mx / nm * r, vy + my / nm * r + 5
+        self.body.append(_t(lx, ly, text, size=size))
+        self._see(lx, ly, 18)
+        return self
+
+    def side(self, a, b, text, flip=False, off=14, size=13):
+        """Label the segment a-b beside its midpoint (on the left of a->b, or the right with flip)."""
+        (x1, y1), (x2, y2) = self.pts[a], self.pts[b]
+        dx, dy = x2 - x1, y2 - y1
+        n = math.hypot(dx, dy) or 1
+        nx, ny = (dy / n, -dx / n) if not flip else (-dy / n, dx / n)
+        lx, ly = (x1 + x2) / 2 + nx * off, (y1 + y2) / 2 + ny * off + 5
+        self.body.append(_t(lx, ly, text, size=size))
+        self._see(lx, ly, 20)
+        return self
+
+    def right(self, v, a, b, s=10):
+        (vx, vy), (ax, ay), (bx, by) = self.pts[v], self.pts[a], self.pts[b]
+        na, nb = math.hypot(ax - vx, ay - vy), math.hypot(bx - vx, by - vy)
+        self.body.append(_right(vx, vy, (ax - vx) / na, (ay - vy) / na, (bx - vx) / nb, (by - vy) / nb, s))
+        return self
+
+    def arrows(self, a, b, n=1):
+        """Parallel marks (small chevrons) at the middle of a-b."""
+        (x1, y1), (x2, y2) = self.pts[a], self.pts[b]
+        dx, dy = x2 - x1, y2 - y1
+        L = math.hypot(dx, dy)
+        ux, uy = dx / L, dy / L
+        for i in range(n):
+            cx, cy = (x1 + x2) / 2 + ux * (i * 7), (y1 + y2) / 2 + uy * (i * 7)
+            p1 = (cx - ux * 6 + uy * 5, cy - uy * 6 - ux * 5)
+            p2 = (cx - ux * 6 - uy * 5, cy - uy * 6 + ux * 5)
+            self.body.append(
+                f'<polyline points="{p1[0]:.1f},{p1[1]:.1f} {cx:.1f},{cy:.1f} {p2[0]:.1f},{p2[1]:.1f}" fill="none" '
+                f'stroke="{INK}" stroke-width="1.4"/>'
+            )
+        return self
+
+    def text(self, x, y, s, size=13, anchor="middle", italic=False):
+        self.body.append(_t(x, y, s, anchor=anchor, size=size, italic=italic))
+        self._see(x, y, 14)
+        return self
+
+    def svg(self, label: str, note: bool = True) -> str:
+        pad = 22
+        x0, y0 = min(self.xs) - pad, min(self.ys) - pad
+        w, h = max(self.xs) - x0 + pad, max(self.ys) - y0 + pad
+        if w < 300:  # room for "Note: Figure not drawn to scale."
+            x0 -= (300 - w) / 2
+            w = 300
+        inner = "".join(self.body)
+        body = [f'<g transform="translate({-x0:.1f},{-y0:.1f})">{inner}</g>']
+        return _svg(int(w), int(h), body, label, note=note)
+
+
+def _dir(x, y, deg, d):
+    """The point d away from (x, y) in direction deg (degrees, counterclockwise from the right; screen y is down)."""
+    return x + d * math.cos(math.radians(deg)), y - d * math.sin(math.radians(deg))
+
+
+def deg(v) -> str:
+    return f"{num(v)}°"
+
+
+def ltext(fam, level, variant, stem, key, steps, wrong, truth, figure="", fixed=None) -> MathItem | None:
+    """Multiple choice with text choices, Lines skill (fixed=a set order, like I only / II only / ...)."""
+    if fixed:
+        return MathItem(
+            fam, LINES, level, "mcq", stem, Fraction(0), steps, wrong, key_text=key, figure=figure, truth=truth,
+            variant=variant, fixed_choices=list(fixed),
+        )
+    return text_item(fam, level, variant, stem, key, steps, wrong, truth, figure=figure, skill=LINES)
+
+
+def litem(fam, level, fmt, variant, stem, answer, steps, mistakes, truth, figure="") -> MathItem | None:
+    """A numeric question in the Lines skill; angle answers are whole degrees, wrong ones must be 1-179."""
+    return item(fam, level, fmt, variant, stem, answer, steps, mistakes, truth, figure=figure, skill=LINES)
+
+
+# ----------------------------------------------------------------------------- figures for angles
+
+
+def lines_fig(dirs: list[float], labels: dict[int, str], center="O") -> str:
+    """Lines through one point. dirs are the directions of the lines (0-180); sector i runs between consecutive
+    rays counterclockwise from the first. labels maps a sector number to its text."""
+    f = Fig()
+    cx, cy, R = 0.0, 0.0, 140
+    rays = sorted([d % 360 for d in dirs] + [(d + 180) % 360 for d in dirs])
+    f.pts["O"] = (cx, cy)
+    f._see(cx, cy)
+    for i, d in enumerate(rays):
+        f.pts[f"r{i}"] = _dir(cx, cy, d, R)
+        f._see(*f.pts[f"r{i}"])
+    for i in range(len(dirs)):
+        f.seg(f"r{i}", f"r{i + len(dirs)}")
+    for i, text in labels.items():
+        f.angle("O", f"r{i}", f"r{(i + 1) % len(rays)}", text, r=40)
+    return f.svg("Lines that meet at one point")
+
+
+POS = ["UR", "UL", "LL", "LR"]  # the four angles at a crossing: upper right, upper left, lower left, lower right
+
+
+def parallel_fig(theta: float, labels: dict[tuple[str, str], str], names=("ℓ", "m", "t"), numbers=False) -> str:
+    """Two parallel lines (ℓ above m) cut by transversal t at angle theta. labels maps (line, position) to text,
+    line 'top' or 'bot', position one of POS."""
+    f = Fig()
+    gap = 130
+    tx, ty = 0.0, 0.0
+    bx = tx - gap / math.tan(math.radians(theta))
+    by = gap
+    f.pts["T"], f.pts["B"] = (tx, ty), (bx, by)
+    f.pts["tl"], f.pts["tr"] = (min(tx, bx) - 150, ty), (max(tx, bx) + 150, ty)
+    f.pts["bl"], f.pts["br"] = (min(tx, bx) - 150, by), (max(tx, bx) + 150, by)
+    f.pts["t1"], f.pts["t2"] = _dir(tx, ty, theta, 80), _dir(bx, by, theta + 180, 80)
+    for k in ("tl", "tr", "bl", "br", "t1", "t2"):
+        f._see(*f.pts[k])
+    f.seg("tl", "tr").seg("bl", "br").seg("t1", "t2")
+    f.pts["ta"], f.pts["tb"] = (f.pts["tl"][0] + 30, ty), (f.pts["tl"][0] + 70, ty)
+    f.pts["ba"], f.pts["bb"] = (f.pts["bl"][0] + 30, by), (f.pts["bl"][0] + 70, by)
+    f.arrows("ta", "tb").arrows("ba", "bb")
+    f.text(f.pts["tr"][0] + 12, ty + 5, names[0], italic=True, anchor="start")
+    f.text(f.pts["br"][0] + 12, by + 5, names[1], italic=True, anchor="start")
+    f.text(f.pts["t1"][0] + 6, f.pts["t1"][1] - 6, names[2], italic=True, anchor="start")
+    for (line, pos), text in labels.items():
+        v = "T" if line == "top" else "B"
+        vx, vy = f.pts[v]
+        right, up = (vx + 50, vy), _dir(vx, vy, theta, 50)
+        left, down = (vx - 50, vy), _dir(vx, vy, theta + 180, 50)
+        f.pts["_r"], f.pts["_u"], f.pts["_l"], f.pts["_d"] = right, up, left, down
+        a, b = {"UR": ("_r", "_u"), "UL": ("_u", "_l"), "LL": ("_l", "_d"), "LR": ("_d", "_r")}[pos]
+        f.angle(v, a, b, text, r=26)
+    return f.svg("Two parallel lines cut by a transversal")
+
+
+def pos_measure(pos: str, a: int) -> int:
+    """At each crossing, upper right and lower left measure a; upper left and lower right measure 180 - a."""
+    return a if pos in ("UR", "LL") else 180 - a
+
+
+def relation(p1: str, p2: str) -> str:
+    """How angle p1 at the top crossing relates to angle p2 at the bottom crossing."""
+    if p1 == p2:
+        return "corresponding angles"
+    pairs = {
+        ("LL", "UR"): "alternate interior angles", ("LR", "UL"): "alternate interior angles",
+        ("UL", "LR"): "alternate exterior angles", ("UR", "LL"): "alternate exterior angles",
+        ("LL", "UL"): "same-side interior angles", ("LR", "UR"): "same-side interior angles",
+        ("UL", "LL"): "same-side exterior angles", ("UR", "LR"): "same-side exterior angles",
+    }
+    if (p1, p2) in pairs:
+        return pairs[(p1, p2)]
+    near = {"UR": "upper right", "UL": "upper left", "LL": "lower left", "LR": "lower right"}
+    link = "vertical to" if pos_measure(p1, 45) == pos_measure(p2, 45) else "next to"
+    return (f"linked through the {near[p2]} angle at the top crossing: it matches x (corresponding angles) and is "
+            f"{link} the given angle")
+
+
+# ----------------------------------------------------------------------------- L1. what proves similarity?
+
+
+def tri_pair_fig(k: float = 1.4, labels_1: dict | None = None, labels_2: dict | None = None) -> str:
+    """Triangles ABC and DEF (DEF a scaled copy, placed to the right), with optional side and angle labels:
+    labels_x maps ('side', 'AB') or ('angle', 'B') to text."""
+    f = Fig()
+    k = min(max(k, 1.15), 1.6)  # not to scale: keep both triangles a readable size
+    A, B, C = (0, 120), (30, 0), (130, 120)
+    f.pt("A", *A, away=(55, 70)).pt("B", *B, away=(55, 70)).pt("C", *C, away=(55, 70))
+    ox = 200
+    D, E, Fp = (ox, 120 + 0), (ox + 30 * k, 120 - 120 * k), (ox + 130 * k, 120)
+    cen2 = (ox + 55 * k, 120 - 50 * k)
+    f.pt("D", *D, away=cen2).pt("E", *E, away=cen2).pt("F", *Fp, away=cen2)
+    for p, q in (("A", "B"), ("B", "C"), ("C", "A"), ("D", "E"), ("E", "F"), ("F", "D")):
+        f.seg(p, q)
+    for labels in (labels_1 or {}, labels_2 or {}):
+        for (kind, name), text in labels.items():
+            if kind == "side":
+                a, b = name[0], name[1]
+                order = "ABCDEF"
+                flip = order.index(a) > order.index(b)
+                f.side(a, b, text, flip=not flip if a in "AD" or b in "AD" else flip)
+            else:
+                v = name
+                others = [p for p in ("ABC" if v in "ABC" else "DEF") if p != v]
+                f.angle(v, others[0], others[1], text, r=28)
+    return f.svg("Triangles ABC and DEF")
+
+
+def similarity_condition(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, _ = pick(rng, "similarity_condition", level, "mcq")
+    return retry(_sim_cond, rng, level, kind)
+
+
+def _sim_cond(rng: random.Random, level: str, kind: str) -> MathItem | None:
+    """Sebastian: two triangles; matching angles are equal (the same letter position) and a pair of matching sides
+    is given; 'what additional piece of information is needed to prove that they are similar?' Easy: angle-angle
+    (one more pair of matching angles). Medium: side-angle-side (the other pair of sides next to the equal angle, in
+    the same ratio). Hard: side-angle-side with a fraction ratio; the tempting wrong answers use the side opposite
+    the angle (side-side-angle, which proves nothing) or the right sides in the wrong ratio."""
+    fam = "similarity_condition"
+    ang = rng.randint(35, 75)
+    if kind == "AA":
+        c = rng.randint(30, 70)
+        stem = (
+            f"In triangles ABC and DEF, angle B and angle E each measure {ang}°. Which of the following additional "
+            "pieces of information is sufficient to prove that triangle ABC is similar to triangle DEF?"
+        )
+        key = f"The measures of angle C and angle F are each {c}°."
+        wrong = [
+            (f"The measures of angle C and angle D are each {c}°.", "angle D matches angle A, not angle C, so these "
+             "angles are not a matching pair"),
+            ("AB = DE", "one pair of equal sides with one pair of equal angles is not enough"),
+            (f"The measure of angle A is {c}° and the measure of angle F is {180 - ang - c}°.", "these give angle C "
+             f"= {180 - ang - c}° and angle D = {c}°... no: they don't show a second matching pair is equal"),
+            (f"The measure of angle C is {c}° and the measure of angle F is {c + 5}°.", "these angles are not equal"),
+        ]
+        wrong[2] = (
+            f"The measure of angle A is {c}° and the measure of angle F is {c}°.",
+            "angle A matches angle D, not angle F, so these equal angles are not a matching pair",
+        )
+        steps = [
+            "Two triangles are similar if two pairs of matching angles are equal (angle-angle).",
+            f"Angle B = angle E is one pair. Angle C and angle F are the next matching pair, so C = F = {c}° is enough.",
+        ]
+        fig = tri_pair_fig(1.4, {("angle", "B"): f"{ang}°"}, {("angle", "E"): f"{ang}°"})
+        return ltext(fam, level, kind, stem, key, steps, wrong, {"kind": kind}, figure=fig)
+    # SAS: AB and DE given in ratio r; the other sides next to angle B are BC and EF
+    num_, den = (rng.choice([2, 3]), 1) if kind == "SAS" else rng.choice([(3, 2), (5, 2), (4, 3), (5, 3)])
+    r = Fraction(num_, den)
+    ab = den * rng.randint(2, 6)
+    de = ab * r
+    bc = den * rng.randint(2, 7)
+    if bc == ab:
+        return None
+    ef = bc * r
+    ac = den * rng.randint(2, 7)
+    df = ac * r
+    stem = (
+        f"In triangles ABC and DEF, angle B and angle E each measure {ang}°, AB = {num(ab)}, and DE = {num(de)}. "
+        "Which of the following additional pieces of information is sufficient to prove that triangle ABC is similar "
+        "to triangle DEF?"
+    )
+    key = f"BC = {num(bc)} and EF = {num(ef)}"
+    wrong = [
+        (f"AC = {num(ac)} and DF = {num(df)}", "AC and DF are not next to the equal angles (side-side-angle), so "
+         "this does not prove similarity"),
+        (f"BC = {num(bc)} and EF = {num(bc + de - ab)}", f"EF would need to be {num(r)} times BC; this adds "
+         f"{num(de - ab)} instead"),
+        (f"BC = {num(bc)} and EF = {num(bc)}", f"EF would need to be {num(r)} times BC, like DE is {num(r)} times AB"),
+        (f"AC = {num(ac)} and EF = {num(ac * r)}", "AC and EF are not matching sides"),
+    ]
+    steps = [
+        "Side-angle-side similarity: the angles are equal, and the two pairs of sides that form them are in the same "
+        "ratio.",
+        f"The sides forming angle B are AB and BC; for angle E, DE and EF. DE ÷ AB = {num(de)} ÷ {num(ab)} = "
+        f"{num(r)}.",
+        f"So EF must be {num(r)} × BC: BC = {num(bc)} and EF = {num(ef)} works.",
+    ]
+    if wrong[1][0] == key or wrong[1][0] == wrong[2][0]:
+        return None
+    fig = tri_pair_fig(float(r), {("angle", "B"): f"{ang}°", ("side", "AB"): num(ab)},
+                       {("angle", "E"): f"{ang}°", ("side", "DE"): num(de)})
+    return ltext(fam, level, kind, stem, key, steps, wrong, {"kind": kind}, figure=fig)
+
+
+VARIANTS["similarity_condition"] = {
+    "easy": [("AA", 1, 0.0)],
+    "medium": [("SAS", 1, 0.0)],
+    "hard": [("SAS_frac", 1, 0.0)],
+}
+
+
+# ----------------------------------------------------------------------------- L2. vertical and supplementary angles
+
+
+def intersecting_lines(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "intersecting_lines", level, fmt)
+    return retry(_inter, rng, level, fmt, kind)
+
+
+def _inter(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'a bunch of different lines, and you have to figure out, based on supplementary angles and
+    vertical angles, what the equivalent angle is.' Easy: two lines, one angle given, x is the vertical angle or
+    the one next to it. Medium: vertical angles written with x ((3x + 10)° and (5x − 30)°): find x or the angle
+    next to them. Hard: three lines through one point; two angles given, one of them across from where it is
+    needed."""
+    fam = "intersecting_lines"
+    if kind == "two":
+        a = rng.randint(25, 155)
+        if a == 90:
+            return None
+        across = rng.random() < 0.5
+        lab = {0: f"{a}°", (2 if across else 1): "x°"}
+        fig = lines_fig([0, a], lab)
+        ans = a if across else 180 - a
+        stem = "In the figure, two lines intersect. What is the value of x?"
+        steps = (
+            ["Vertical angles (across from each other) are equal.", f"x = {a}."]
+            if across
+            else ["Angles next to each other along a line add to 180°.", f"x = 180 {MINUS} {a} = {ans}."]
+        )
+        wrong = [
+            (180 - ans, "this is the angle next to x, not x" if across else "this uses the vertical angle; x is next "
+             "to the given angle, not across from it"),
+            (90 - a if a < 90 else a - 90, "this treats the angles as adding to 90°"),
+            (360 - a, "this subtracts from 360°"),
+            (2 * a, "this doubles the given angle") if 2 * a < 180 else (Fraction(a, 2), "this halves the given angle"),
+        ]
+        return litem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "a": a, "across": across}, fig)
+    if kind == "expr":
+        x = rng.randint(8, 30)
+        p, q = rng.randint(2, 4), 0
+        q = p + rng.randint(1, 3)
+        c1 = rng.randint(-10, 30)
+        c2 = p * x + c1 - q * x
+        v = p * x + c1
+        if not 20 < v < 160 or v == 90 or c2 == 0:
+            return None
+        e1 = f"({p}x + {c1})°" if c1 >= 0 else f"({p}x {MINUS} {-c1})°"
+        e2 = f"({q}x + {c2})°" if c2 >= 0 else f"({q}x {MINUS} {-c2})°"
+        want_adj = rng.random() < 0.5
+        lab = {0: e1, 2: e2}
+        if want_adj:
+            lab[1] = "y°"
+        fig = lines_fig([0, v], lab)
+        if want_adj:
+            stem = "In the figure, two lines intersect. What is the value of y?"
+            ans = 180 - v
+        else:
+            stem = "In the figure, two lines intersect. What is the value of x?"
+            ans = x
+        steps = [
+            f"The two labeled angles are vertical angles, so they are equal: {e1[1:-2]} = {e2[1:-2]}.",
+            f"Solve: x = {x}, so each of those angles is {v}°.",
+        ]
+        if want_adj:
+            steps.append(f"y is next to them along a line: y = 180 {MINUS} {v} = {ans}.")
+        wrong = (
+            [
+                (v, "this is the measure of the labeled angles, not y"),
+                (x, "this is the value of x, not y"),
+                (90 - v if v < 90 else v - 90, "this treats the angles as adding to 90°"),
+                (360 - 2 * v, "this subtracts both labeled angles from 360° (that is 2y)"),
+            ]
+            if want_adj
+            else [
+                (v, "this is the measure of the angle, not x"),
+                (Fraction(180 - c1 - c2, p + q), "this sets the angles adding to 180°, as if they were next to each other"),
+                (Fraction(c1 + c2, q - p) if q != p else 0, "this moves a constant with the wrong sign"),
+                (Fraction(abs(c2 - c1), p + q), "this adds the x-terms instead of subtracting them"),
+            ]
+        )
+        return litem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "x": x, "v": v, "adj": want_adj}, fig)
+    # three lines: sectors 0,1,2 make a straight angle; label sector 0 = a, sector 4 (vertical to 1) = b, sector 2 = x
+    a, b = rng.randint(30, 80), rng.randint(30, 80)
+    x = 180 - a - b
+    if x < 20:
+        return None
+    fig = lines_fig([0, a, a + b], {0: f"{a}°", 4: f"{b}°", 2: "x°"})
+    stem = "In the figure, three lines intersect at one point. What is the value of x?"
+    steps = [
+        f"The {b}° angle is vertical to the angle between the {a}° angle and x, so that angle is also {b}°.",
+        f"The {a}° angle, the {b}° angle, and x lie along one line: x = 180 {MINUS} {a} {MINUS} {b} = {x}.",
+    ]
+    wrong = [
+        (180 - a, f"this leaves out the {b}° angle"),
+        (180 - b, f"this leaves out the {a}° angle"),
+        (360 - a - b, "this subtracts from 360° instead of 180°"),
+        (abs(a - b) if a != b else 0, "this subtracts the two given angles"),
+        (a + b, "this adds the given angles"),
+    ]
+    return litem(fam, level, fmt, kind, stem, x, steps, wrong, {"kind": kind, "a": a, "b": b}, fig)
+
+
+VARIANTS["intersecting_lines"] = {
+    "easy": [("two", 1, 0.3)],
+    "medium": [("expr", 1, 0.4)],
+    "hard": [("three", 1, 0.4)],
+}
+
+
+# ----------------------------------------------------------------------------- L3. parallel lines
+
+
+def parallel_angles(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "parallel_angles", level, fmt)
+    return retry(_par, rng, level, fmt, kind)
+
+
+def tri_between_fig(alpha: int, beta: int) -> str:
+    """Parallel lines ℓ (top, through A and B) and m (bottom, through C); segments CA and CB. Labeled: the angle
+    outside the triangle at A (between ℓ to the left and AC), the angle at C between m to the right and CB, and x
+    at C inside the triangle."""
+    f = Fig()
+    h = 130
+    A = (0.0, 0.0)
+    C = (h / math.tan(math.radians(alpha)), h)
+    B = (C[0] + h / math.tan(math.radians(beta)), 0.0)
+    f.pt("A", *A, away=(A[0] + 20, A[1] + 40)).pt("B", *B, away=(B[0] - 20, B[1] + 40)).pt("C", *C, away=(C[0], C[1] - 40))
+    f.pts["l1"], f.pts["l2"] = (A[0] - 120, 0), (B[0] + 80, 0)
+    f.pts["m1"], f.pts["m2"] = (A[0] - 120, h), (B[0] + 80, h)
+    for k in ("l1", "l2", "m1", "m2"):
+        f._see(*f.pts[k])
+    f.seg("l1", "l2").seg("m1", "m2").seg("A", "C").seg("B", "C")
+    f.pts["a1"], f.pts["a2"] = (A[0] - 100, 0), (A[0] - 70, 0)
+    f.pts["b1"], f.pts["b2"] = (A[0] - 100, h), (A[0] - 70, h)
+    f.arrows("a1", "a2").arrows("b1", "b2")
+    f.text(f.pts["l2"][0] + 10, 5, "ℓ", italic=True, anchor="start").text(f.pts["m2"][0] + 10, h + 5, "m", italic=True, anchor="start")
+    f.pts["Lft"], f.pts["Rgt"] = (A[0] - 60, 0), (C[0] + 60, h)
+    f.angle("A", "Lft", "C", f"{180 - alpha}°", r=26)
+    f.angle("C", "Rgt", "B", f"{beta}°", r=30)
+    f.angle("C", "A", "B", "x°", r=30)
+    return f.svg("Parallel lines with a triangle between them")
+
+
+def _par(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: parallel lines and corresponding angles, 'you can make it multi-step, you can make it kind of
+    direct, depends on the difficulty'; and 'a lot of parallel lines and lines crossing through, and you have to use
+    your angles' (his example: 122° outside gives 58° inside, 58 + 43 = 101, so the third angle is 79°). Easy: one
+    angle at the top crossing, x at the bottom crossing. Medium: the two angles are written with x. Hard: a triangle
+    between the two parallel lines."""
+    fam = "parallel_angles"
+    if kind in ("direct", "expr"):
+        a = rng.randint(35, 145)
+        if a == 90:
+            return None
+        p1, p2 = rng.choice(POS), rng.choice(POS)
+        m1, m2 = pos_measure(p1, a), pos_measure(p2, a)
+        rel = relation(p1, p2)
+        if kind == "direct":
+            fig = parallel_fig(a, {("top", p1): f"{m1}°", ("bot", p2): "x°"})
+            stem = "In the figure, line ℓ is parallel to line m, and line t intersects both. What is the value of x?"
+            steps = [
+                f"Where t crosses ℓ and m, the angles at matching places are equal; angles next to each other add to "
+                f"180°. The {m1}° angle and x are {rel}.",
+                f"x = {m2}." if m1 == m2 else f"So x = 180 {MINUS} {m1} = {m2}.",
+            ]
+            wrong = [
+                (180 - m2, "this is the angle next to x" if m1 == m2 else "this treats the angles as equal; they add "
+                 "to 180°"),
+                (90 - m1 if m1 < 90 else m1 - 90, "this treats the angles as adding to 90°"),
+                (360 - m1, "this subtracts from 360°"),
+                (Fraction(m1, 2), "this halves the given angle"),
+            ]
+            return litem(fam, level, fmt, kind, stem, m2, steps, wrong, {"kind": kind, "a": a, "p1": p1, "p2": p2}, fig)
+        x = rng.randint(6, 30)
+        c1 = m1 - 3 * x if m1 - 3 * x > 0 else None
+        p, q = rng.choice([(2, 3), (3, 4), (2, 5), (3, 5), (4, 5)])
+        c1, c2 = m1 - p * x, m2 - q * x
+        if c1 == 0 or c2 == 0 or abs(c1) > 60 or abs(c2) > 60:
+            return None
+        e1 = f"({p}x + {c1})°" if c1 > 0 else f"({p}x {MINUS} {-c1})°"
+        e2 = f"({q}x + {c2})°" if c2 > 0 else f"({q}x {MINUS} {-c2})°"
+        fig = parallel_fig(a, {("top", p1): e1, ("bot", p2): e2})
+        stem = "In the figure, line ℓ is parallel to line m, and line t intersects both. What is the value of x?"
+        same = m1 == m2
+        steps = [
+            f"The labeled angles are {rel}, so they are {'equal' if same else 'supplementary (they add to 180°)'}."
+            if "linked" not in rel else f"The labeled angles are {rel}; so they are "
+            f"{'equal' if same else 'supplementary (they add to 180°)'}.",
+            (f"{e1[1:-2]} = {e2[1:-2]}" if same else f"{e1[1:-2]} + {e2[1:-2]} = 180") + f", so x = {x}.",
+        ]
+        wrong = [
+            (Fraction(180 - c1 - c2, p + q) if same else Fraction(c2 - c1, p - q), "this uses the wrong relationship: "
+             + ("these angles are equal, not supplementary" if same else "these angles add to 180°; they are not "
+                "equal")),
+            (m1, "this is the measure of an angle, not x"),
+            (Fraction(abs(c1 - c2), p + q), "this adds the x-terms but subtracts the constants"),
+            (m2, "this is the measure of the other angle, not x"),
+        ]
+        return litem(fam, level, fmt, kind, stem, x, steps, wrong, {"kind": kind, "a": a, "p1": p1, "p2": p2, "x": x}, fig)
+    # triangle between parallel lines
+    alpha, beta = rng.randint(40, 80), rng.randint(35, 80)
+    x = 180 - alpha - beta
+    if x < 25:
+        return None
+    fig = tri_between_fig(alpha, beta)
+    stem = "In the figure, line ℓ is parallel to line m. Points A and B lie on line ℓ, and point C lies on line m. What is the value of x?"
+    steps = [
+        f"At A, the {180 - alpha}° angle and angle CAB lie along line ℓ, so angle CAB = 180 {MINUS} {180 - alpha} = "
+        f"{alpha}°.",
+        f"The {beta}° angle at C and angle CBA are alternate interior angles (ℓ ∥ m), so angle CBA = {beta}°.",
+        f"The angles of triangle ABC add to 180°: x = 180 {MINUS} {alpha} {MINUS} {beta} = {x}.",
+    ]
+    wrong = [
+        (180 - (180 - alpha) - beta if 180 - (180 - alpha) - beta > 0 else 0, "this is the same as the answer"),
+        (180 - beta - (180 - alpha) + 0 if False else 360 - (180 - alpha) - beta - 0, "this uses the outside angle at "
+         "A as if it were inside the triangle, then subtracts from 360°"),
+        (180 - beta, f"this leaves out angle CAB"),
+        (alpha, "this is angle CAB"),
+        (abs(180 - alpha - beta - 0) + 0 if False else (180 - alpha) - beta if (180 - alpha) > beta else 0,
+         f"this subtracts {beta} from the outside angle at A"),
+    ]
+    wrong = [w for w in wrong if w[0] != x]
+    return litem(fam, level, fmt, kind, stem, x, steps, wrong, {"kind": kind, "alpha": alpha, "beta": beta}, fig)
+
+
+VARIANTS["parallel_angles"] = {
+    "easy": [("direct", 1, 0.3)],
+    "medium": [("expr", 1, 0.4)],
+    "hard": [("between", 1, 0.4)],
+}
+
+
+# ----------------------------------------------------------------------------- L4. the angles of a triangle
+
+
+def triangle_angles(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "triangle_angles", level, fmt)
+    return retry(_tri_ang, rng, level, fmt, kind)
+
+
+def _tri_ang(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'in a triangle, they give you two angles, find the third one'; and 'a triangle gives the measure of
+    one angle; what could be the measure of the other angle? The triangle can't go over 180 degrees.' Easy: two
+    angles -> the third. Medium: which could be the measure of another angle (only one choice leaves room). Hard:
+    the angles are x°, (2x + c)°, and (3x − d)°; find the largest angle."""
+    fam = "triangle_angles"
+    if kind == "two":
+        a, b = rng.randint(25, 100), rng.randint(20, 80)
+        c = 180 - a - b
+        if c < 10 or len({a, b, c}) < 3:
+            return None
+        stem = f"In triangle PQR, the measure of angle P is {a}° and the measure of angle Q is {b}°. What is the measure, in degrees, of angle R?"
+        steps = [f"The angles of a triangle add to 180°: {a} + {b} + R = 180.", f"R = 180 {MINUS} {a} {MINUS} {b} = {c}."]
+        wrong = [
+            (a + b, "this adds the two given angles"),
+            (360 - a - b, "this subtracts from 360°"),
+            (180 - a, f"this subtracts only {a}"),
+            (180 - b, f"this subtracts only {b}"),
+            (90 - b if 90 > b and 90 - b != c else 0, "this treats the angles as adding to 90°"),
+        ]
+        return litem(fam, level, fmt, kind, stem, c, steps, wrong, {"kind": kind, "a": a, "b": b})
+    if kind == "could":
+        a = rng.randint(50, 130)
+        room = 180 - a
+        ok = rng.randint(5, room - 3)
+        bad = sorted(rng.sample(range(room + 1, min(179, room + 90)), 3))
+        stem = f"In a triangle, one angle measures {a}°. Which of the following could be the measure of another angle of the triangle?"
+        steps = [
+            f"The other two angles add to 180 {MINUS} {a} = {room}°, so each is less than {room}°.",
+            f"Only {ok}° is less than {room}°.",
+        ]
+        wrong = [(v, f"{v}° plus {a}° is already {v + a}°, more than the 180° in a triangle" if v + a > 180 else
+                  f"{v}° leaves no room for the third angle") for v in bad]
+        return litem(fam, level, "mcq", kind, stem, ok, steps, wrong, {"kind": kind, "a": a})
+    # expressions
+    x = rng.randint(15, 30)
+    c, d = rng.randint(1, 20), rng.randint(1, 20)
+    angles = [x, 2 * x + c, 3 * x - d]
+    if sum(angles) != 180:
+        d = 6 * x + c - 180
+        angles = [x, 2 * x + c, 3 * x - d]
+        if d <= 0 or d > 40 or min(angles) <= 5 or len(set(angles)) < 3:
+            return None
+    big = max(angles)
+    stem = (
+        f"The measures of the angles of a triangle are x°, (2x + {c})°, and (3x {MINUS} {d})°. What is the measure, in "
+        "degrees, of the largest angle of the triangle?"
+    )
+    steps = [
+        f"The angles add to 180°: x + (2x + {c}) + (3x {MINUS} {d}) = 6x + {c - d} = 180." if c > d else
+        f"The angles add to 180°: x + (2x + {c}) + (3x {MINUS} {d}) = 6x {MINUS} {d - c} = 180.",
+        f"So x = {x}, and the angles are {x}°, {2 * x + c}°, and {3 * x - d}°.",
+        f"The largest is {big}°.",
+    ]
+    others = sorted(set(angles) - {big})
+    wrong = [
+        (x, "this is the value of x, not an angle"),
+        (others[-1], "this is another angle, not the largest"),
+        (others[0], "this is the smallest angle"),
+        (60, "this divides 180° by 3, as if all three angles were equal"),
+    ]
+    return litem(fam, level, fmt, kind, stem, big, steps, wrong, {"kind": kind, "x": x, "c": c, "d": d})
+
+
+VARIANTS["triangle_angles"] = {
+    "easy": [("two", 1, 0.35)],
+    "medium": [("could", 1, 0.0)],
+    "hard": [("expr", 1, 0.4)],
+}
+
+
+# ----------------------------------------------------------------------------- L5. similar triangles: an angle or a side
+
+
+def similar_parts(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "similar_parts", level, fmt)
+    return retry(_sim_parts, rng, level, fmt, kind)
+
+
+def _sim_parts(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'similar triangles, and then you have to find a certain angle or a certain side length'; and the
+    coordinate pair: 'one has three vertices given as numbers; the other has the same vertices but you add a letter
+    for the y of the second and the x of the third, the same positive constant. If one angle measures a letter, what
+    is the measure of the other angle?' Easy: a side from a matching pair. Medium: an angle (A matches D, so angle
+    F = 180 − A − E). Hard: triangle ABC with A(0, 0), B(0, b), C(c, 0) and triangle DEF with D(0, 0), E(0, bk),
+    F(ck, 0): the same shape (k times), so angles match."""
+    fam = "similar_parts"
+    if kind == "side":
+        k = rng.choice([2, 3, Fraction(3, 2), Fraction(5, 2)])
+        ab, bc = 2 * rng.randint(2, 8), 2 * rng.randint(2, 8)
+        if ab == bc:
+            return None
+        de, ef = ab * k, bc * k
+        stem = (
+            f"Triangle ABC is similar to triangle DEF, where A, B, and C correspond to D, E, and F, respectively. "
+            f"AB = {ab}, BC = {bc}, and DE = {num(de)}. What is the length of EF?"
+        )
+        steps = [f"The scale factor is DE ÷ AB = {num(de)} ÷ {ab} = {num(k)}.", f"EF = {bc} × {num(k)} = {num(ef)}."]
+        wrong = [
+            (bc / k, "this uses the scale factor the wrong way round"),
+            (bc + de - ab, "this adds the difference DE − AB instead of multiplying"),
+            (de, "this is the length of DE"),
+            (bc * k * k, "this squares the scale factor"),
+        ]
+        fig = tri_pair_fig(float(k), {("side", "AB"): str(ab), ("side", "BC"): str(bc)}, {("side", "DE"): num(de), ("side", "EF"): "?"})
+        return litem(fam, level, fmt, kind, stem, ef, steps, wrong, {"kind": kind, "ab": ab, "bc": bc, "de": de}, fig)
+    if kind == "angle":
+        a, e = rng.randint(30, 80), rng.randint(30, 80)
+        f_ = 180 - a - e
+        if f_ < 15 or len({a, e, f_}) < 3:
+            return None
+        stem = (
+            f"Triangle ABC is similar to triangle DEF, where A, B, and C correspond to D, E, and F, respectively. The "
+            f"measure of angle A is {a}°, and the measure of angle E is {e}°. What is the measure, in degrees, of angle F?"
+        )
+        steps = [
+            f"Matching angles of similar triangles are equal: angle D = angle A = {a}°.",
+            f"In triangle DEF, angle F = 180 {MINUS} {a} {MINUS} {e} = {f_}°.",
+        ]
+        wrong = [
+            (a, "this is angle D (it matches angle A)"),
+            (e, "this is angle E"),
+            (180 - e, "this leaves out angle D"),
+            (a + e, "this adds the two given angles"),
+        ]
+        return litem(fam, level, fmt, kind, stem, f_, steps, wrong, {"kind": kind, "a": a, "e": e})
+    b, c = rng.randint(2, 9), rng.randint(2, 9)
+    if b == c:
+        return None
+    ask_e = rng.random() < 0.5
+    stem = (
+        f"In the xy-plane, triangle ABC has vertices A(0, 0), B(0, {b}), and C({c}, 0). Triangle DEF has vertices "
+        f"D(0, 0), E(0, {b}k), and F({c}k, 0), where k is a positive constant. If the measure of angle ABC is t°, what "
+        f"is the measure of angle {'DEF' if ask_e else 'DFE'}?"
+    )
+    key = "t°" if ask_e else f"(90 {MINUS} t)°"
+    steps = [
+        f"Every coordinate of DEF is k times the matching coordinate of ABC, so DEF is ABC scaled by k: the triangles "
+        "are similar, and matching angles are equal.",
+        "Angle A and angle D are right angles (the sides lie on the axes).",
+        "Angle DEF matches angle ABC, so it is t°." if ask_e else
+        f"Angle DEF matches angle ABC (t°), so angle DFE = 180 {MINUS} 90 {MINUS} t = (90 {MINUS} t)°.",
+    ]
+    wrong = [
+        (f"(90 {MINUS} t)°" if ask_e else "t°", "this is the other acute angle" if ask_e else "this is angle DEF, "
+         "which matches angle ABC"),
+        ("(kt)°", "scaling a triangle changes its sides, not its angles"),
+        (f"(180 {MINUS} t)°", "this leaves out the right angle"),
+        (f"(90 + t)°", "this adds t to the right angle"),
+    ]
+    return ltext(fam, level, kind, stem, key, steps, wrong, {"kind": kind, "b": b, "c": c, "ask_e": ask_e})
+
+
+VARIANTS["similar_parts"] = {
+    "easy": [("side", 1, 0.35)],
+    "medium": [("angle", 1, 0.35)],
+    "hard": [("coords", 1, 0.0)],
+}
+
+
+# ----------------------------------------------------------------------------- L6. congruent triangles: the unmentioned angle
+
+
+def congruent_angle(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "congruent_angle", level, fmt)
+    return retry(_cong, rng, level, fmt, kind)
+
+
+def _cong(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'two triangles that are congruent; it defines the right angles and which angle corresponds to
+    which; it gives one angle, and you have to find the angle it doesn't even mention. Set it up and subtract.'
+    Easy: a right angle and one acute angle. Medium: no right angle; one angle in each triangle. Hard: the
+    correspondence is listed out of alphabetical order (triangle ABC is congruent to triangle FDE)."""
+    fam = "congruent_angle"
+    if kind == "right":
+        p = rng.randint(20, 70)
+        if p == 45:
+            return None
+        stem = (
+            f"Triangles ABC and DEF are congruent, where A, B, and C correspond to D, E, and F, respectively. Angle B is "
+            f"a right angle, and the measure of angle A is {p}°. What is the measure, in degrees, of angle F?"
+        )
+        ans = 90 - p
+        steps = [f"Angle F matches angle C. In triangle ABC, C = 180 {MINUS} 90 {MINUS} {p} = {ans}°.", f"So angle F = {ans}°."]
+        wrong = [(p, "this is angle D, which matches angle A"), (180 - p, "this leaves out the right angle"),
+                 (90 + p, "this adds instead of subtracting"), (90, "this is angle E, the right angle")]
+        return litem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "p": p})
+    a, e = rng.randint(30, 80), rng.randint(30, 80)
+    third = 180 - a - e
+    if third < 15 or len({a, e, third}) < 3:
+        return None
+    if kind == "two":
+        stem = (
+            f"Triangles ABC and DEF are congruent, where A, B, and C correspond to D, E, and F, respectively. The "
+            f"measure of angle A is {a}°, and the measure of angle E is {e}°. What is the measure, in degrees, of angle C?"
+        )
+        steps = [f"Angle B matches angle E, so B = {e}°.", f"Angle C = 180 {MINUS} {a} {MINUS} {e} = {third}°."]
+    else:
+        stem = (
+            f"Triangle ABC is congruent to triangle FDE, where A, B, and C correspond to F, D, and E, respectively. The "
+            f"measure of angle A is {a}°, and the measure of angle D is {e}°. What is the measure, in degrees, of angle E?"
+        )
+        steps = [
+            "Follow the order: A matches F, B matches D, and C matches E.",
+            f"So angle B = angle D = {e}°, and angle C = 180 {MINUS} {a} {MINUS} {e} = {third}°.",
+            f"Angle E matches angle C: {third}°.",
+        ]
+    wrong = [(a, "this is the angle that matches angle A"), (e, "this is the given angle in the other triangle"),
+             (180 - a, f"this subtracts only {a}"), (a + e, "this adds the two given angles")]
+    return litem(fam, level, fmt, kind, stem, third, steps, wrong, {"kind": kind, "a": a, "e": e})
+
+
+VARIANTS["congruent_angle"] = {
+    "easy": [("right", 1, 0.35)],
+    "medium": [("two", 1, 0.35)],
+    "hard": [("shuffled", 1, 0.35)],
+}
+
+
+# ----------------------------------------------------------------------------- L7. a right triangle with points on its sides
+
+
+def right_points_fig(b: int, labels: dict[str, str]) -> str:
+    """Right triangle ABC (right angle at C, B at the top), D on AB, E on AC, segment DE; labels keyed by angle
+    name ('B', 'AED', 'ADE', 'CED', 'BDE')."""
+    f = Fig()
+    C = (0.0, 0.0)
+    A = (240.0, 0.0)
+    B = (0.0, -240.0 * math.tan(math.radians(90 - b)) if b > 30 else -170.0)
+    B = (0.0, -min(200.0, max(110.0, 240.0 / math.tan(math.radians(b)))))
+    t = 0.45
+    D = (A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t)
+    E = (D[0] + 25, 0.0)
+    cen = (80, -60)
+    f.pt("A", *A, away=cen).pt("B", *B, away=cen).pt("C", *C, away=cen).pt("D", *D, away=(D[0] - 30, D[1] + 30))
+    f.pt("E", *E, away=(E[0], E[1] - 30))
+    f.seg("A", "B").seg("B", "C").seg("C", "A").seg("D", "E")
+    f.right("C", "A", "B")
+    where = {"B": ("B", "A", "C"), "AED": ("E", "A", "D"), "ADE": ("D", "A", "E"), "CED": ("E", "C", "D"),
+             "BDE": ("D", "B", "E")}
+    for name, text in labels.items():
+        v, p, q = where[name]
+        f.angle(v, p, q, text, r=24)
+    return f.svg("A right triangle with points D and E on its sides")
+
+
+def right_triangle_points(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "right_triangle_points", level, fmt)
+    return retry(_rtp, rng, level, fmt, kind)
+
+
+def _rtp(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'a right triangle with a point on the hypotenuse and a point on one of the legs; it makes an angle
+    with the first point; what's the other angle? Complementary and supplementary angles. A little complicated, but
+    not crazy.' Triangle ABC has its right angle at C; D is on hypotenuse AB and E is on leg AC. Easy: angle B and
+    angle AED -> angle ADE. Medium: angle B and angle CED (outside triangle ADE) -> angle ADE. Hard: angle B and
+    angle CED -> angle BDE (the angle on the other side of D)."""
+    fam = "right_triangle_points"
+    b = rng.randint(30, 65)
+    a = 90 - b
+    if kind == "easy":
+        aed = rng.randint(70, 130)
+        ade = 180 - a - aed
+        if ade < 15:
+            return None
+        fig = right_points_fig(b, {"B": f"{b}°", "AED": f"{aed}°", "ADE": "x°"})
+        stem = "In right triangle ABC shown, point D lies on AB and point E lies on AC. What is the value of x?"
+        steps = [f"Angle A = 90 {MINUS} {b} = {a}° (the two acute angles of a right triangle add to 90°).",
+                 f"In triangle ADE: x = 180 {MINUS} {a} {MINUS} {aed} = {ade}."]
+        wrong = [(180 - b - aed if 180 - b - aed > 0 else 0, f"this uses {b}° (angle B) as angle A"),
+                 (180 - aed, "this leaves out angle A"), (a, "this is angle A"), (90 - ade if ade < 90 else 0, "this "
+                 "subtracts from 90° instead of 180°")]
+        return litem(fam, level, fmt, kind, stem, ade, steps, wrong, {"kind": kind, "b": b, "aed": aed}, fig)
+    ced = rng.randint(50, 110)
+    aed = 180 - ced
+    ade = 180 - a - aed
+    if ade < 15:
+        return None
+    if kind == "medium":
+        fig = right_points_fig(b, {"B": f"{b}°", "CED": f"{ced}°", "ADE": "x°"})
+        ans = ade
+        steps = [f"Angle A = 90 {MINUS} {b} = {a}°.", f"Angle AED = 180 {MINUS} {ced} = {aed}° (along line AC).",
+                 f"x = 180 {MINUS} {a} {MINUS} {aed} = {ade}."]
+        wrong = [(180 - a - ced if 180 - a - ced > 0 else 0, f"this uses {ced}° inside triangle ADE without changing it"),
+                 (ced - a, f"this subtracts angle A from {ced}°" ) if ced - a != ade else (ced, "this is angle CED"),
+                 (a, "this is angle A"), (180 - b - aed if 180 - b - aed > 0 else 0, "this uses angle B as angle A"),
+                 (ced, "this is angle CED")]
+    else:
+        fig = right_points_fig(b, {"B": f"{b}°", "CED": f"{ced}°", "BDE": "x°"})
+        ans = 180 - ade
+        steps = [f"Angle A = 90 {MINUS} {b} = {a}°, and angle AED = 180 {MINUS} {ced} = {aed}°.",
+                 f"Angle ADE = 180 {MINUS} {a} {MINUS} {aed} = {ade}°.",
+                 f"Angles ADE and BDE lie along AB: x = 180 {MINUS} {ade} = {ans}."]
+        wrong = [(ade, "this is angle ADE; x is next to it along AB"), (ced, "this is angle CED"),
+                 (180 - ced, "this is angle AED"), (90 + a if 90 + a != ans else 0, "this adds angle A to 90°"),
+                 (ced + b if ced + b < 180 and ced + b != ans else 0, "this adds angle B to angle CED")]
+    return litem(fam, level, fmt, kind, stem := "In right triangle ABC shown, point D lies on AB and point E lies on AC. What is the value of x?", ans, steps, wrong, {"kind": kind, "b": b, "ced": ced}, fig)
+
+
+VARIANTS["right_triangle_points"] = {
+    "easy": [("easy", 1, 0.35)],
+    "medium": [("medium", 1, 0.35)],
+    "hard": [("hard", 1, 0.35)],
+}
+
+
+# ----------------------------------------------------------------------------- L8. a segment parallel to a side
+
+
+def nested_fig(labels: dict, bowtie: bool = False, right: bool = False) -> str:
+    """Triangle with a segment parallel to its base (A top; D on AB; E on AC; DE ∥ BC), or a bowtie (AE and BD
+    cross at C; AB ∥ DE). labels maps a segment name ('AD', 'DB', 'DE', 'BC', ...) to text."""
+    f = Fig()
+    if bowtie:
+        A, B, C = (0.0, 0.0), (120.0, 0.0), (90.0, 90.0)
+        D, E = (C[0] + (C[0] - B[0]) * 1.5, C[1] + (C[1] - B[1]) * 1.5), (C[0] + (C[0] - A[0]) * 1.5, C[1] + (C[1] - A[1]) * 1.5)
+        cen = C
+        for n, p in (("A", A), ("B", B), ("C", C), ("D", D), ("E", E)):
+            f.pt(n, *p, away=(cen[0] + 40, cen[1]) if n == "C" else cen)
+        f.seg("A", "B").seg("D", "E").seg("A", "E").seg("B", "D")
+        f.arrows("A", "B").arrows("D", "E")
+    else:
+        A = (0.0, 0.0)
+        B, C = ((0.0, 220.0), (260.0, 220.0)) if right else ((-120.0, 220.0), (150.0, 220.0))
+        t = 0.45
+        D = (A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t)
+        E = (A[0] + (C[0] - A[0]) * t, A[1] + (C[1] - A[1]) * t)
+        cen = ((A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3)
+        for n, p in (("A", A), ("B", B), ("C", C)):
+            f.pt(n, *p, away=cen)
+        f.pt("D", *D, away=(D[0] + 30 if not right else D[0] + 30, D[1])).pt("E", *E, away=(E[0] - 30, E[1]))
+        f.seg("A", "B").seg("B", "C").seg("C", "A").seg("D", "E")
+        f.arrows("D", "E").arrows("B", "C")
+        if right:
+            f.right("B", "A", "C")
+    for name, text in labels.items():
+        a, b = name[0], name[1]
+        flip = name in ("DE", "BC", "AE", "EC", "CE", "AC") if not bowtie else name in ("CE", "DE", "AC")
+        f.side(a, b, text, flip=flip)
+    return f.svg("Triangles with parallel segments")
+
+
+def parallel_triangles(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "parallel_triangles", level, fmt)
+    return retry(_par_tri, rng, level, fmt, kind)
+
+
+def _par_tri(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'two triangles intersecting each other at a point, two diagonal lines and two lines connecting
+    their endpoints; label the sides; they have an angle in common; use the fact that they're similar to figure out
+    a side' (3 to 10), and 'TU parallel to VX; given lengths, the area of a triangle; make it complicated but not
+    too tricky.' Easy: DE ∥ BC inside triangle ABC; AD, DB, and DE -> BC. Medium: the bowtie (AE and BD cross at C,
+    AB ∥ DE): AC, CE, AB -> DE. Hard: right triangle ABC (right angle at B), DE ∥ BC; AD, DB, BC -> the area of
+    triangle ADE."""
+    fam = "parallel_triangles"
+    if kind == "nested":
+        ad, db = rng.randint(2, 9), rng.randint(2, 9)
+        ab = ad + db
+        de = ad * rng.randint(1, 3)
+        bc = Fraction(de * ab, ad)
+        if bc.denominator != 1 or ad == db:
+            return None
+        fig = nested_fig({"AD": str(ad), "DB": str(db), "DE": str(de), "BC": "x"})
+        stem = "In the figure, DE is parallel to BC. What is the value of x?"
+        steps = [
+            "DE ∥ BC, so triangle ADE is similar to triangle ABC (they share angle A, and the angles at D and B "
+            "are corresponding angles).",
+            f"AB = {ad} + {db} = {ab}, so the scale factor from ADE to ABC is {ab}/{ad}.",
+            f"x = {de} × {ab}/{ad} = {num(bc)}.",
+        ]
+        wrong = [
+            (Fraction(de * db, ad), f"this uses DB ({db}) in place of the whole side AB"),
+            (de + db, "this adds DB to DE"),
+            (Fraction(de * ad, ab), "this uses the scale factor the wrong way round"),
+            (de * 2, "this doubles DE"),
+        ]
+        return litem(fam, level, fmt, kind, stem, bc, steps, wrong, {"kind": kind, "ad": ad, "db": db, "de": de}, fig)
+    if kind == "bowtie":
+        ac, ce = rng.randint(2, 8), rng.randint(3, 12)
+        if ac == ce:
+            return None
+        ab = ac * rng.randint(1, 3) + rng.choice([0, ac])
+        de = Fraction(ab * ce, ac)
+        if de.denominator != 1:
+            return None
+        fig = nested_fig({"AC": str(ac), "CE": str(ce), "AB": str(ab), "DE": "x"}, bowtie=True)
+        stem = "In the figure, AE and BD intersect at point C, and AB is parallel to DE. What is the value of x?"
+        steps = [
+            "Angles ACB and ECD are vertical angles, and AB ∥ DE makes angle BAC equal to angle DEC (alternate "
+            "interior angles), so triangles ABC and EDC are similar.",
+            f"CE matches AC: the scale factor is {ce}/{ac}.",
+            f"x = {ab} × {ce}/{ac} = {num(de)}.",
+        ]
+        wrong = [
+            (Fraction(ab * ac, ce), "this uses the scale factor the wrong way round"),
+            (ab + ce - ac, f"this adds the difference CE − AC to AB"),
+            (ce, "this is the length of CE"),
+            (ab * ce, f"this multiplies by {ce} but forgets to divide by {ac}"),
+        ]
+        return litem(fam, level, fmt, kind, stem, de, steps, wrong, {"kind": kind, "ac": ac, "ce": ce, "ab": ab}, fig)
+    ad, db = rng.randint(2, 8), rng.randint(2, 8)
+    ab = ad + db
+    bc = ab * rng.randint(1, 3)
+    de = Fraction(bc * ad, ab)
+    area = de * ad / 2
+    if de.denominator != 1 or area.denominator != 1:
+        return None
+    fig = nested_fig({"AD": str(ad), "DB": str(db), "BC": str(bc)}, right=True)
+    stem = (
+        "In the figure, angle ABC is a right angle and DE is parallel to BC. What is the area of triangle ADE?"
+    )
+    steps = [
+        "DE ∥ BC, so triangle ADE is similar to triangle ABC, and angle ADE is also a right angle.",
+        f"AB = {ad} + {db} = {ab}, so DE = {bc} × {ad}/{ab} = {num(de)}.",
+        f"Area of ADE = ½ × AD × DE = ½ × {ad} × {num(de)} = {num(area)}.",
+    ]
+    wrong = [
+        (Fraction(ab * bc, 2), "this is the area of triangle ABC"),
+        (de * ad, "this forgets the ½"),
+        (Fraction(ab * bc, 2) - area, "this is the area of the trapezoid DBCE, the part outside triangle ADE"),
+        (Fraction(ad * bc, 2), "this uses BC as the height of the small triangle instead of DE"),
+        (Fraction(db * de, 2), f"this uses DB ({db}) in place of AD"),
+    ]
+    return litem(fam, level, fmt, kind, stem, area, steps, wrong, {"kind": kind, "ad": ad, "db": db, "bc": bc}, fig)
+
+
+VARIANTS["parallel_triangles"] = {
+    "easy": [("nested", 1, 0.35)],
+    "medium": [("bowtie", 1, 0.35)],
+    "hard": [("area", 1, 0.35)],
+}
+
+
+# ----------------------------------------------------------------------------- L9. I, II, III: which must be true?
+
+ROMAN2 = ["I only", "II only", "I and II", "Neither I nor II"]
+ROMAN3 = ["I only", "II only", "I and II only", "I, II, and III"]
+
+# pairs of numbered angles (1-4 at the top crossing, 5-8 at the bottom; 1 upper right, 2 upper left, 3 lower left,
+# 4 lower right) and whether "equal" or "add to 180°" proves ℓ ∥ m
+NUMBER = {("top", "UR"): 1, ("top", "UL"): 2, ("top", "LL"): 3, ("top", "LR"): 4,
+          ("bot", "UR"): 5, ("bot", "UL"): 6, ("bot", "LL"): 7, ("bot", "LR"): 8}
+PROVES = [
+    ((1, 5), "equal", True, "corresponding angles are equal"),
+    ((3, 7), "equal", True, "corresponding angles are equal"),
+    ((3, 5), "equal", True, "alternate interior angles are equal"),
+    ((4, 6), "equal", True, "alternate interior angles are equal"),
+    ((2, 8), "equal", True, "alternate exterior angles are equal"),
+    ((3, 6), "add to 180°", True, "same-side interior angles add to 180°"),
+    ((4, 5), "add to 180°", True, "same-side interior angles add to 180°"),
+    ((1, 3), "equal", False, "angles 1 and 3 are vertical angles, which are always equal, whatever the lines do"),
+    ((1, 2), "add to 180°", False, "angles 1 and 2 form a straight line, so they always add to 180°"),
+    ((5, 6), "add to 180°", False, "angles 5 and 6 form a straight line, so they always add to 180°"),
+    ((3, 6), "equal", False, "same-side interior angles must add to 180°; being equal doesn't show that"),
+    ((1, 5), "add to 180°", False, "corresponding angles must be equal; adding to 180° doesn't show that"),
+    ((2, 6), "add to 180°", False, "corresponding angles must be equal; adding to 180° doesn't show that"),
+]
+
+
+def numbered_fig(theta=65) -> str:
+    return parallel_fig(theta, {k: str(v) for k, v in NUMBER.items()}, names=("ℓ", "m", "t"))
+
+
+def must_be_true(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, _ = pick(rng, "must_be_true", level, "mcq")
+    return retry(_must, rng, level, kind)
+
+
+def _roman_key(truth: list[bool], three: bool) -> str | None:
+    t = tuple(truth)
+    table = {(True, False): "I only", (False, True): "II only", (True, True): "I and II", (False, False): "Neither I nor II"}
+    if not three:
+        return table[t]
+    t3 = {(True, False, False): "I only", (False, True, False): "II only", (True, True, False): "I and II only",
+          (True, True, True): "I, II, and III"}
+    return t3.get(t)
+
+
+def _must(rng: random.Random, level: str, kind: str) -> MathItem | None:
+    """Sebastian: 'a figure with a lot going on, then I and II, or I, II, and III: which of the following must be
+    true, or which proves that these are parallel or perpendicular'; and 'lines intersecting, others parallel; this
+    line is 2 times or 0.5 times this other line; based on this, which has to be true?' Medium: two statements about
+    numbered angles; which would prove ℓ ∥ m. Hard: in triangle ABC, D on AB and E on AC with AD = k·AB and
+    AE = k·AC; three statements (DE ∥ BC, DE = k·BC, the areas, ...); which must be true."""
+    fam = "must_be_true"
+    if kind == "parallel":
+        pool = [p for p in PROVES if p[1] == "equal"] if level == "easy" else PROVES
+        s1, s2 = rng.sample(pool, 2)
+        if s1[0] == s2[0]:
+            return None
+        truth = [s1[2], s2[2]]
+        key = _roman_key(truth, False)
+
+        def say(s):
+            (p, q), rel, _, _ = s
+            return f"Angle {p} and angle {q} {'are equal' if rel == 'equal' else 'add to 180°'}."
+
+        stem = (
+            "In the figure, lines ℓ and m are cut by line t. Which of the following, if true, would prove that line ℓ is "
+            f"parallel to line m? I. {say(s1)} II. {say(s2)}"
+        )
+        steps = [f"I: {'proves it' if s1[2] else 'does not prove it'}: {s1[3]}.",
+                 f"II: {'proves it' if s2[2] else 'does not prove it'}: {s2[3]}."]
+        wrong = [(r, f"{'I' if r.startswith('I ') or r.startswith('I and') else 'II'} does not match the reasons above"
+                  if r != "Neither I nor II" else "at least one statement proves it") for r in ROMAN2 if r != key]
+        wrong = [(r, _roman_why(r, truth, "doesn't prove that ℓ ∥ m", "also proves it")) for r in ROMAN2 if r != key]
+        fig = parallel_fig(rng.randint(55, 125), {k: str(v) for k, v in NUMBER.items()})
+        return ltext(fam, level, kind, stem, key, steps, wrong, {"kind": kind, "truth": truth}, fig, fixed=ROMAN2)
+    # ratios
+    target = rng.choice([(True, False, False), (False, True, False), (True, True, False), (True, True, True)])
+    k = rng.choice([Fraction(1, 2), Fraction(1, 3), Fraction(2, 3), Fraction(1, 4), Fraction(3, 4)])
+    ks = num(k)
+    true_pool = [
+        "DE is parallel to BC.",
+        f"DE = {ks} × BC.",
+        f"The area of triangle ADE is {num(k * k)} of the area of triangle ABC.",
+        "Angle ADE has the same measure as angle ABC.",
+        f"DB = {num(1 - k)} × AB.",
+    ]
+    false_pool = [
+        f"The area of triangle ADE is {ks} of the area of triangle ABC.",
+        f"DE = {num(1 - k)} × BC." if k != Fraction(1, 2) else "DE = BC.",
+        f"DB = {ks} × AB." if k != Fraction(1, 2) else "DB = 2 × AB.",
+        "Angle ADE has the same measure as angle ACB.",
+        f"The perimeter of triangle ADE is {num(k * k)} of the perimeter of triangle ABC.",
+    ]
+    ts, fs = rng.sample(true_pool, 3), rng.sample(false_pool, 3)
+    stmts = [ts[i] if target[i] else fs[i] for i in range(3)]
+    key = _roman_key(list(target), True)
+    stem = (
+        f"In triangle ABC, point D lies on AB and point E lies on AC, where AD = {ks} × AB and AE = {ks} × AC. Which "
+        f"of the following must be true? I. {stmts[0]} II. {stmts[1]} III. {stmts[2]}"
+    )
+    steps = [
+        f"AD/AB = AE/AC = {ks}, and triangles ADE and ABC share angle A, so they are similar (side-angle-side) with "
+        f"scale factor {ks}.",
+        f"So DE ∥ BC, DE = {ks} × BC, matching angles are equal (ADE with ABC), perimeters scale by {ks}, and areas by "
+        f"({ks})² = {num(k * k)}; DB = AB − AD = {num(1 - k)} × AB.",
+    ] + [f"{n}: {'true' if target[i] else 'not necessarily true'}." for i, n in enumerate(["I", "II", "III"])]
+    wrong = [(r, _roman_why(r, list(target))) for r in ROMAN3 if r != key]
+    return ltext(fam, level, kind, stem, key, steps, wrong, {"kind": kind, "truth": list(target), "k": k}, fixed=ROMAN3)
+
+
+def _roman_why(choice: str, truth: list[bool], bad: str = "", good: str = "") -> str:
+    names = ["I", "II", "III"]
+    picked = {"I only": [0], "II only": [1], "I and II": [0, 1], "I and II only": [0, 1], "Neither I nor II": [],
+              "I, II, and III": [0, 1, 2]}[choice]
+    bad_in = [names[i] for i in picked if not truth[i]]
+    missing = [names[i] for i in range(len(truth)) if truth[i] and i not in picked]
+    if bad_in:
+        if bad:
+            return f"{' and '.join(bad_in)} {bad}"
+        return f"{' and '.join(bad_in)} {'is' if len(bad_in) == 1 else 'are'} not necessarily true"
+    if good:
+        return f"this leaves out {' and '.join(missing)}, which {good}"
+    return f"this leaves out {' and '.join(missing)}, which {'is' if len(missing) == 1 else 'are'} also true"
+
+
+VARIANTS["must_be_true"] = {
+    "easy": [("parallel", 1, 0.0)],
+    "medium": [("parallel", 1, 0.0)],
+    "hard": [("ratios", 1, 0.0)],
+}
+
+
+# ----------------------------------------------------------------------------- L10. a triangle inside a triangle
+
+
+def inner_fig(labels: dict[str, str]) -> str:
+    """Triangle ABC with D on BC and segment AD; labels keyed 'B', 'C', 'BAD', 'DAC', 'ADB', 'ADC', 'BAC'."""
+    f = Fig()
+    A, B, C = (110.0, 0.0), (0.0, 170.0), (300.0, 170.0)
+    D = (170.0, 170.0)
+    cen = (140, 110)
+    f.pt("A", *A, away=cen).pt("B", *B, away=cen).pt("C", *C, away=cen).pt("D", *D, away=(D[0], D[1] - 40))
+    f.seg("A", "B").seg("B", "C").seg("C", "A").seg("A", "D")
+    where = {"B": ("B", "A", "C"), "C": ("C", "A", "B"), "BAD": ("A", "B", "D"), "DAC": ("A", "D", "C"),
+             "ADB": ("D", "A", "B"), "ADC": ("D", "A", "C")}
+    for name, text in labels.items():
+        v, p, q = where[name]
+        f.angle(v, p, q, text, r=30 if len(v) == 1 and name in ("B", "C") else 26)
+    return f.svg("Triangle ABC with segment AD")
+
+
+def inner_triangle_angle(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "inner_triangle_angle", level, fmt)
+    return retry(_inner, rng, level, fmt, kind)
+
+
+def _inner(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'a smaller triangle within the bigger triangle; it gives an angle in the smaller triangle and an
+    angle in the bigger triangle, and we're supposed to figure out an angle on the bigger triangle.' Triangle ABC
+    with D on BC. Easy: angle B and angle BAD -> angle ADC (the outside angle of triangle ABD). Medium: angle ADB and
+    angle C -> angle DAC. Hard: angle B, angle ADC, and angle DAC -> angle BAC."""
+    fam = "inner_triangle_angle"
+    b, bad = rng.randint(35, 70), rng.randint(20, 50)
+    adb = 180 - b - bad
+    adc = 180 - adb
+    c = rng.randint(25, 70)
+    dac = 180 - adc - c
+    if dac < 12 or adb < 30 or adc < 30:
+        return None
+    if kind == "exterior":
+        fig = inner_fig({"B": f"{b}°", "BAD": f"{bad}°", "ADC": "x°"})
+        ans = adc
+        steps = [f"In triangle ABD, angle ADB = 180 {MINUS} {b} {MINUS} {bad} = {adb}°.",
+                 f"Angles ADB and ADC lie along BC: x = 180 {MINUS} {adb} = {adc}. (Shortcut: an outside angle equals "
+                 f"the sum of the two far inside angles, {b} + {bad}.)"]
+        wrong = [(adb, "this is angle ADB, the angle next to x"), (180 - b, f"this leaves out the {bad}° angle"),
+                 (abs(b - bad), "this subtracts the given angles"), (90 + bad if 90 + bad != adc else 0, "this "
+                 "treats angle ADB as a right angle")]
+        return litem(fam, level, fmt, kind, stem := "In triangle ABC, point D lies on BC. What is the value of x?", ans, steps, wrong, {"kind": kind, "b": b, "bad": bad}, fig)
+    if kind == "inside":
+        fig = inner_fig({"ADB": f"{adb}°", "C": f"{c}°", "DAC": "x°"})
+        ans = dac
+        steps = [f"Angle ADC = 180 {MINUS} {adb} = {adc}° (along BC).", f"In triangle ADC: x = 180 {MINUS} {adc} {MINUS} {c} = {dac}."]
+        wrong = [(180 - adb - c if 180 - adb - c != dac else 0, f"this uses {adb}° inside triangle ADC"),
+                 (adc, "this is angle ADC"), (180 - c, "this leaves out angle ADC"), (adb - c if adb - c != dac else 0, f"this subtracts {c} from {adb}"),
+                 (adb + c - 90 if 0 < adb + c - 90 != dac else 0, "this treats the angles as adding to 90°")]
+        return litem(fam, level, fmt, kind, "In triangle ABC, point D lies on BC. What is the value of x?", ans, steps, wrong, {"kind": kind, "adb": adb, "c": c}, fig)
+    fig = inner_fig({"B": f"{b}°", "ADC": f"{adc}°", "DAC": f"{dac}°"})
+    ans = bad + dac
+    stem = "In triangle ABC, point D lies on BC. What is the measure, in degrees, of angle BAC?"
+    steps = [f"Angle ADB = 180 {MINUS} {adc} = {adb}°.", f"In triangle ABD, angle BAD = 180 {MINUS} {b} {MINUS} {adb} = {bad}°.",
+             f"Angle BAC = angle BAD + angle DAC = {bad} + {dac} = {ans}°."]
+    wrong = [(bad, "this is angle BAD only"), (dac, "this is angle DAC only"), (180 - b - dac, "this subtracts the wrong angles"),
+             (adc - b if adc - b != ans else 0, f"this subtracts angle B from angle ADC"), (180 - adc + dac, "this uses angle ADB in place of angle BAD")]
+    wrong = [w for w in wrong if w[0] != ans]
+    return litem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "b": b, "adc": adc, "dac": dac}, fig)
+
+
+VARIANTS["inner_triangle_angle"] = {
+    "easy": [("exterior", 1, 0.35)],
+    "medium": [("inside", 1, 0.35)],
+    "hard": [("whole", 1, 0.35)],
+}
+
+
+# ----------------------------------------------------------------------------- L11. a pentagon with parallel sides
+
+
+def pentagon_angles(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "pentagon_angles", level, fmt)
+    return retry(_pent, rng, level, fmt, kind)
+
+
+def _pent(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'in a convex pentagon FGHIJ, FG is parallel to HI; they give the measure of one of the angles and
+    another; find another angle.' Easy: four angles of a pentagon -> the fifth (the angles add to 540°). Medium:
+    FG ∥ HI and angle G -> angle H (same-side interior angles add to 180°). Hard: FG ∥ HI, angles F and J -> angle I
+    (G + H = 180, so F + I + J = 360)."""
+    fam = "pentagon_angles"
+    if kind == "sum":
+        angs = [rng.randint(85, 130) for _ in range(4)]
+        last = 540 - sum(angs)
+        if not 70 <= last <= 150:
+            return None
+        stem = (
+            f"In convex pentagon FGHIJ, the measures of angles F, G, H, and I are {angs[0]}°, {angs[1]}°, {angs[2]}°, "
+            "and " + f"{angs[3]}°. What is the measure, in degrees, of angle J?"
+        )
+        steps = ["The angles of a pentagon add to (5 − 2) × 180 = 540°.", f"J = 540 {MINUS} {sum(angs)} = {last}."]
+        wrong = [(360 - sum(angs) + 180 if False else 720 - sum(angs), "this uses 720° (a hexagon) for the angle sum"),
+                 (sum(angs) - 360, "this uses 360° for the angle sum and subtracts the wrong way"),
+                 (Fraction(540, 5), "this is 540 ÷ 5, the angle of a regular pentagon"),
+                 (900 - sum(angs) - 180 if 0 < 900 - sum(angs) - 180 != last else 0, "this uses the wrong angle sum")]
+        return litem(fam, level, fmt, kind, stem, last, steps, wrong, {"kind": kind, "angs": angs})
+    if kind == "pair":
+        g = rng.randint(60, 140)
+        if g == 90:
+            return None
+        stem = (
+            f"In convex pentagon FGHIJ, side FG is parallel to side HI. The measure of angle G is {g}°. What is the "
+            "measure, in degrees, of angle H?"
+        )
+        ans = 180 - g
+        steps = ["Side GH crosses the parallel sides FG and HI, so angles G and H are same-side interior angles.",
+                 f"They add to 180°: H = 180 {MINUS} {g} = {ans}."]
+        wrong = [(g, "this treats angles G and H as equal"), (540 - g if 540 - g < 180 else 360 - g, "this subtracts from the wrong total"),
+                 (Fraction(540, 5), "this is the angle of a regular pentagon"), (90 - g if g < 90 else g - 90, "this treats the angles as adding to 90°")]
+        return litem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "g": g})
+    f_, j = rng.randint(95, 140), rng.randint(90, 140)
+    i_ = 360 - f_ - j
+    if not 60 <= i_ <= 150:
+        return None
+    stem = (
+        f"In convex pentagon FGHIJ, side FG is parallel to side HI. The measure of angle F is {f_}°, and the measure "
+        f"of angle J is {j}°. What is the measure, in degrees, of angle I?"
+    )
+    steps = ["The angles of a pentagon add to 540°.",
+             "FG ∥ HI, so angles G and H are same-side interior angles: G + H = 180°.",
+             f"So F + I + J = 540 {MINUS} 180 = 360: I = 360 {MINUS} {f_} {MINUS} {j} = {i_}."]
+    wrong = [(540 - f_ - j, "this forgets that G and H take up 180° together"),
+             (180 - (f_ + j - 180) if 0 < 180 - (f_ + j - 180) != i_ else 0, "this subtracts in the wrong order"),
+             (Fraction(540, 5), "this is the angle of a regular pentagon"),
+             (Fraction(540 - f_ - j, 3), "this splits what's left evenly among G, H, and I")]
+    return litem(fam, level, fmt, kind, stem, i_, steps, wrong, {"kind": kind, "f": f_, "j": j})
+
+
+VARIANTS["pentagon_angles"] = {
+    "easy": [("sum", 1, 0.35)],
+    "medium": [("pair", 1, 0.35)],
+    "hard": [("parallel", 1, 0.4)],
+}
+
+
+# ----------------------------------------------------------------------------- L12. a square cut into triangles
+
+
+def square_fig(labels: dict[str, str]) -> str:
+    """Square ABCD (A top left, B top right, C bottom right, D bottom left), E on CD, segments AE and BE; labels keyed
+    'DAE', 'BAE', 'CBE', 'ABE', 'AED', 'BEC', 'AEB'."""
+    f = Fig()
+    A, B, C, D = (0.0, 0.0), (220.0, 0.0), (220.0, 220.0), (0.0, 220.0)
+    E = (90.0, 220.0)
+    cen = (110, 110)
+    f.pt("A", *A, away=cen).pt("B", *B, away=cen).pt("C", *C, away=cen).pt("D", *D, away=cen).pt("E", *E, away=(E[0], E[1] - 40))
+    f.seg("A", "B").seg("B", "C").seg("C", "D").seg("D", "A").seg("A", "E").seg("B", "E")
+    f.right("D", "A", "C").right("C", "B", "D")
+    where = {"DAE": ("A", "D", "E"), "BAE": ("A", "B", "E"), "CBE": ("B", "C", "E"), "ABE": ("B", "A", "E"),
+             "AED": ("E", "A", "D"), "BEC": ("E", "B", "C"), "AEB": ("E", "A", "B")}
+    for name, text in labels.items():
+        v, p, q = where[name]
+        f.angle(v, p, q, text, r=34)
+    return f.svg("Square ABCD with point E on side CD")
+
+
+def square_triangles(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "square_triangles", level, fmt)
+    return retry(_square, rng, level, fmt, kind)
+
+
+def _square(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'a square made up of triangles, not drawn to scale; they give some of the angles and you figure out
+    another, using complementary angles in the corners, because the triangle cuts it; then add them together.'
+    Square ABCD with E on side CD. Easy: angle DAE -> angle AED. Medium: angles DAE and CBE -> angle AEB. Hard: angle
+    BAE (not DAE) and angle CBE -> angle AEB."""
+    fam = "square_triangles"
+    p, q = rng.randint(20, 60), rng.randint(20, 60)
+    aed, bec = 90 - p, 90 - q
+    aeb = p + q
+    if 84 <= aeb <= 96 and kind != "corner":
+        return None
+    stem = "In the figure, ABCD is a square and point E lies on side CD. What is the value of x?"
+    if kind == "corner":
+        fig = square_fig({"DAE": f"{p}°", "AED": "x°"})
+        steps = ["Angle D is a right angle, so the other two angles of triangle ADE add to 90°.", f"x = 90 {MINUS} {p} = {aed}."]
+        wrong = [(180 - p, "this subtracts from 180° and forgets the right angle"), (p, "this is angle DAE"),
+                 (90 + p, "this adds instead of subtracting"), (Fraction(180 - p, 2), "this splits the angles evenly"),
+                 (Fraction(90 - p, 2), "this halves the correct angle"), (90 - 2 * p if 90 - 2 * p > 0 else 0,
+                 "this subtracts the given angle twice")]
+        return litem(fam, level, fmt, kind, stem, aed, steps, wrong, {"kind": kind, "p": p}, fig)
+    if kind == "middle":
+        fig = square_fig({"DAE": f"{p}°", "CBE": f"{q}°", "AEB": "x°"})
+        steps = [f"Triangle ADE: angle AED = 90 {MINUS} {p} = {aed}°.", f"Triangle BCE: angle BEC = 90 {MINUS} {q} = {bec}°.",
+                 f"The three angles at E lie along CD: x = 180 {MINUS} {aed} {MINUS} {bec} = {aeb}."]
+        wrong = [(180 - p - q, "this subtracts the given angles from 180° directly"), (aed, "this is angle AED"),
+                 (bec, "this is angle BEC"), (180 - aed, "this forgets angle BEC"), (180 - bec, "this forgets angle AED"),
+                 (90, "this assumes angle AEB is a right angle")]
+        wrong = [w for w in wrong if w[0] != aeb]
+        return litem(fam, level, fmt, kind, stem, aeb, steps, wrong, {"kind": kind, "p": p, "q": q}, fig)
+    bae = 90 - p
+    fig = square_fig({"BAE": f"{bae}°", "CBE": f"{q}°", "AEB": "x°"})
+    steps = [f"Angle A is 90°, so angle DAE = 90 {MINUS} {bae} = {p}°, and angle AED = 90 {MINUS} {p} = {aed}°.",
+             f"Angle BEC = 90 {MINUS} {q} = {bec}°.", f"x = 180 {MINUS} {aed} {MINUS} {bec} = {aeb}."]
+    wrong = [(180 - bae - q, "this subtracts the given angles from 180°, as if they were in triangle AEB"),
+             (aed + bec, "this adds angles AED and BEC"), (bae + q, "this adds the given angles"),
+             (180 - aed, "this forgets angle BEC"), (180 - bec, "this forgets angle AED"), (aed, "this is angle AED"),
+             (90, "this assumes angle AEB is a right angle")]
+    wrong = [w for w in wrong if w[0] != aeb]
+    return litem(fam, level, fmt, kind, stem, aeb, steps, wrong, {"kind": kind, "p": p, "q": q}, fig)
+
+
+VARIANTS["square_triangles"] = {
+    "easy": [("corner", 1, 0.35)],
+    "medium": [("middle", 1, 0.35)],
+    "hard": [("indirect", 1, 0.35)],
+}
+
+
+# ----------------------------------------------------------------------------- L13. a dilated triangle keeps its angles
+
+
+def dilation_angle(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "dilation_angle", level, fmt)
+    return retry(_dilate, rng, level, fmt, kind)
+
+
+def _dilate(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'a triangle was dilated, made bigger or smaller by a certain amount; they give an angle and some
+    other info, and ask for the angle in the dilated version. It's the same, because scaling a triangle keeps the
+    angles.' Easy: the same angle after the dilation. Medium: two angles of the original -> the third angle of the
+    image. Hard: an angle written with x in each triangle; solve, then find another angle."""
+    fam = "dilation_angle"
+    k = rng.choice([2, 3, 4, 5, Fraction(1, 2), Fraction(1, 3)])
+    ks = num(k)
+    side = rng.randint(3, 12) * (k.denominator if isinstance(k, Fraction) else 1)
+    if kind == "same":
+        b = rng.randint(25, 110)
+        stem = (
+            f"Triangle ABC is dilated by a scale factor of {ks} to form triangle A′B′C′, where A, B, and C correspond to "
+            f"A′, B′, and C′, respectively. In triangle ABC, AB = {num(side)} and the measure of angle B is {b}°. What "
+            "is the measure, in degrees, of angle B′?"
+        )
+        steps = ["A dilation changes the side lengths by the scale factor but keeps every angle the same.", f"Angle B′ = angle B = {b}°."]
+        wrong = [(b * k, f"this multiplies the angle by the scale factor ({ks}); angles don't change"),
+                 (b / k, "this divides the angle by the scale factor"), (180 - b, "this is 180° minus the angle"),
+                 (side * k, "this is the length of A′B′, not an angle"), (b + (k - 1) * 10 if False else 90 - b if b < 90 else 0,
+                 "this subtracts from 90°")]
+        return litem(fam, level, fmt, kind, stem, b, steps, wrong, {"kind": kind, "b": b, "k": k})
+    if kind == "third":
+        a, b = rng.randint(30, 80), rng.randint(30, 80)
+        c = 180 - a - b
+        if c < 15 or len({a, b, c}) < 3:
+            return None
+        stem = (
+            f"Triangle PQR is dilated by a scale factor of {ks} to form triangle STU, where P, Q, and R correspond to "
+            f"S, T, and U, respectively. The measure of angle P is {a}°, and the measure of angle Q is {b}°. What is "
+            "the measure, in degrees, of angle U?"
+        )
+        steps = [f"Angle U matches angle R, and a dilation keeps angles the same.", f"Angle R = 180 {MINUS} {a} {MINUS} {b} = {c}°, so angle U = {c}°."]
+        wrong = [(c * k, f"this multiplies the angle by the scale factor ({ks})"), (c / k, "this divides the angle by the scale factor"),
+                 (a + b, "this adds the two given angles"), (a, "this is angle S, which matches angle P"), (b, "this is angle T")]
+        return litem(fam, level, fmt, kind, stem, c, steps, wrong, {"kind": kind, "a": a, "b": b, "k": k})
+    x = rng.randint(10, 30)
+    p, q = rng.choice([(2, 3), (2, 4), (3, 4), (3, 5)])
+    c1 = rng.randint(5, 30)
+    ang = p * x + c1
+    c2 = ang - q * x
+    if not 30 <= ang <= 100 or c2 == 0 or abs(c2) > 60:
+        return None
+    other = rng.randint(30, 150 - ang)
+    ask = 180 - ang - other
+    if ask < 15 or len({ang, other, ask}) < 3:
+        return None
+    e2 = f"({q}x + {c2})°" if c2 > 0 else f"({q}x {MINUS} {-c2})°"
+    stem = (
+        f"Triangle ABC is dilated by a scale factor of {ks} to form triangle DEF, where A, B, and C correspond to D, E, "
+        f"and F, respectively. The measure of angle A is ({p}x + {c1})°, the measure of angle D is {e2}, and the "
+        f"measure of angle E is {other}°. What is the measure, in degrees, of angle C?"
+    )
+    steps = [
+        f"A dilation keeps angles, so angle A = angle D: {p}x + {c1} = {e2[1:-2]}, and x = {x}.",
+        f"Angle A = {p} × {x} + {c1} = {ang}°, and angle B = angle E = {other}°.",
+        f"Angle C = 180 {MINUS} {ang} {MINUS} {other} = {ask}°.",
+    ]
+    wrong = [(x, "this is the value of x"), (ang, "this is angle A"), (180 - other - x if 180 - other - x != ask else 0, "this subtracts x instead of angle A"),
+             (other, "this is angle B (it matches angle E)"), (ask * k if ask * k < 180 else ask / k, "this scales the angle by the scale factor")]
+    return litem(fam, level, fmt, kind, stem, ask, steps, wrong, {"kind": kind, "x": x, "p": p, "c1": c1, "q": q, "c2": c2, "other": other})
+
+
+VARIANTS["dilation_angle"] = {
+    "easy": [("same", 1, 0.35)],
+    "medium": [("third", 1, 0.35)],
+    "hard": [("solve", 1, 0.35)],
+}
+
+
+# ----------------------------------------------------------------------------- L14. Pythagorean theorem, then an area
+
+
+def leg_fig(labels: dict[str, str]) -> str:
+    """Right triangle ABC (right angle at C, A at the top), D on CB, segment AD; labels keyed 'AD', 'CD', 'DB',
+    'AC', 'CB'."""
+    f = Fig()
+    C, A, B = (0.0, 0.0), (0.0, -170.0), (300.0, 0.0)
+    D = (110.0, 0.0)
+    cen = (100, -60)
+    f.pt("A", *A, away=cen).pt("B", *B, away=cen).pt("C", *C, away=cen).pt("D", *D, away=(D[0], D[1] - 40))
+    f.seg("A", "B").seg("B", "C").seg("C", "A").seg("A", "D").right("C", "A", "B")
+    flips = {"AD": False, "CD": True, "DB": True, "AC": False, "CB": True}
+    for name, text in labels.items():
+        f.side(name[0], name[1], text, flip=flips[name])
+    return f.svg("Right triangle ABC with point D on side CB")
+
+
+TRIPLES = [(3, 4, 5), (6, 8, 10), (5, 12, 13), (8, 15, 17), (9, 12, 15), (12, 16, 20), (7, 24, 25), (20, 21, 29)]
+
+
+def inner_pythagorean_area(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "inner_pythagorean_area", level, fmt)
+    return retry(_inner_pyth, rng, level, fmt, kind)
+
+
+def _inner_pyth(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'a smaller triangle within a bigger triangle; they give you info so you can use the Pythagorean
+    theorem to figure out the missing side, and then use it to find the area of the bigger triangle (or the
+    smaller, either one).' Right triangle ABC (right angle at C) with D on CB and segment AD; AD and CD give AC.
+    Easy: the area of the small right triangle ACD. Medium: DB is given too -> the area of ABC. Hard: the area of
+    triangle ABD (its height AC is outside it)."""
+    fam = "inner_pythagorean_area"
+    a, b, c = rng.choice(TRIPLES)
+    cd, ac = (a, b) if rng.random() < 0.5 else (b, a)
+    ad = c
+    db = rng.randint(3, 16)
+    cb = cd + db
+    if kind == "small":
+        area = Fraction(ac * cd, 2)
+        fig = leg_fig({"AD": str(ad), "CD": str(cd)})
+        stem = "In the figure, angle ACB is a right angle and point D lies on CB. What is the area of triangle ACD?"
+        steps = [f"Triangle ACD is a right triangle with hypotenuse AD: AC² + {cd}² = {ad}².",
+                 f"AC² = {ad * ad} {MINUS} {cd * cd} = {ac * ac}, so AC = {ac}.", f"Area of ACD = ½ × {ac} × {cd} = {num(area)}."]
+        wrong = [(ac * cd, "this forgets the ½"), (Fraction(ad * cd, 2), "this uses AD (the hypotenuse) as the height"),
+                 (ac * ac, "this is AC², not an area"), (Fraction(ad * ac, 2), "this uses the hypotenuse as the base")]
+        return litem(fam, level, fmt, kind, stem, area, steps, wrong, {"kind": kind, "ad": ad, "cd": cd}, fig)
+    if kind == "big":
+        area = Fraction(ac * cb, 2)
+        fig = leg_fig({"AD": str(ad), "CD": str(cd), "DB": str(db)})
+        stem = "In the figure, angle ACB is a right angle and point D lies on CB. What is the area of triangle ABC?"
+        steps = [f"Right triangle ACD: AC² = {ad}² {MINUS} {cd}² = {ac * ac}, so AC = {ac}.",
+                 f"CB = {cd} + {db} = {cb}.", f"Area of ABC = ½ × AC × CB = ½ × {ac} × {cb} = {num(area)}."]
+        wrong = [(Fraction(ac * cd, 2), "this is the area of triangle ACD only"), (ac * cb, "this forgets the ½"),
+                 (Fraction(ac * db, 2), "this is the area of triangle ABD only"), (Fraction(ad * cb, 2), "this uses AD as the height instead of AC"),
+                 (Fraction(ac * (cb + ad), 2) if False else Fraction(cd * cb, 2), "this uses CD as the height")]
+        return litem(fam, level, fmt, kind, stem, area, steps, wrong, {"kind": kind, "ad": ad, "cd": cd, "db": db}, fig)
+    area = Fraction(ac * db, 2)
+    fig = leg_fig({"AD": str(ad), "CD": str(cd), "DB": str(db)})
+    stem = "In the figure, angle ACB is a right angle and point D lies on CB. What is the area of triangle ABD?"
+    steps = [f"Right triangle ACD: AC² = {ad}² {MINUS} {cd}² = {ac * ac}, so AC = {ac}.",
+             "Triangle ABD has base DB, and its height is AC (the distance from A to line CB, measured outside the triangle).",
+             f"Area of ABD = ½ × {db} × {ac} = {num(area)}. (Or: area of ABC {MINUS} area of ACD.)"]
+    wrong = [(Fraction(ad * db, 2), "this uses AD as the height; AD is not perpendicular to DB"),
+             (Fraction(ac * cb, 2), "this is the area of the whole triangle ABC"), (ac * db, "this forgets the ½"),
+             (Fraction(ac * cd, 2), "this is the area of triangle ACD")]
+    return litem(fam, level, fmt, kind, stem, area, steps, wrong, {"kind": kind, "ad": ad, "cd": cd, "db": db}, fig)
+
+
+VARIANTS["inner_pythagorean_area"] = {
+    "easy": [("small", 1, 0.35)],
+    "medium": [("big", 1, 0.35)],
+    "hard": [("outside", 1, 0.35)],
+}
+
+
+# ----------------------------------------------------------------------------- L15. which statement proves it?
+
+# valid conditions for ℓ ∥ m that use "add to 180°" (Sebastian: 'it's looking for some kind of supplementary angle rule')
+SUPP_OK = [((3, 6), "same-side interior angles"), ((4, 5), "same-side interior angles"),
+           ((2, 7), "same-side exterior angles"), ((1, 8), "same-side exterior angles")]
+SUPP_BAD = [
+    ("Angle 1 and angle 2 add to 180°.", "angles 1 and 2 form a straight line, so they always add to 180°"),
+    ("Angle 5 and angle 8 add to 180°.", "angles 5 and 8 form a straight line, so they always add to 180°"),
+    ("Angle 3 and angle 6 are equal.", "same-side interior angles have to add to 180°; being equal doesn't show that"),
+    ("Angle 1 and angle 3 are equal.", "vertical angles are always equal"),
+    ("Angle 1 and angle 5 add to 180°.", "corresponding angles have to be equal, not add to 180°"),
+    ("Angle 2 and angle 4 are equal.", "vertical angles are always equal"),
+]
+# with ℓ ∥ m given: what proves t ⟂ m? Anything that forces a 90° angle.
+PERP_OK = [
+    ("Angle 1 and angle 2 are equal.", "angles 1 and 2 form a straight line, so if they are equal each is 90°"),
+    ("Angle 5 and angle 6 are equal.", "angles 5 and 6 form a straight line, so if they are equal each is 90°"),
+    ("Angle 2 and angle 5 are equal.", "angle 2 matches angle 6, which forms a straight line with angle 5; if 2 = 5, "
+     "then 5 and 6 are equal, so each is 90°"),
+    ("Angle 3 and angle 6 are equal.", "same-side interior angles add to 180° (ℓ ∥ m); if they are also equal, each is 90°"),
+]
+PERP_BAD = [
+    ("Angle 1 and angle 3 are equal.", "vertical angles are always equal"),
+    ("Angle 1 and angle 5 are equal.", "ℓ ∥ m already makes corresponding angles equal"),
+    ("Angle 3 and angle 6 add to 180°.", "ℓ ∥ m already makes same-side interior angles add to 180°"),
+    ("Angle 4 and angle 6 are equal.", "ℓ ∥ m already makes alternate interior angles equal"),
+    ("Angle 2 and angle 8 are equal.", "ℓ ∥ m already makes alternate exterior angles equal"),
+]
+
+
+def proof_statement(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, _ = pick(rng, "proof_statement", level, "mcq")
+    return retry(_proof, rng, level, kind)
+
+
+def _proof(rng: random.Random, level: str, kind: str) -> MathItem | None:
+    """Sebastian: 'which statement is sufficient to prove that the triangle is equilateral? Which piece of
+    information proves that these lines are parallel or perpendicular? It's looking for some kind of supplementary
+    angle rule.' Easy: equilateral (an isosceles triangle with a 60° angle, or two 60° angles). Medium: which proves
+    ℓ ∥ m, where the answer is a supplementary-angle rule and the traps are pairs that always add to 180°. Hard: ℓ ∥ m
+    is given; which proves t ⟂ m (the traps are all true for any parallel lines)."""
+    fam = "proof_statement"
+    if kind == "equilateral":
+        if rng.random() < 0.5:
+            stem = "In triangle ABC, AB = AC. Which of the following is sufficient to prove that triangle ABC is equilateral?"
+            key = "The measure of angle A is 60°."
+            wrong = [
+                ("The measure of angle B is equal to the measure of angle C.", "AB = AC already makes angles B and C equal"),
+                ("The measure of angle A is 90°.", "then the triangle is a right triangle, not equilateral"),
+                ("Angle A is acute.", "an acute angle A can be any size under 90°, so the sides need not be equal"),
+                ("AB is longer than BC.", "then the sides are not all equal"),
+            ]
+            steps = ["AB = AC, so angles B and C are equal.", "If angle A is 60°, then B + C = 120°, so B = C = 60°.",
+                     "All three angles are 60°, so all three sides are equal: the triangle is equilateral."]
+        else:
+            stem = "Which of the following is sufficient to prove that triangle PQR is equilateral?"
+            key = "Two of its angles each measure 60°."
+            wrong = [
+                ("One of its angles measures 60°.", "the other two angles could be, say, 50° and 70°"),
+                ("Two of its sides are equal.", "that makes it isosceles, not necessarily equilateral"),
+                ("All three of its angles are acute.", "many acute triangles have unequal sides"),
+                ("Its angles add to 180°.", "every triangle's angles add to 180°"),
+            ]
+            steps = ["If two angles are 60°, the third is 180 − 60 − 60 = 60°.", "Equal angles face equal sides, so all three sides are equal."]
+        return ltext(fam, level, kind, stem, key, steps, wrong, {"kind": kind})
+    fig = parallel_fig(rng.randint(55, 125), {k: str(v) for k, v in NUMBER.items()})
+    if kind == "parallel":
+        (p, q), name = rng.choice(SUPP_OK)
+        key = f"Angle {p} and angle {q} add to 180°."
+        stem = "In the figure, lines ℓ and m are cut by line t. Which of the following is sufficient to prove that line ℓ is parallel to line m?"
+        wrong = [(t, w) for t, w in rng.sample(SUPP_BAD, 4)]
+        steps = [f"Angles {p} and {q} are {name}.", f"If {name} add to 180°, the lines are parallel."]
+        return ltext(fam, level, kind, stem, key, steps, wrong, {"kind": kind}, figure=fig)
+    key, why = rng.choice(PERP_OK)
+    stem = (
+        "In the figure, line ℓ is parallel to line m, and both are cut by line t. Which of the following is sufficient "
+        "to prove that line t is perpendicular to line m?"
+    )
+    wrong = rng.sample(PERP_BAD, 4)
+    steps = ["Line t is perpendicular to m exactly when the angles where t crosses m are 90°.",
+             f"{key[:-1]}: {why}.", "Every other choice is true for any line t crossing two parallel lines, so it proves nothing."]
+    return ltext(fam, level, kind, stem, key, steps, wrong, {"kind": kind}, figure=fig)
+
+
+VARIANTS["proof_statement"] = {
+    "easy": [("equilateral", 1, 0.0)],
+    "medium": [("parallel", 1, 0.0)],
+    "hard": [("perpendicular", 1, 0.0)],
+}
+
+
+LINE_FAMILIES = {
+    "similarity_condition": similarity_condition,
+    "intersecting_lines": intersecting_lines,
+    "parallel_angles": parallel_angles,
+    "triangle_angles": triangle_angles,
+    "similar_parts": similar_parts,
+    "congruent_angle": congruent_angle,
+    "right_triangle_points": right_triangle_points,
+    "parallel_triangles": parallel_triangles,
+    "must_be_true": must_be_true,
+    "inner_triangle_angle": inner_triangle_angle,
+    "pentagon_angles": pentagon_angles,
+    "square_triangles": square_triangles,
+    "dilation_angle": dilation_angle,
+    "inner_pythagorean_area": inner_pythagorean_area,
+    "proof_statement": proof_statement,
+}
+
+
 # ----------------------------------------------------------------------------- registration
 
 AREA_FAMILIES = {
@@ -2176,7 +3786,7 @@ AREA_FAMILIES = {
     "similar_area": similar_area,
     "rect_percent_area": rect_percent_area,
 }
-FAMILIES = dict(AREA_FAMILIES)
+FAMILIES = {**AREA_FAMILIES, **LINE_FAMILIES}
 FAMILY_LEVELS = {name: mm.LEVELS for name in FAMILIES}
 
 mm.FAMILIES.update(FAMILIES)
