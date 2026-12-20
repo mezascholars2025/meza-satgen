@@ -13,7 +13,11 @@ import meza_math as mm  # noqa: E402
 
 
 def value(text: str) -> Fraction:
-    return Fraction(text.replace(",", "").replace(mm.MINUS, "-").replace("%", "").replace("$", ""))
+    """A numeric choice's value: '1,250', '−3', '35%', '$67.50', or a Geometry answer with π ('36π' -> 36, 'π' -> 1)."""
+    text = text.replace(",", "").replace(mm.MINUS, "-").replace("%", "").replace("$", "")
+    if text.endswith("π"):
+        text = text[:-1] or "1"
+    return Fraction(text)
 
 
 def solve_linear(stem: str) -> Fraction:

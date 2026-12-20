@@ -907,6 +907,112 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "hard": "People who choose to respond (call-in, online, or text polls) often feel more strongly than others, "
         "so a volunteer sample is biased. Neither a bigger poll nor a poll biased the other way fixes it.",
     },
+    # --- Geometry and Trigonometry (meza_geometry.py): Area and volume
+    "rect_measures": {
+        "all": "For a rectangle, area = length × width and perimeter = 2(length + width). Write the formula, fill in "
+        "the two measures you know, and solve for the one you don't.",
+        "medium": "Half the perimeter is length + width. Find the missing side from that, then use it for whatever "
+        "the question asks.",
+        "hard": "Two facts, two unknowns: length + width (half the perimeter) and length × width (the area). Look for "
+        "the two numbers that fit both.",
+        "hard:rel_A_P": "Write the length in terms of the width, use the area to find the width, then build the "
+        "perimeter.",
+    },
+    "triangle_area": {
+        "all": "Area of a triangle = ½ × base × height. The height meets the base at a right angle.",
+        "medium:right_legs": "In a right triangle the two legs are a base and a height. The hypotenuse is never the "
+        "height.",
+        "hard": "Write the base in terms of the height, put both into ½ × base × height, and solve.",
+    },
+    "triangle_perimeter": {
+        "all": "The perimeter is the sum of all three sides, so the missing side is the perimeter minus the sides you "
+        "know.",
+        "medium": "An isosceles triangle has two equal sides. Take the third side away from the perimeter, then split "
+        "what's left between the two equal sides.",
+        "hard": "Add the three expressions, set the sum equal to the perimeter, solve for x, then find the side the "
+        "question asks for.",
+    },
+    "two_rectangles": {
+        "all": "The side the rectangles share is the link: find it from the rectangle you know everything about "
+        "(area ÷ side), then use it with the other rectangle's area.",
+    },
+    "scale_factor": {
+        "all": "If every length is multiplied by k, perimeters are multiplied by k, areas (and surface areas) by k², "
+        "and volumes by k³.",
+        "hard:reverse": "The area factor is the side factor squared, so the side factor is the square root of the area "
+        "factor.",
+    },
+    "similar_perimeter": {
+        "all": "In similar triangles, every pair of matching sides has the same ratio, and so do the perimeters. "
+        "Perimeter ratio = side ratio.",
+        "hard": "Add the three sides you are given to get that triangle's perimeter first, then use the ratio of the "
+        "perimeters.",
+    },
+    "area_perimeter_expression": {
+        "all": "Write the formula (area = length × width, perimeter = 2(length + width)) with the expressions in it, "
+        "then multiply out carefully.",
+        "medium:square_area": "(s + c)² means (s + c)(s + c): there are two middle terms, so the answer has 2c·s in "
+        "the middle.",
+        "hard:triangle_area": "Don't forget the ½ in the triangle area formula; take it before you distribute.",
+    },
+    "circle_measures": {
+        "all": "Circumference = 2πr = πd, and area = πr². Find the radius first; everything else comes from it.",
+    },
+    "circle_three_points": {
+        "all": "The circumference is π × the diameter. Find the length of the diameter from its two endpoints.",
+        "medium": "Use the distance formula, √((x₂ − x₁)² + (y₂ − y₁)²), for a diameter on a slant.",
+        "hard": "An angle inscribed in a circle is a right angle exactly when it stands on a diameter, so the two "
+        "points at the ends of the right angle's sides are the ends of a diameter.",
+    },
+    "cylinder_measures": {
+        "all": "Volume of a cylinder = πr²h (on the reference sheet). Use the radius, not the diameter.",
+        "hard": "Put what you know into V = πr²h and solve for the missing measure; divide out the π first.",
+        "medium:Vh_r": "Put the volume and height into V = πr²h, divide by πh to get r², then take the square root.",
+    },
+    "cone_volume": {
+        "all": "Volume of a cone = ⅓πr²h (on the reference sheet): one third of a cylinder with the same base and "
+        "height. Use the radius, not the diameter.",
+        "hard": "Put the volume and height into V = ⅓πr²h, multiply by 3, divide by πh, take the square root to get "
+        "r, then double it for the diameter.",
+    },
+    "sphere_volume": {
+        "all": "Volume of a sphere = (4/3)πr³ (on the reference sheet). Use the radius, not the diameter.",
+        "hard": "Undo the formula in reverse order: divide by π, multiply by 3/4, then take the cube root.",
+    },
+    "percent_radius_volume": {
+        "all": "Find the new radius first (p% more: multiply by 1 + p/100; p% less: by 1 − p/100), then put it into "
+        "the volume formula. The volume does not change by p%, because the radius is squared.",
+    },
+    "prism_measures": {
+        "all": "For a right rectangular prism, volume = length × width × height, and surface area = 2(lw + lh + wh): "
+        "three pairs of matching faces.",
+        "medium:SA_scale": "If every dimension is multiplied by k, every face's area is multiplied by k², so the "
+        "surface area is too.",
+        "hard": "Use the surface area to find the missing dimension: halve it, take away lw, divide by l + w. Then "
+        "find the volume.",
+    },
+    "cube_measures": {
+        "all": "A cube with edge s has volume s³ and surface area 6s² (six square faces).",
+        "medium": "Find the edge first (the cube root of the volume), then use it for the surface area.",
+        "hard": "Find the edge first: surface area ÷ 6 is one face, and its square root is the edge.",
+    },
+    "dimension_expression": {
+        "all": "Name the one measure the question gives a letter to, write the other measure in terms of it, then "
+        "put both into the formula.",
+    },
+    "removed_area": {
+        "all": "Area left = whole area − area removed. Find each area first, then subtract.",
+        "hard": "Four corners means four squares to take away.",
+    },
+    "similar_area": {
+        "all": "When every side is multiplied by k, the area is multiplied by k² (for any shape).",
+        "medium": "Going from the bigger shape to the smaller one, divide the area by k².",
+        "hard": "The scale factor is the ratio of the matching sides; square it for the areas.",
+    },
+    "rect_percent_area": {
+        "all": "A p% increase multiplies a length by 1 + p/100 and a p% decrease by 1 − p/100. The area is multiplied "
+        "by both factors.",
+    },
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -1120,6 +1226,26 @@ TIPS: dict[str, str | dict[str, str]] = {
     "sample itself or that use 'best estimate.'",
     "biased_sample": "Ask who could have been chosen. If some people could not, or chose themselves, the sample is "
     "biased; sample size is not the problem.",
+    # --- Geometry and Trigonometry (meza_geometry.py): Area and volume
+    "rect_measures": "Area is in square units; perimeter is in plain units. Check the units the question asks for.",
+    "triangle_area": "No ½, no triangle: forgetting it doubles the area.",
+    "triangle_perimeter": "Check that the answer is a single side, not the sum of two.",
+    "two_rectangles": "Label the shared side on both rectangles before you divide.",
+    "scale_factor": "Count the lengths being multiplied: one for perimeter, two for area, three for volume.",
+    "similar_perimeter": "Match the side to its partner using the order of the letters (AB goes with DE).",
+    "area_perimeter_expression": "Plug in a number for the letter (x = 1) and check the choice against the shape.",
+    "circle_measures": "Read whether you have the radius or the diameter before you use a formula.",
+    "circle_three_points": "Find the two points that are the ends of the diameter before you measure anything.",
+    "cylinder_measures": "Halve a diameter before you square it.",
+    "cone_volume": "A cone holds one third as much as a cylinder of the same size, so look for the ⅓.",
+    "sphere_volume": "Cube the radius, not the diameter, and keep the 4/3.",
+    "percent_radius_volume": "Change the radius, not the volume, by the percent.",
+    "prism_measures": "Volume is in cubic units; surface area is in square units.",
+    "cube_measures": "Find the edge first; every cube question runs through it.",
+    "dimension_expression": "Check each choice: a volume needs three lengths multiplied, an area two.",
+    "removed_area": "Subtract areas, not side lengths.",
+    "similar_area": "Square the side factor for areas; don't just multiply by it.",
+    "rect_percent_area": "Multiply the factors (1.1 × 1.1 = 1.21, a 21% increase); don't add the percents.",
 }
 
 
