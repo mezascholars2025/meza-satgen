@@ -1092,6 +1092,56 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "(vertical angles, angles along a line, facts already given) prove nothing.",
         "easy": "A triangle is equilateral when all its angles are 60° (equal angles face equal sides).",
     },
+    # --- Geometry and Trigonometry (meza_geometry.py): Right triangles and trigonometry
+    "sine_side": {
+        "all": "SOH CAH TOA: sin = opposite ÷ hypotenuse. Multiply the hypotenuse by the sine to get the opposite side.",
+        "medium": "Use the sine to find the opposite side, then the Pythagorean theorem for the third side.",
+        "hard": "Divide the opposite side by the sine to get the hypotenuse, then use the Pythagorean theorem.",
+    },
+    "trig_ratio": {
+        "all": "SOH CAH TOA: sin = opposite ÷ hypotenuse, cos = adjacent ÷ hypotenuse, tan = opposite ÷ adjacent, all "
+        "measured from the angle the question names.",
+        "medium": "Find the hypotenuse with the Pythagorean theorem before you use sine.",
+        "hard": "Switch angles and the sides switch roles: the side opposite B is next to A.",
+    },
+    "pythagorean_side": {
+        "all": "In a right triangle, leg² + leg² = hypotenuse² (a² + b² = c², on the reference sheet). The hypotenuse "
+        "is the side across from the right angle.",
+    },
+    "isosceles_right": {
+        "all": "An isosceles right triangle is a 45°-45°-90° triangle (reference sheet): the hypotenuse is a leg × √2, "
+        "so a leg is the hypotenuse ÷ √2.",
+        "medium": "If the hypotenuse is h, each leg is (h√2)/2, so the perimeter is h + h√2. Match it to the perimeter "
+        "given.",
+        "hard": "Find the hypotenuse from the perimeter (h + h√2), then a leg is (h√2)/2.",
+    },
+    "special_angle_trig": {
+        "all": "30°-60°-90° and 45°-45°-90° triangles are on the reference sheet: sin 30° = 1/2, sin 45° = √2/2, "
+        "sin 60° = √3/2, and tan 30° = √3/3, tan 45° = 1, tan 60° = √3.",
+        "medium": "The two acute angles add to 90°; find the other angle first, then its ratio. The side lengths don't "
+        "change a ratio.",
+        "hard": "In a 30°-60°-90° triangle the short leg (across from 30°) is half the hypotenuse, and the long leg is "
+        "the short leg × √3.",
+    },
+    "cosine_side": {
+        "all": "SOH CAH TOA: cos = adjacent ÷ hypotenuse, so the hypotenuse times the cosine is the side next to the "
+        "angle.",
+        "medium": "Divide the side next to the angle by the cosine to get the hypotenuse.",
+        "hard": "The side you're given is across from the angle, so it isn't in the cosine. Use the fraction's own "
+        "right triangle (its third side) to get the sine, then the hypotenuse, then the side you need.",
+    },
+    "nested_right_trig": {
+        "all": "The small triangle shares an angle with the big one (and DE ∥ BC), so the two are similar: an angle "
+        "has the same sine, cosine, and tangent in both. Use the big triangle's sides.",
+    },
+    "equilateral_height": {
+        "all": "The height of an equilateral triangle splits it into two 30°-60°-90° triangles: half a side is the "
+        "short leg and the height is the long leg, so height = half a side × √3.",
+    },
+    "hypotenuse_expression": {
+        "all": "Write each leg in terms of x, then hypotenuse = √(leg² + leg²). (x − c)² has a middle term: "
+        "x² − 2cx + c².",
+    },
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -1341,6 +1391,16 @@ TIPS: dict[str, str | dict[str, str]] = {
     "dilation_angle": "Scale factors change lengths, never angles.",
     "inner_pythagorean_area": "Know the common right triangles: 3-4-5, 5-12-13, 8-15-17, 7-24-25.",
     "proof_statement": "Ask of each choice: is it true no matter what? If so, it can't be the proof.",
+    # --- Geometry and Trigonometry (meza_geometry.py): Right triangles and trigonometry
+    "sine_side": "Label the sides from the angle named (opposite, adjacent, hypotenuse) before you use the ratio.",
+    "trig_ratio": "SOH CAH TOA, from the angle the question names.",
+    "pythagorean_side": "Square, add (or subtract), then take the square root; never add the sides themselves.",
+    "isosceles_right": "45°-45°-90°: leg, leg, leg√2.",
+    "special_angle_trig": "30°-60°-90°: short leg, short leg × √3, short leg × 2.",
+    "cosine_side": "Check which side touches the angle: cosine uses the side next to it.",
+    "nested_right_trig": "Find the angle's partner in the big triangle, then use the big triangle's sides.",
+    "equilateral_height": "Height = (side × √3)/2; solve for the side, then multiply by 3 for the perimeter.",
+    "hypotenuse_expression": "Plug in a number for x and check the choice with a real right triangle.",
 }
 
 

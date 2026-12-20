@@ -12,8 +12,8 @@ Update it in the same pull request whenever you add a rule or change how somethi
 - Everything Meza-specific lives in the `meza_*` files, `data/meza_vocab_bank.json`, and `tests/test_meza_quality.py`.
 - Scope right now: **Reading and Writing**, and **Math: Algebra** (`meza_math.py`, Nov 25), **Advanced Math**
   (`meza_advmath.py`, Dec 2), **Problem-Solving and Data Analysis** (`meza_psda.py`, Dec 4-5), and **Geometry and
-  Trigonometry** (`meza_geometry.py`, Dec 20; Area and volume and Lines, angles, and triangles done; Right triangles
-  and trigonometry and Circles next).
+  Trigonometry** (`meza_geometry.py`, Dec 20; Area and volume, Lines, angles, and triangles, and Right triangles and
+  trigonometry done; Circles next).
 
 | File | What it does |
 |---|---|
@@ -510,8 +510,16 @@ formulas, checks the given numbers appear in the question or figure, and checks 
   ℓ ∥ m given, what proves t ⟂ m, where every trap is true for any parallel lines). `Fig` draws figures from named
   points (segments, angle labels on the bisector, side labels, right-angle marks, parallel arrows) and sizes the
   canvas to fit.
-- Review rounds: `runs/geo-review-1` (Area and volume), `runs/geo-review-2` (Lines, angles, and triangles); local
-  only.
+- **3. Right triangles and trigonometry (9 families):** sine_side (a side and sin A as a fraction -> another side;
+  medium and hard add the Pythagorean theorem), trig_ratio, pythagorean_side, isosceles_right (the perimeter is
+  k + k√2, so the hypotenuse is k), special_angle_trig (30°, 45°, 60°: sin A, tan of the other angle, a leg),
+  cosine_side (hard: the side given is across from the angle, so it isn't in the cosine), nested_right_trig (DE ⟂ AC
+  inside right triangle ABC: a ratio of the small triangle's angle from the big triangle's sides),
+  equilateral_height (the height is k√3 -> a side or the perimeter), hypotenuse_expression (one leg is c less than
+  the other -> √(x² + (x − c)²), multiplied out on hard). Answers with radicals are text choices (7√2, √3/3);
+  tests check them numerically.
+- Review rounds: `runs/geo-review-1` (Area and volume), `runs/geo-review-2` (Lines, angles, and triangles),
+  `runs/geo-review-3` (Right triangles and trigonometry); local only.
 
 ## Question banks for the portal (Sebastian, Nov 29)
 

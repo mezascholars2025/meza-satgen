@@ -510,3 +510,122 @@ def test_roman_numeral_keys_follow_the_statements():
                 for (p, q, rel), ok in zip(stmts, truth, strict=True):
                     pair = (int(p), int(q))
                     assert ok == (pair in (equal_ok if rel == "are equal" else supp_ok)), (pair, rel, ok)
+
+
+# ----------------------------------------------------------------------------- Right triangles and trigonometry
+
+SQRT = {"√2": math.sqrt(2), "√3": math.sqrt(3)}
+
+
+def radical_value(text: str) -> float:
+    """'7√2' -> 9.899..., '√3/3' -> 0.577..., '63√3/2', '14', '1/2'."""
+    m = re.fullmatch(r"(\d*)(√[23])?(?:/(\d+))?", text.replace(",", ""))
+    assert m, text
+    coef = int(m.group(1)) if m.group(1) else 1
+    val = coef * (SQRT[m.group(2)] if m.group(2) else 1)
+    return val / (int(m.group(3)) if m.group(3) else 1)
+
+
+def legs(t):
+    """The triangle's sides (opposite A, adjacent A, hypotenuse) recovered from what the question gives."""
+    if "hyp" in t and "s" in t:
+        opp = t["hyp"] * t["s"]
+        return opp, math.isqrt(int(t["hyp"] ** 2 - opp**2)), t["hyp"]
+    if "opp" in t and "s" in t:
+        hyp = t["opp"] / t["s"]
+        return t["opp"], math.isqrt(int(hyp**2 - t["opp"] ** 2)), hyp
+    if "hyp" in t and "c" in t:
+        adj = t["hyp"] * t["c"]
+        return math.isqrt(int(t["hyp"] ** 2 - adj**2)), adj, t["hyp"]
+    if "adj" in t and "c" in t:
+        hyp = t["adj"] / t["c"]
+        return math.isqrt(int(hyp**2 - t["adj"] ** 2)), t["adj"], hyp
+    if "opp" in t and "c" in t:  # the leg across from A and cos A
+        c = t["c"]
+        s = Fraction(math.isqrt(c.denominator**2 - c.numerator**2), c.denominator)
+        hyp = t["opp"] / s
+        return t["opp"], hyp * c, hyp
+    raise AssertionError(t)
+
+
+def solve_trig(family, t, item):
+    k = t["kind"]
+    if family == "sine_side":
+        opp, adj, hyp = legs(t)
+        assert opp * opp + adj * adj == hyp * hyp
+        return F(opp) if k == "opp" else F(adj)
+    if family == "cosine_side":
+        opp, adj, hyp = legs(t)
+        assert opp * opp + adj * adj == hyp * hyp
+        return F(hyp) if k == "adj_hyp" else F(adj)
+    if family == "trig_ratio":
+        if k == "sin":
+            return Fraction(t["opp"], t["hyp"])
+        if k == "legs":
+            return Fraction(t["opp"], math.isqrt(t["opp"] ** 2 + t["adj"] ** 2))
+        return Fraction(t["adj"], math.isqrt(t["hyp"] ** 2 - t["adj"] ** 2))  # tan B = AC / BC
+    if family == "pythagorean_side":
+        if k == "hyp":
+            return F(math.isqrt(t["a"] ** 2 + t["b"] ** 2))
+        return F(math.isqrt(t["c"] ** 2 - t["a"] ** 2))
+    if family == "nested_right_trig":
+        hyp, adj = t["hyp"], t["adj"]
+        opp = math.isqrt(hyp * hyp - adj * adj)
+        return {"cos": Fraction(adj, hyp), "tan": Fraction(opp, adj), "tan_other": Fraction(adj, opp)}[k]
+    if family == "equilateral_height":
+        side = 2 * t["k"]  # height k√3 = side·√3/2
+        return F(side if k == "side" else 3 * side)
+    raise AssertionError(family)
+
+
+@pytest.mark.parametrize("family", sorted(G.TRIG_FAMILIES))
+def test_trig_keys(family):
+    for level in mm.LEVELS:
+        for seed in range(60):
+            for fmt in ("mcq", "spr"):
+                item = make(family, level, fmt, seed)
+                assert item.skill == G.TRIG and mm.DOMAIN_OF[item.skill] == G.DOMAIN
+                if item.key_text:
+                    assert item.choices[item.key] == item.key_text and len(set(item.choices.values())) == 4
+                    continue
+                assert item.answer == solve_trig(family, item.truth, item), (family, level, item.truth, item.stem)
+
+
+def test_radical_keys_are_right():
+    for level in mm.LEVELS:
+        for seed in range(40):
+            iso = make("isosceles_right", level, "mcq", seed)
+            t = iso.truth
+            want = {"leg_hyp": t.get("s", 0) * math.sqrt(2), "perimeter": t.get("k", 0),
+                    "perimeter_leg": t.get("k", 0) / math.sqrt(2)}[t["kind"]]
+            assert abs(radical_value(iso.key_text) - want) < 1e-9
+            assert all(abs(radical_value(c) - want) > 1e-6 for k, c in iso.choices.items() if k != iso.key)
+            sp = make("special_angle_trig", level, "mcq", seed)
+            t = sp.truth
+            a = math.radians(t["a"])
+            if t["kind"] == "sin":
+                want = math.sin(a)
+            elif t["kind"] == "tan_other":
+                want = math.tan(math.pi / 2 - a)
+            else:  # a leg: BC is across from A
+                want = t["h"] * (math.sin(a) if t["want"] == "BC" else math.cos(a))
+            assert abs(radical_value(sp.key_text) - want) < 1e-9, (t, sp.key_text)
+    for seed in range(40):
+        eq = make("equilateral_height", "hard", "mcq", seed)
+        side = 2 * eq.truth["h"] / math.sqrt(3)
+        assert abs(radical_value(eq.key_text) - 3 * side) < 1e-9
+
+
+def test_hypotenuse_expression_by_substitution():
+    for level in mm.LEVELS:
+        for seed in range(40):
+            item = make("hypotenuse_expression", level, "mcq", seed)
+            c = item.truth["c"]
+            for x in (11, 17):
+                other = c if item.truth["kind"] == "number" else x - c
+                want = math.sqrt(x * x + other * other)
+                for key, text in item.choices.items():
+                    e = text.replace(mm.MINUS, "-").replace("√", "sqrt").replace("²", "**2")
+                    e = re.sub(r"(\d)x", r"\1*x", e).replace(")sqrt", ")*sqrt")
+                    got = eval(e, {"__builtins__": {}, "sqrt": math.sqrt}, {"x": x})  # noqa: S307 (our own text)
+                    assert (abs(got - want) < 1e-9) == (key == item.key), (text, got, want)
