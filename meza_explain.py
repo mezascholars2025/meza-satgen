@@ -1141,6 +1141,28 @@ IDEAS: dict[str, str | dict[str, str]] = {
     "hypotenuse_expression": {
         "all": "Write each leg in terms of x, then hypotenuse = √(leg² + leg²). (x − c)² has a middle term: "
         "x² − 2cx + c².",
+    },    "radical_legs_hyp": {
+        "all": "Square each leg: (a√k)² = a² × k. Add, then take the square root. When the coefficients are a "
+        "Pythagorean triple, the hypotenuse is that triple's third number times √k.",
+        "hard": "Square each leg, add, then simplify the square root by pulling out the largest perfect square.",
+    },
+    "inscribed_rectangle": {
+        "all": "The diagonal of a rectangle inscribed in a circle is a diameter. A diagonal twice the short side makes "
+        "a 30°-60°-90° triangle (reference sheet): sides s and s√3, diagonal 2s, area s²√3.",
+    },    "pythagorean_square": {
+        "all": "a² + b² = c². When the question asks for a square, stop before taking the square root.",
+        "hard": "Square the whole side, root included: (p√k)² = p² × k.",
+    },
+    "similar_tangent": {
+        "all": "Similar triangles have equal matching angles, so a matching angle has the same tangent. Find the "
+        "angle's partner in the triangle whose sides you know, then tan = opposite ÷ adjacent.",
+        "hard": "Match the letters in the order given (A with S, B with T, C with R), find the missing side with the "
+        "Pythagorean theorem, then use the tangent.",
+    },
+    "hypotenuse_form": {
+        "all": "Hypotenuse = √(leg² + leg²). To write √n as a√k, pull out the largest perfect square: √80 = √(16 × 5) "
+        "= 4√5.",
+        "easy": "Hypotenuse = √(leg² + leg²); in the form √k, k is the sum of the squares of the legs.",
     },
 }
 
@@ -1401,6 +1423,11 @@ TIPS: dict[str, str | dict[str, str]] = {
     "nested_right_trig": "Find the angle's partner in the big triangle, then use the big triangle's sides.",
     "equilateral_height": "Height = (side × √3)/2; solve for the side, then multiply by 3 for the perimeter.",
     "hypotenuse_expression": "Plug in a number for x and check the choice with a real right triangle.",
+    "radical_legs_hyp": "Square the whole leg, √ included: (3√2)² = 9 × 2 = 18.",
+    "inscribed_rectangle": "A rectangle's diagonal inside a circle is always a diameter.",
+    "pythagorean_square": "Read the last line: c² or c? The question decides whether you take the square root.",
+    "similar_tangent": "Write the matches (A–D, B–E, C–F) before choosing sides; the scale factor never changes a tangent.",
+    "hypotenuse_form": "Check your answer: square the form you wrote and compare it with leg² + leg².",
 }
 
 

@@ -518,7 +518,9 @@ SQRT = {"√2": math.sqrt(2), "√3": math.sqrt(3)}
 
 
 def radical_value(text: str) -> float:
-    """'7√2' -> 9.899..., '√3/3' -> 0.577..., '63√3/2', '14', '1/2'."""
+    """'7√2' -> 9.899..., '√3/3' -> 0.577..., '63√3/2', '14', '1/2', and sums like '4 + 4√2'."""
+    if " + " in text:
+        return sum(radical_value(part) for part in text.split(" + "))
     m = re.fullmatch(r"(\d*)(√[23])?(?:/(\d+))?", text.replace(",", ""))
     assert m, text
     coef = int(m.group(1)) if m.group(1) else 1
@@ -572,6 +574,27 @@ def solve_trig(family, t, item):
         hyp, adj = t["hyp"], t["adj"]
         opp = math.isqrt(hyp * hyp - adj * adj)
         return {"cos": Fraction(adj, hyp), "tan": Fraction(opp, adj), "tan_other": Fraction(adj, opp)}[k]
+    if family == "pythagorean_square":
+        if k == "c2":
+            return F(t["a"] ** 2 + t["b"] ** 2)
+        if k == "b2":
+            return F(t["c"] ** 2 - t["a"] ** 2)
+        return F(t["p"] ** 2 * t["k"] + t["b"] ** 2)
+    if family == "similar_tangent":  # BC (opp) is across from A, AC (adj) is next to A
+        opp, adj = t["opp"], t["adj"]
+        if k == "shuffled":
+            assert math.isqrt(t["hyp"] ** 2 - adj**2) == opp
+        return Fraction(opp, adj) if t["ask"] == "D" else Fraction(adj, opp)
+    if family == "hypotenuse_form":
+        n = (t["a"] ** 2 + t["b"] ** 2) * t.get("r", 1)  # the hypotenuse is √n
+        if k == "root_k":
+            return F(n)
+        if k == "front":  # n = a² × ins
+            return F(math.isqrt(n // t["ins"]))
+        assert n % (t["co"] ** 2) == 0
+        return F(n // t["co"] ** 2)
+    if family == "inscribed_rectangle":  # sides s and s√3, diagonal 2s = the diameter; the circle's radius is s
+        return F(t["s"] ** 2) if k == "circle_area" else F(2 * t["s"])
     if family == "equilateral_height":
         side = 2 * t["k"]  # height k√3 = side·√3/2
         return F(side if k == "side" else 3 * side)
@@ -597,7 +620,9 @@ def test_radical_keys_are_right():
             iso = make("isosceles_right", level, "mcq", seed)
             t = iso.truth
             want = {"leg_hyp": t.get("s", 0) * math.sqrt(2), "perimeter": t.get("k", 0),
-                    "perimeter_leg": t.get("k", 0) / math.sqrt(2)}[t["kind"]]
+                    "perimeter_leg": t.get("k", 0) / math.sqrt(2), "hyp_leg_easy": t.get("k", 0),
+                    "hyp_leg": t.get("h", 0) / math.sqrt(2),
+                    "hyp_perimeter": t.get("h", 0) + 2 * t.get("h", 0) / math.sqrt(2)}[t["kind"]]
             assert abs(radical_value(iso.key_text) - want) < 1e-9
             assert all(abs(radical_value(c) - want) > 1e-6 for k, c in iso.choices.items() if k != iso.key)
             sp = make("special_angle_trig", level, "mcq", seed)
@@ -629,3 +654,29 @@ def test_hypotenuse_expression_by_substitution():
                     e = re.sub(r"(\d)x", r"\1*x", e).replace(")sqrt", ")*sqrt")
                     got = eval(e, {"__builtins__": {}, "sqrt": math.sqrt}, {"x": x})  # noqa: S307 (our own text)
                     assert (abs(got - want) < 1e-9) == (key == item.key), (text, got, want)
+
+
+def test_radical_legs_and_inscribed_rectangle():
+    for level in mm.LEVELS:
+        for seed in range(50):
+            item = make("radical_legs_hyp", level, "mcq", seed)
+            t = item.truth
+            want = math.sqrt((t["a"] ** 2 + t["b"] ** 2) * t["k"])
+            vals = {k: re.sub(r"(\d)√", r"\1*√", c).replace(",", "") for k, c in item.choices.items()}
+            for key, e in vals.items():
+                got = eval(re.sub(r"√(\d+)", r"sqrt(\1)", e), {"__builtins__": {}, "sqrt": math.sqrt})  # noqa: S307
+                assert (abs(got - want) < 1e-9) == (key == item.key), (item.stem, e)
+            ins = make("inscribed_rectangle", level, "mcq", seed)
+            s = ins.truth["s"]
+            assert re.search(rf"\b{s}\b" if ins.truth["kind"] == "side" else rf"{s * s}√3", ins.stem)
+            assert ins.answer == (s * s if ins.truth["kind"] == "circle_area" else 2 * s)
+            assert (ins.style == "pi") == (ins.truth["kind"] == "circle_area")
+
+
+def test_hypotenuse_form_is_fully_simplified():
+    for level in ("medium", "hard"):
+        for seed in range(60):
+            item = make("hypotenuse_form", level, "mcq", seed)
+            if item.truth["kind"] in ("inside", "root_legs"):
+                k = item.answer
+                assert not any(k % (f * f) == 0 for f in range(2, 12)), (item.stem, k)  # nothing left to pull out

@@ -510,14 +510,18 @@ formulas, checks the given numbers appear in the question or figure, and checks 
   ℓ ∥ m given, what proves t ⟂ m, where every trap is true for any parallel lines). `Fig` draws figures from named
   points (segments, angle labels on the bisector, side labels, right-angle marks, parallel arrows) and sizes the
   canvas to fit.
-- **3. Right triangles and trigonometry (9 families):** sine_side (a side and sin A as a fraction -> another side;
+- **3. Right triangles and trigonometry (14 families):** sine_side (a side and sin A as a fraction -> another side;
   medium and hard add the Pythagorean theorem), trig_ratio, pythagorean_side, isosceles_right (the perimeter is
   k + k√2, so the hypotenuse is k), special_angle_trig (30°, 45°, 60°: sin A, tan of the other angle, a leg),
   cosine_side (hard: the side given is across from the angle, so it isn't in the cosine), nested_right_trig (DE ⟂ AC
   inside right triangle ABC: a ratio of the small triangle's angle from the big triangle's sides),
   equilateral_height (the height is k√3 -> a side or the perimeter), hypotenuse_expression (one leg is c less than
-  the other -> √(x² + (x − c)²), multiplied out on hard). Answers with radicals are text choices (7√2, √3/3);
-  tests check them numerically.
+  the other -> √(x² + (x − c)²), multiplied out on hard), radical_legs_hyp (legs a√k and b√k -> the hypotenuse),
+  inscribed_rectangle (diagonal = 2 × short side, a 30°-60°-90° triangle; the area s²√3 -> the circle's diameter),
+  pythagorean_square (asks for a², b², or c²), similar_tangent (drawn on easy, written out on medium and hard, the
+  matching out of order on hard), hypotenuse_form (the hypotenuse as √k, n√k, or a√m: find the letter).
+  isosceles_right also goes from the hypotenuse to a leg or the perimeter. Answers with radicals are text choices
+  (7√2, √3/3); tests check them numerically.
 - Review rounds: `runs/geo-review-1` (Area and volume), `runs/geo-review-2` (Lines, angles, and triangles),
   `runs/geo-review-3` (Right triangles and trigonometry); local only.
 

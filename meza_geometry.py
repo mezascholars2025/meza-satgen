@@ -3804,8 +3804,9 @@ def rt_fig(sides: dict[str, str], angles: dict[str, str] | None = None, names=("
     return f.svg("A right triangle")
 
 
-def titem(fam, level, fmt, variant, stem, answer, steps, mistakes, truth, figure="", fractions=False):
-    return item(fam, level, fmt, variant, stem, answer, steps, mistakes, truth, figure=figure, fractions=fractions, skill=TRIG)
+def titem(fam, level, fmt, variant, stem, answer, steps, mistakes, truth, figure="", fractions=False, pi=False):
+    return item(fam, level, fmt, variant, stem, answer, steps, mistakes, truth, figure=figure, fractions=fractions,
+                skill=TRIG, pi=pi)
 
 
 def ttext(fam, level, variant, stem, key, steps, wrong, truth, figure=""):
@@ -3998,9 +3999,10 @@ def isosceles_right(rng: random.Random, level: str, fmt: str) -> MathItem:
 
 def _iso_right(rng: random.Random, level: str, kind: str) -> MathItem | None:
     """Sebastian: 'the perimeter of an isosceles right triangle is a number plus the same number radical 2 inches;
-    what's the length of the hypotenuse? Use the formula sheet' (45°-45°-90°: legs s, hypotenuse s√2). Easy: a leg
-    -> the hypotenuse. Medium: the perimeter k + k√2 -> the hypotenuse (k). Hard: the perimeter -> a leg, or the
-    hypotenuse -> the area."""
+    what's the length of the hypotenuse? Use the formula sheet' (45°-45°-90°: legs s, hypotenuse s√2), and 'an
+    isosceles right triangle has a certain hypotenuse; what is the perimeter, or the length of one of the sides?'
+    Easy: a leg -> the hypotenuse, or a hypotenuse k√2 -> a leg. Medium: the perimeter k + k√2 -> the hypotenuse,
+    or a whole-number hypotenuse -> a leg. Hard: the perimeter -> a leg, or the hypotenuse -> the perimeter."""
     fam = "isosceles_right"
     if kind == "leg_hyp":
         s = rng.randint(3, 15)
@@ -4010,6 +4012,32 @@ def _iso_right(rng: random.Random, level: str, kind: str) -> MathItem | None:
         wrong = [(rad(2 * s), "this doubles the leg before multiplying by √2"), (str(2 * s), "this adds the legs"),
                  (rad(Fraction(s, 2)), "this divides by √2 instead of multiplying"), (str(s * s), "this multiplies the legs")]
         return ttext(fam, level, kind, stem, key, steps, wrong, {"kind": kind, "s": s})
+    if kind in ("hyp_leg_easy", "hyp_leg", "hyp_perimeter"):
+        if kind == "hyp_leg_easy":  # hypotenuse k√2 -> leg k
+            k = rng.randint(3, 15)
+            stem = f"The hypotenuse of an isosceles right triangle is {rad(k)} inches long. What is the length, in inches, of each leg?"
+            key = str(k)
+            steps = ["In a 45°-45°-90° triangle (reference sheet), the hypotenuse is a leg × √2.", f"{rad(k)} = leg × √2, so each leg is {k}."]
+            wrong = [(rad(k), "this is the hypotenuse"), (str(2 * k), "this multiplies by √2 again: (k√2) × √2 = 2k"),
+                     (rad(Fraction(k, 2)), "this halves the hypotenuse"), (str(k * k), "this squares the leg")]
+            return ttext(fam, level, kind, stem, key, steps, wrong, {"kind": kind, "k": k})
+        h = 2 * rng.randint(2, 12)
+        leg = Fraction(h, 2)
+        if kind == "hyp_leg":
+            stem = f"The hypotenuse of an isosceles right triangle is {h} inches long. What is the length, in inches, of each leg?"
+            key = rad(leg)
+            steps = ["Each leg is the hypotenuse ÷ √2 (45°-45°-90° triangle).", f"{h} ÷ √2 = ({h}√2)/2 = {key}."]
+            wrong = [(str(h // 2), "this halves the hypotenuse; legs are hypotenuse ÷ √2, not ÷ 2"), (rad(h), "this multiplies by √2 instead of dividing"),
+                     (str(h), "this is the hypotenuse"), (rad(h // 4) if h % 4 == 0 and h // 4 > 1 else rad(2 * h), "this divides (or multiplies) by √2 twice")]
+            wrong = [(t, w) for t, w in wrong if t != key]
+            return ttext(fam, level, kind, stem, key, steps, wrong, {"kind": kind, "h": h})
+        stem = f"The hypotenuse of an isosceles right triangle is {h} inches long. What is the perimeter, in inches, of the triangle?"
+        key = f"{h} + {rad(h)}"
+        steps = [f"Each leg is {h} ÷ √2 = {rad(leg)}.", f"Perimeter = {rad(leg)} + {rad(leg)} + {h} = {rad(h)} + {h} = {key}."]
+        wrong = [(str(3 * h), "this treats all three sides as the hypotenuse"), (f"{h} + {rad(leg)}", "this counts only one leg"),
+                 (f"{h} + {h}", "this halves the hypotenuse for each leg instead of dividing by √2"), (f"{h} + {rad(2 * h)}", "this multiplies each leg by √2 instead of dividing")]
+        wrong[2] = (str(2 * h), "this halves the hypotenuse for each leg instead of dividing by √2")
+        return ttext(fam, level, kind, stem, key, steps, wrong, {"kind": kind, "h": h})
     k = rng.choice([4, 6, 8, 10, 12, 14, 16, 18, 20])
     per = f"{k} + {k}√2"
     if kind == "perimeter":
@@ -4032,9 +4060,9 @@ def _iso_right(rng: random.Random, level: str, kind: str) -> MathItem | None:
 
 
 VARIANTS["isosceles_right"] = {
-    "easy": [("leg_hyp", 1, 0.0)],
-    "medium": [("perimeter", 1, 0.0)],
-    "hard": [("perimeter_leg", 1, 0.0)],
+    "easy": [("leg_hyp", 1, 0.0), ("hyp_leg_easy", 1, 0.0)],
+    "medium": [("perimeter", 1, 0.0), ("hyp_leg", 1, 0.0)],
+    "hard": [("perimeter_leg", 1, 0.0), ("hyp_perimeter", 1, 0.0)],
 }
 
 
@@ -4298,6 +4326,323 @@ VARIANTS["hypotenuse_expression"] = {
 }
 
 
+# ----------------------------------------------------------------------------- T10. legs with the same square root
+
+
+def simplify_root(n: int) -> tuple[int, int]:
+    """√n = a√b with b square-free: 60 -> (2, 15)."""
+    a, b = 1, n
+    for f in range(int(math.isqrt(n)), 1, -1):
+        if n % (f * f) == 0:
+            return f, n // (f * f)
+    return a, b
+
+
+def root_text(a: int, b: int) -> str:
+    """a√b, written simply: (3, 1) -> '3', (1, 5) -> '√5', (2, 15) -> '2√15'."""
+    if b == 1:
+        return num(a)
+    return f"√{b}" if a == 1 else f"{num(a)}√{b}"
+
+
+def radical_legs_hyp(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, _ = pick(rng, "radical_legs_hyp", level, "mcq")
+    return retry(_rad_legs, rng, level, kind)
+
+
+def _rad_legs(rng: random.Random, level: str, kind: str) -> MathItem | None:
+    """Sebastian: 'a simple Pythagorean theorem, except the two sides are a number times a square root; the number
+    inside the root is the same for both, the coefficients are different. Find the hypotenuse.' Easy: the legs are
+    3√k and 4√k (a 3-4-5 triangle scaled by √k). Medium: another triple (5-12-13, 8-15-17, 7-24-25). Hard: the
+    coefficients aren't a triple, so the answer is a simplified root (2√3 and 4√3 -> √60 = 2√15)."""
+    fam = "radical_legs_hyp"
+    k = rng.choice([2, 3, 5, 6, 7])
+    if kind == "hard":
+        a, b = rng.sample(range(1, 7), 2)
+        s2 = (a * a + b * b) * k  # hypotenuse² = k(a² + b²)
+        if math.isqrt(a * a + b * b) ** 2 == a * a + b * b:
+            return None
+        co, ins = simplify_root(s2)
+    else:
+        a, b, c = (3, 4, 5) if kind == "easy" else rng.choice(RIGHT_TRIPLES[1:4])
+        if rng.random() < 0.5:
+            a, b = b, a
+        co, ins = c, k
+    s2 = (a * a + b * b) * k
+    stem = (f"The lengths of the legs of a right triangle are {root_text(a, k)} and {root_text(b, k)} units. What is the "
+            "length, in units, of the hypotenuse?")
+    key = root_text(co, ins)
+    steps = [f"Hypotenuse² = ({root_text(a, k)})² + ({root_text(b, k)})² = {a * a * k} + {b * b * k} = {s2}.",
+             f"Hypotenuse = √{s2} = {key}." if root_text(1, s2) != key else f"Hypotenuse = √{s2}."]
+    wrong = [
+        (root_text(a + b, k), "this adds the legs instead of their squares"),
+        (root_text(*simplify_root((a * a + b * b))) if k != 1 else str(a + b), "this leaves out the √" + str(k)),
+        (num(s2), "this is the hypotenuse squared, before the square root"),
+        (root_text(*simplify_root((a * a + b * b) * k * k)) if (a * a + b * b) * k * k < 10**6 else str(s2 * k),
+         f"this squares only the numbers in front, then multiplies by {k} instead of √{k}"),
+        (root_text(*simplify_root(a * a + b * b + k)), f"this adds {k} instead of multiplying by it"),
+    ]
+    wrong = [(t, w) for t, w in wrong if t != key]
+    return ttext(fam, level, kind, stem, key, steps, wrong, {"kind": kind, "a": a, "b": b, "k": k})
+
+
+VARIANTS["radical_legs_hyp"] = {
+    "easy": [("easy", 1, 0.0)],
+    "medium": [("triple", 1, 0.0)],
+    "hard": [("hard", 1, 0.0)],
+}
+
+
+# ----------------------------------------------------------------------------- T11. a rectangle inscribed in a circle
+
+
+def inscribed_fig() -> str:
+    """A circle with an inscribed rectangle ABCD (long side horizontal) and its diagonal AC through the center."""
+    f = Fig()
+    R = 110.0
+    pts = {"A": _dir(0, 0, 150, R), "B": _dir(0, 0, 30, R), "C": _dir(0, 0, -30, R), "D": _dir(0, 0, 210, R)}
+    for n, (x, y) in pts.items():
+        f.pt(n, x, y, away=(0, 0))
+    f.body.append(f'<circle cx="0" cy="0" r="{R}" fill="none" stroke="{INK}" stroke-width="1.8"/>')
+    f._see(-R, -R)
+    f._see(R, R)
+    f.seg("A", "B").seg("B", "C").seg("C", "D").seg("D", "A").seg("A", "C")
+    f.right("B", "A", "C", s=8)
+    return f.svg("A rectangle inscribed in a circle")
+
+
+def inscribed_rectangle(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "inscribed_rectangle", level, fmt)
+    return retry(_inscribed, rng, level, fmt, kind)
+
+
+def _inscribed(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'a rectangle is inscribed in a circle; the diagonal is twice the length of the shortest side, which
+    means we can use the formula sheet; the area of the rectangle is a certain amount. What is the diameter of the
+    circle?' The diagonal of an inscribed rectangle is a diameter. Diagonal = 2 × short side makes a 30°-60°-90°
+    triangle: sides s and s√3, diagonal 2s, area s²√3. Easy: the short side -> the diameter. Medium (his version):
+    the area s²√3 -> the diameter. Hard: the area -> the area of the circle (kπ)."""
+    fam = "inscribed_rectangle"
+    s = rng.randint(2, 12)
+    lead = ("Rectangle ABCD is inscribed in a circle, as shown. The length of diagonal AC is twice the length of the "
+            "shortest side of the rectangle. ")
+    fig = inscribed_fig()
+    truth = {"kind": kind, "s": s}
+    if kind == "side":
+        stem = lead + f"The shortest side of the rectangle is {s} units long. " + ask(fmt, "diameter of the circle", "units")
+        steps = ["A diagonal of a rectangle inscribed in a circle passes through the center, so it is a diameter.",
+                 f"The diagonal is twice the shortest side: 2 × {s} = {2 * s}."]
+        wrong = [(s, "this is the shortest side (the radius)"), (4 * s, "this doubles the diagonal"),
+                 (3 * s, "this adds the shortest side to the diagonal"), (s * s, "this squares the side")]
+        return titem(fam, level, fmt, kind, stem, 2 * s, steps, wrong, truth, figure=fig)
+    area_txt = rad(s * s, 3)
+    if kind == "area":
+        stem = lead + f"The area of the rectangle is {area_txt} square units. " + ask(fmt, "diameter of the circle", "units")
+        steps = ["Diagonal = 2 × shortest side gives a 30°-60°-90° triangle (reference sheet): the sides are s and s√3, "
+                 "and the diagonal is 2s.",
+                 f"Area = s × s√3 = s²√3 = {area_txt}, so s² = {s * s} and s = {s}.",
+                 f"The diagonal is a diameter: 2 × {s} = {2 * s}."]
+        wrong = [(s, "this is the shortest side"), (s * s, "this is s², before the square root"),
+                 (4 * s, "this doubles the diameter"), (2 * s * s, "this doubles s² instead of s")]
+        return titem(fam, level, fmt, kind, stem, 2 * s, steps, wrong, truth, figure=fig)
+    stem = lead + f"The area of the rectangle is {area_txt} square units. " + ask(fmt, "area of the circle", "square units", pi=True)
+    steps = ["The sides are s and s√3, the diagonal is 2s, and the area is s²√3 (a 30°-60°-90° triangle).",
+             f"s²√3 = {area_txt}, so s = {s}; the diameter is {2 * s}, and the radius is {s}.",
+             f"Area of the circle = π × {s}² = {pi_text(s * s)} square units."]
+    wrong = [(4 * s * s, "this uses the diameter in place of the radius"), (2 * s, "this uses 2r instead of r²"),
+             (2 * s * s, "this doubles r²"), (s, "this stops at the radius")]
+    return titem(fam, level, fmt, kind, stem, s * s, steps, wrong, truth, figure=fig, pi=True)
+
+
+VARIANTS["inscribed_rectangle"] = {
+    "easy": [("side", 1, 0.35)],
+    "medium": [("area", 1, 0.35)],
+    "hard": [("circle_area", 1, 0.35)],
+}
+
+
+# ----------------------------------------------------------------------------- T12. ask for a², b², or c²
+
+
+def pythagorean_square(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "pythagorean_square", level, fmt)
+    return retry(_pyth_sq, rng, level, fmt, kind)
+
+
+def _pyth_sq(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'a Pythagorean theorem question that asks for a², b², or c² instead of a specific side.' A right
+    triangle has legs a and b and hypotenuse c. Easy: a and b -> c². Medium: a and c -> b². Hard: one side has a
+    square root (a = 2√3) and the other is a whole number -> the missing square."""
+    fam = "pythagorean_square"
+    a, b = rng.randint(2, 12), rng.randint(2, 12)
+    if a == b:
+        return None
+    lead = "A right triangle has legs of lengths a and b and a hypotenuse of length c. "
+    if kind == "c2":
+        ans = a * a + b * b
+        stem = lead + f"If a = {a} and b = {b}, what is the value of c²?"
+        steps = [f"c² = a² + b² = {a * a} + {b * b} = {ans}."]
+        wrong = [((a + b) ** 2, "this adds the legs and then squares"), (a + b, "this adds the legs without squaring"),
+                 (abs(a * a - b * b), "this subtracts the squares"), (2 * (a + b), "this doubles the sum of the legs"),
+                 (2 * ans, "this doubles a² + b²"), (a * a * b * b, "this multiplies the squares instead of adding them")]
+        return titem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "a": a, "b": b})
+    if kind == "b2":
+        c = rng.randint(max(a, 3) + 1, 15)
+        ans = c * c - a * a
+        stem = lead + f"If a = {a} and c = {c}, what is the value of b²?"
+        steps = [f"a² + b² = c², so b² = c² {MINUS} a² = {c * c} {MINUS} {a * a} = {ans}."]
+        wrong = [(c * c + a * a, "this adds the squares, as if b were the hypotenuse"), ((c - a) ** 2, "this subtracts the sides, then squares"),
+                 (c - a, "this subtracts the sides without squaring"), (c * c, "this is c²"), ((c + a) ** 2, "this adds the sides, then squares")]
+        return titem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "a": a, "c": c})
+    k = rng.choice([2, 3, 5])
+    p = rng.randint(2, 5)
+    a_sq = p * p * k
+    ans = a_sq + b * b
+    stem = lead + f"If a = {root_text(p, k)} and b = {b}, what is the value of c²?"
+    steps = [f"a² = ({root_text(p, k)})² = {p * p} × {k} = {a_sq}.", f"c² = {a_sq} + {b * b} = {ans}."]
+    wrong = [(p * p + b * b, f"this squares {p} but forgets that (√{k})² = {k}"), (p * k + b * b, f"this doesn't square {p}"),
+             ((p + b) ** 2, "this adds the numbers in front, then squares"), (2 * p * k + b * b, f"this doubles instead of squaring"),
+             (p * p * k * k + b * b, f"this squares {k} too, but (√{k})² is just {k}"), (2 * ans, "this doubles a² + b²")]
+    return titem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "p": p, "k": k, "b": b})
+
+
+VARIANTS["pythagorean_square"] = {
+    "easy": [("c2", 1, 0.5)],
+    "medium": [("b2", 1, 0.5)],
+    "hard": [("root", 1, 0.5)],
+}
+
+
+# ----------------------------------------------------------------------------- T13. similar triangles -> a tangent
+
+
+def similar_tangent(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "similar_tangent", level, fmt)
+    return retry(_sim_tan, rng, level, fmt, kind)
+
+
+def _sim_tan(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'give the side lengths of a certain triangle; it's similar to another triangle where certain
+    things correspond; find the tangent. If it's hard, write the sides out; if simpler, draw it.' Right triangle
+    ABC (right angle at C) is similar to triangle DEF (right angle at F), A, B, C matching D, E, F. Easy: ABC is
+    drawn with its sides; find tan D. Medium: the sides are written out; find tan E. Hard: written out, matching
+    listed out of order (ABC similar to EFD... with the right angle at C matching D), and only two sides are given."""
+    fam = "similar_tangent"
+    opp, adj, hyp = scaled_triple(rng)  # BC = opp (across from A), AC = adj, AB = hyp
+    k = rng.choice([2, 3, 4])
+    if kind == "drawn":
+        fig = rt_fig({"leg_l": str(opp), "leg_b": str(adj), "hyp": str(hyp)})
+        stem = ("Right triangle ABC shown is similar to triangle DEF, where A, B, and C correspond to D, E, and F, "
+                "respectively. What is the value of tan D?")
+        ans = Fraction(opp, adj)
+        steps = ["Matching angles of similar triangles are equal, so angle D = angle A and tan D = tan A.",
+                 f"tan A = opposite ÷ adjacent = BC ÷ AC = {ratio(opp, adj)}."]
+        wrong = [(Fraction(adj, opp), "this is tan B (adjacent ÷ opposite)"), (Fraction(opp, hyp), "this is sin A"),
+                 (Fraction(adj, hyp), "this is cos A"), (Fraction(opp * k, adj), "this multiplies by a scale factor; ratios don't change")]
+        return titem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "opp": opp, "adj": adj, "ask": "D"}, figure=fig, fractions=True)
+    if kind == "written":
+        stem = (f"Triangle ABC is similar to triangle DEF, where A, B, and C correspond to D, E, and F, respectively. In "
+                f"triangle ABC, angle C is a right angle, AB = {hyp}, BC = {opp}, and AC = {adj}. What is the value of tan E?")
+        ans = Fraction(adj, opp)
+        steps = ["Angle E matches angle B, so tan E = tan B.", f"For angle B, the opposite side is AC and the adjacent side is BC: tan B = {ratio(adj, opp)}."]
+        wrong = [(Fraction(opp, adj), "this is tan A (it matches angle D)"), (Fraction(adj, hyp), "this is sin B"),
+                 (Fraction(opp, hyp), "this is cos B"), (Fraction(hyp, opp), "this uses the hypotenuse")]
+        return titem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "opp": opp, "adj": adj, "ask": "E"}, fractions=True)
+    # hard: triangle ABC similar to triangle RST with A->S, B->T, C->R (right angle at C and R); only AB and AC given
+    stem = (f"Triangle ABC is similar to triangle RST, where A, B, and C correspond to S, T, and R, respectively. Angle "
+            f"C is a right angle, AB = {hyp}, and AC = {adj}. What is the value of tan T?")
+    ans = Fraction(adj, opp)
+    steps = [f"BC² = {hyp}² {MINUS} {adj}² = {opp * opp}, so BC = {opp}.",
+             "Follow the order: A matches S, B matches T, C matches R. So angle T = angle B.",
+             f"tan B = AC ÷ BC = {ratio(adj, opp)}."]
+    wrong = [(Fraction(opp, adj), "this is tan A, which matches angle S"), (Fraction(adj, hyp), "this is sin B"),
+             (Fraction(opp, hyp), "this is cos B"), (Fraction(adj, hyp - adj), "this uses AB − AC in place of BC")]
+    return titem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "opp": opp, "adj": adj, "hyp": hyp, "ask": "T"}, fractions=True)
+
+
+VARIANTS["similar_tangent"] = {
+    "easy": [("drawn", 1, 0.35)],
+    "medium": [("written", 1, 0.35)],
+    "hard": [("shuffled", 1, 0.35)],
+}
+
+
+# ----------------------------------------------------------------------------- T14. the hypotenuse in the form a√k
+
+
+def hypotenuse_form(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "hypotenuse_form", level, fmt)
+    return retry(_hyp_form, rng, level, fmt, kind)
+
+
+def _hyp_form(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'give the two legs of the right triangle; the hypotenuse can be written as a coefficient times the
+    square root of a letter; figure out the letter. And switch it around, put things in different forms, because
+    this comes up.' Easy: the hypotenuse is √k -> k. Medium: the hypotenuse is n√k (n given) -> k, or a√m (m given)
+    -> a. Hard: the legs have square roots too, or a leg is asked for in the form n√k."""
+    fam = "hypotenuse_form"
+    a, b = rng.randint(2, 12), rng.randint(2, 12)
+    if a == b:
+        return None
+    s2 = a * a + b * b
+    co, ins = simplify_root(s2)
+    lead = f"A right triangle has legs of lengths {a} and {b}. "
+    if kind == "root_k":
+        if co == 1 and ins == s2 and math.isqrt(s2) ** 2 == s2:
+            return None
+        stem = lead + "The length of the hypotenuse can be written as √k. What is the value of k?"
+        steps = [f"Hypotenuse² = {a}² + {b}² = {s2}, so the hypotenuse is √{s2}.", f"k = {s2}."]
+        wrong = [(a + b, "this adds the legs"), ((a + b) ** 2, "this adds the legs, then squares"), (a * b, "this multiplies the legs"),
+                 (abs(a * a - b * b), "this subtracts the squares")]
+        if co > 1:
+            wrong.append((ins, "this simplifies the root and keeps only what's left inside; the form √k keeps everything"))
+        if math.isqrt(s2) ** 2 == s2:
+            return None
+        return titem(fam, level, fmt, kind, stem, s2, steps, wrong, {"kind": kind, "a": a, "b": b})
+    if co == 1 or ins == 1:
+        return None  # needs a root that simplifies (√80 = 4√5)
+    if kind == "inside":
+        stem = lead + f"The length of the hypotenuse can be written as {co}√k, where k is an integer. What is the value of k?"
+        ans = ins
+        steps = [f"Hypotenuse = √({a}² + {b}²) = √{s2}.", f"√{s2} = √({co * co} × {ins}) = {co}√{ins}, so k = {ins}."]
+        wrong = [(s2, "this is the number under the root before simplifying"), (co * ins, f"this pulls out {co} but multiplies it back in"),
+                 (Fraction(s2, co), f"this divides by {co} instead of {co}²"), (co, f"this is the number in front"),
+                 (ins * ins, "this squares the number left under the root")]
+        return titem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "a": a, "b": b, "co": co})
+    if kind == "front":
+        stem = lead + f"The length of the hypotenuse can be written as a√{ins}, where a is an integer. What is the value of a?"
+        ans = co
+        steps = [f"Hypotenuse = √({a}² + {b}²) = √{s2}.", f"√{s2} = √({co * co} × {ins}) = {co}√{ins}, so a = {co}."]
+        wrong = [(co * co, f"this is {co}², the perfect square pulled out, not its root"), (Fraction(s2, ins), "this divides out the root but doesn't take the square root"),
+                 (s2, "this is the number under the root"), (ins, f"this is the number left under the root")]
+        wrong[1] = (Fraction(s2, ins), "this divides out the root but doesn't take the square root")
+        smaller = [f for f in range(2, co) if s2 % (f * f) == 0]
+        if smaller:
+            wrong.append((smaller[-1], f"this pulls out {smaller[-1]}², which isn't the largest perfect square in {s2}"))
+        wrong.append((ins, f"this is the number left under the root"))
+        return titem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "a": a, "b": b, "ins": ins})
+    # hard: the legs have the same root inside; the hypotenuse as n√k -> k
+    r = rng.choice([2, 3, 5])
+    t2 = (a * a + b * b) * r
+    co, ins = simplify_root(t2)
+    if co == 1 or ins == 1:
+        return None
+    stem = (f"A right triangle has legs of lengths {root_text(a, r)} and {root_text(b, r)}. The length of the hypotenuse can "
+            f"be written as {co}√k, where k is an integer. What is the value of k?")
+    steps = [f"Hypotenuse² = {a * a * r} + {b * b * r} = {t2}.", f"√{t2} = √({co * co} × {ins}) = {co}√{ins}, so k = {ins}."]
+    wrong = [(t2, "this is the number under the root before simplifying"), (a * a + b * b, f"this leaves out the factor of {r}"),
+             (co * ins, f"this pulls out {co} but multiplies it back in"), (Fraction(t2, co), f"this divides by {co} instead of {co}²"),
+             (co, "this is the number in front"), (ins * ins, "this squares the number left under the root")]
+    return titem(fam, level, fmt, kind, stem, ins, steps, wrong, {"kind": kind, "a": a, "b": b, "r": r, "co": co})
+
+
+VARIANTS["hypotenuse_form"] = {
+    "easy": [("root_k", 1, 0.6)],
+    "medium": [("inside", 1, 0.6), ("front", 1, 0.6)],
+    "hard": [("root_legs", 1, 0.6)],
+}
+
+
 TRIG_FAMILIES = {
     "sine_side": sine_side,
     "trig_ratio": trig_ratio,
@@ -4308,6 +4653,11 @@ TRIG_FAMILIES = {
     "nested_right_trig": nested_right_trig,
     "equilateral_height": equilateral_height,
     "hypotenuse_expression": hypotenuse_expression,
+    "radical_legs_hyp": radical_legs_hyp,
+    "inscribed_rectangle": inscribed_rectangle,
+    "pythagorean_square": pythagorean_square,
+    "similar_tangent": similar_tangent,
+    "hypotenuse_form": hypotenuse_form,
 }
 
 
