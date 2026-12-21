@@ -709,3 +709,315 @@ def test_hypotenuse_form_is_fully_simplified():
             if item.truth["kind"] in ("inside", "root_legs"):
                 k = item.answer
                 assert not any(k % (f * f) == 0 for f in range(2, 12)), (item.stem, k)  # nothing left to pull out
+
+
+# ----------------------------------------------------------------------------- Circles
+
+
+def read_circle(eq: str):
+    """(h, k, r²) from either printed form of a circle's equation, by reading its terms."""
+    s = eq.replace(mm.MINUS, "-").replace(",", "").replace(" ", "")
+    left, right = s.split("=")
+    rhs = Fraction(right)
+    if left.startswith("x²+y²") and left != "x²+y²":  # multiplied out: x² + y² + ax + by = e
+        mx, my = re.search(r"([+-]\d*)x(?!²)", left[5:]), re.search(r"([+-]\d*)y(?!²)", left[5:])
+        a, b = (0 if m is None else int(m.group(1) + ("1" if len(m.group(1)) == 1 else "")) for m in (mx, my))
+        h, k = Fraction(-a, 2), Fraction(-b, 2)
+        return h, k, rhs + h * h + k * k
+    out = []
+    for v in "xy":
+        m = re.search(rf"\({v}([+-]\d+)\)²", left)
+        out.append(-int(m.group(1)) if m else 0)
+    return out[0], out[1], rhs
+
+
+def points_in(text: str):
+    t = text.replace(mm.MINUS, "-")
+    return [(int(a), int(b)) for a, b in re.findall(r"\((-?\d+), (-?\d+)\)", t)]
+
+
+def crossings(dist, r2):
+    return 1 if dist * dist == r2 else 2 if dist * dist < r2 else 0
+
+
+def solve_circle_family(item):
+    """The numeric answer, worked out from the printed question only."""
+    fam, k = item.family, item.truth["kind"]
+    s = item.stem.replace(",", "")
+    if fam == "radius_from_equation":
+        r2 = read_circle(item.passage)[2]
+        r = math.isqrt(int(r2))
+        assert r * r == r2
+        return 2 * r if "diameter" in s else r
+    if fam == "general_form_constant":
+        pts = points_in(item.stem)
+        h, kk = pts[0]
+        r2 = (
+            (pts[1][0] - h) ** 2 + (pts[1][1] - kk) ** 2
+            if k == "c_point"
+            else int(re.search(r"radius of (\d+)", s)[1]) ** 2
+        )
+        want = re.search(r"value of ([abc])\?", s)[1]
+        return {"a": -2 * h, "b": -2 * kk, "c": h * h + kk * kk - r2}[want]
+    if fam == "arc_circumference":
+        deg = int(re.search(r"(\d+)°", s)[1])
+        length = Fraction(re.search(r"length of m\w+ arc \w+ is (\d+)", s)[1])
+        if "major arc ADB" in s:
+            deg = 360 - deg
+        whole = length * 360 / deg
+        return whole / 2 if k == "pi_radius" else whole  # circumference wπ -> radius w/2
+    if k == "algebra":
+        a, b, c, e = map(int, re.search(r"\((\d+)x . (\d+)\).*?\((\d+)x \+ (\d+)\)", s).groups())
+        x = Fraction(e + 2 * b, 2 * a - c)
+        assert 2 * (a * x - b) == c * x + e
+        return a * x - b
+    n = Fraction(re.search(r"of (\d+) \w+\.", s)[1])
+    return {"d_to_r": n / 2, "r_to_d": 2 * n, "ft_to_in": n * 6, "in_to_ft": n / 6}[k]
+
+
+NUMERIC_CIRCLES = ["radius_diameter", "arc_circumference", "general_form_constant", "radius_from_equation"]
+
+
+def test_circle_families_are_registered():
+    assert set(NUMERIC_CIRCLES) < set(G.CIRCLE_FAMILIES)
+    for f in G.CIRCLE_FAMILIES:
+        item = make(f, "medium", "mcq", 1)
+        assert item.skill == "Circles" and mm.DOMAIN_OF[item.skill] == G.DOMAIN
+
+
+@pytest.mark.parametrize("family", NUMERIC_CIRCLES)
+def test_circle_numeric_keys(family):
+    for level in mm.LEVELS:
+        for seed in range(150):
+            for fmt in ("mcq", "spr"):
+                item = make(family, level, fmt, seed)
+                assert item.answer == solve_circle_family(item), (family, level, item.stem, item.passage)
+                if item.fmt == "mcq":
+                    assert len(set(item.choices.values())) == 4
+
+
+def test_same_center_choices():
+    for level in mm.LEVELS:
+        for seed in range(150):
+            item = make("same_center_circle", level, "mcq", seed)
+            h, k, r2 = read_circle(item.passage)
+            for key, eq in item.choices.items():
+                right = read_circle(eq) == (h, k, r2 * item.truth["f"] ** 2)
+                assert right == (key == item.key), (item.passage, item.stem, eq)
+            assert item.passage not in item.choices.values()
+
+
+def test_circle_equation_choices():
+    for level in mm.LEVELS:
+        for seed in range(150):
+            item = make("circle_equation", level, "mcq", seed)
+            pts = points_in(item.stem)
+            h, k = pts[0]
+            if level == "hard":
+                r2 = (pts[1][0] - h) ** 2 + (pts[1][1] - k) ** 2
+            else:
+                n = int(re.search(r"(?:radius|diameter) of (\d+)", item.stem)[1])
+                r2 = n * n if level == "easy" else Fraction(n, 2) ** 2
+            for key, eq in item.choices.items():
+                assert (read_circle(eq) == (h, k, r2)) == (key == item.key), (item.stem, eq)
+
+
+def test_tangent_axis_has_exactly_one_right_choice():
+    for level in mm.LEVELS:
+        for seed in range(200):
+            item = make("tangent_axis", level, "mcq", seed)
+            wants = {a: int(n) for a, n in re.findall(r"the ([xy])-axis at exactly (\d) point", item.stem)}
+            assert len(wants) == (2 if level == "hard" else 1)
+            for key, eq in item.choices.items():
+                h, k, r2 = read_circle(eq)
+                got = {"x": crossings(k, r2), "y": crossings(h, r2)}
+                assert all(got[a] == n for a, n in wants.items()) == (key == item.key), (item.stem, eq)
+
+
+def test_diameter_endpoint_choices():
+    for level in mm.LEVELS:
+        for seed in range(200):
+            item = make("diameter_endpoint", level, "mcq", seed)
+            h, k, r2 = read_circle(item.passage)
+            ((x, y),) = points_in(item.stem)
+            assert (x - h) ** 2 + (y - k) ** 2 == r2
+            for key, text in item.choices.items():
+                ((a, b),) = points_in(text)
+                on_circle = (a - h) ** 2 + (b - k) ** 2 == r2
+                assert (on_circle and (a + x, b + y) == (2 * h, 2 * k)) == (key == item.key), (item.stem, text)
+
+
+def test_center_right_angle_choices():
+    def value(text):
+        m = re.fullmatch(r"(\d*)(?:√(\d+))?", text.replace(",", ""))
+        return int(m[1] or 1) * math.sqrt(int(m[2] or 1))
+
+    for level in mm.LEVELS:
+        for seed in range(150):
+            item = make("center_right_angle", level, "mcq", seed)
+            p, q = re.search(r"\(h \+ (√?\d+), k \+ (√?\d+)\)", item.stem).groups()
+            a = (value(p), value(q))  # A from the center; B is A turned 90°
+            want = math.dist(a, (-a[1], a[0]))
+            for key, text in item.choices.items():
+                assert (abs(value(text) - want) < 1e-9) == (key == item.key), (item.stem, text)
+
+
+# ----------------------------------------------------------------------------- Circles, batch 2
+
+
+def pi_value(text: str) -> Fraction:
+    """'3π/4' -> 3/4 (the multiple of π); '−π/6' -> −1/6."""
+    m = re.fullmatch(r"(-?)(\d*)π(?:/(\d+))?", text.replace(mm.MINUS, "-").replace(",", ""))
+    assert m, text
+    return Fraction(int(m[2] or 1) * (-1 if m[1] else 1), int(m[3] or 1))
+
+
+PI_TEXT = rf"{mm.MINUS}?\d*π(?:/\d+)?"
+
+
+def trig_value(text: str) -> float:
+    m = re.fullmatch(r"(-?)(\d*)(?:√(\d))?(?:/(\d))?", text.replace(mm.MINUS, "-"))
+    assert m, text
+    return (-1 if m[1] else 1) * int(m[2] or 1) * math.sqrt(int(m[3] or 1)) / int(m[4] or 1)
+
+
+def moved_circle(item):
+    """Circle B's (h, k, r²) from the printed equation and the words about the shift and the radius."""
+    h, k, r2 = read_circle(item.passage)
+    for way, n in re.findall(r"(up|down|left|right) (\d+) unit", item.stem):
+        n = int(n)
+        h, k = {"up": (h, k + n), "down": (h, k - n), "right": (h + n, k), "left": (h - n, k)}[way]
+    r = math.isqrt(int(r2))
+    if m := re.search(r"is (\d+) units longer than", item.stem):
+        r += int(m[1])
+    elif m := re.search(r"circle B is (twice|half|one-third|\d times) the radius", item.stem):
+        r *= {"twice": 2, "half": Fraction(1, 2), "one-third": Fraction(1, 3)}.get(m[1]) or int(m[1][0])
+    return h, k, r * r
+
+
+def test_all_circle_types_are_registered():
+    assert len(G.CIRCLE_FAMILIES) == 20
+    for f in G.CIRCLE_FAMILIES:
+        for level in mm.LEVELS:
+            assert make(f, level, "mcq", 3).skill == "Circles"
+
+
+@pytest.mark.parametrize("family", ["shift_circle", "shift_resize_circle"])
+def test_shifted_circles(family):
+    for level in mm.LEVELS:
+        for seed in range(200):
+            item = make(family, level, "mcq", seed)
+            want = moved_circle(item)
+            for key, eq in item.choices.items():
+                assert (read_circle(eq) == want) == (key == item.key), (item.passage, item.stem, eq)
+
+
+def test_angle_radians_choices():
+    for level in mm.LEVELS:
+        for seed in range(150):
+            item = make("angle_radians", level, "mcq", seed)
+            s = item.stem
+            given = int(re.search(r"(\d+)°", s)[1])
+            if "line segment" in s:
+                d = 180 - given
+            elif "right triangle" in s:
+                d = 90 - given
+            elif "triangle ABC" in s:
+                d = 180 - given - 180 * pi_value(re.search(rf"is ({PI_TEXT}) radians", s)[1])
+            else:
+                d = given
+            for key, text in item.choices.items():
+                assert (pi_value(text) == Fraction(d) / 180) == (key == item.key), (s, text)
+
+
+def test_angle_difference():
+    for seed in range(150):
+        item = make("angle_difference", "medium", "mcq", seed)
+        d = int(re.search(r"is (\d+)° greater", item.stem)[1])
+        for key, text in item.choices.items():
+            assert (pi_value(text) == Fraction(d, 180)) == (key == item.key)
+        for fmt in ("mcq", "spr"):
+            easy = make("angle_difference", "easy", fmt, seed)
+            assert easy.answer == 180 * pi_value(re.search(rf"is ({PI_TEXT}) radians", easy.stem)[1])
+            hard = make("angle_difference", "hard", fmt, seed)
+            v, way = re.search(rf"({PI_TEXT}) radians (less|greater)", hard.stem).groups()
+            g = int(re.search(r"(\d+)°", hard.stem)[1])
+            assert hard.answer == g + (1 if way == "greater" else -1) * 180 * pi_value(v)
+
+
+def test_two_diameters_arcs():
+    for level in mm.LEVELS:
+        for seed in range(150):
+            for fmt in ("mcq", "spr"):
+                item = make("two_diameters_arc", level, fmt, seed)
+                C = int(re.search(r"circumference of the circle is ([\d,]+)", item.stem)[1].replace(",", ""))
+                word = re.search(r"AB is ([a-z-]+) the length", item.stem)[1]
+                f = {v: k for k, v in G.PART_WORDS.items()}[word]
+                ab = item.answer if "length of minor arc AB, in" in item.stem else item.answer * f
+                assert 2 * (ab + ab / f) == C, item.stem
+
+
+def test_arc_fraction_and_radian_letter():
+    for level in mm.LEVELS:
+        for seed in range(150):
+            for fmt in ("mcq", "spr"):
+                item = make("arc_fraction", level, fmt, seed)
+                L = pi_value(re.search(rf"length of ({PI_TEXT})", item.stem)[1])
+                if level == "hard":
+                    r = math.isqrt(int(pi_value(re.search(rf"area of ({PI_TEXT})", item.stem)[1])))
+                else:
+                    r = int(re.search(r"radius of (\d+)", item.stem)[1])
+                assert item.answer == L / (2 * r)
+                item = make("radian_letter", level, fmt, seed)
+                d = int(re.search(r"(\d+)°", item.stem)[1])
+                if level == "hard":
+                    d = (90 if "right triangle" in item.stem else 180) - d
+                n = int(re.search(r"is (\d*)π/[a-z] radians", item.stem)[1] or 1)
+                assert n / item.answer == Fraction(d, 180), item.stem
+
+
+def test_interior_points():
+    for level in mm.LEVELS:
+        for seed in range(200):
+            item = make("interior_point", level, "mcq", seed)
+            h, k, r2 = read_circle(item.passage)
+            want_inside = "NOT" not in item.stem
+            for key, text in item.choices.items():
+                ((x, y),) = points_in(text)
+                inside = (x - h) ** 2 + (y - k) ** 2 < r2
+                assert (inside == want_inside) == (key == item.key), (item.passage, item.stem, text)
+
+
+@pytest.mark.parametrize("family", ["trig_of_radians", "angle_multiple_trig"])
+def test_trig_in_radians(family):
+    for level in mm.LEVELS:
+        for seed in range(250):
+            item = make(family, level, "mcq", seed)
+            turn = float(pi_value(re.search(PI_TEXT, item.stem)[0]))
+            fn = re.search(r"value of (sin|cos|tan)", item.stem)[1]
+            if family == "angle_multiple_trig":
+                word = re.search(r"angle [BQS] is (twice|half|one-third|one-fourth|\d times)", item.stem)[1]
+                turn *= {"twice": 2, "half": 1 / 2, "one-third": 1 / 3, "one-fourth": 1 / 4}.get(word) or int(word[0])
+            want = getattr(math, fn)(turn * math.pi)
+            for key, text in item.choices.items():
+                got = 0.0 if text == "0" else trig_value(text)
+                assert (abs(got - want) < 1e-9) == (key == item.key), (item.stem, text, want)
+
+
+def test_circle_letter_constant():
+    for level in mm.LEVELS:
+        for seed in range(200):
+            for fmt in ("mcq", "spr"):
+                item = make("circle_letter_constant", level, fmt, seed)
+                s = item.passage.replace(mm.MINUS, "-").replace(" ", "")
+                m = re.fullmatch(r"x²\+y²([+-]\d+)x([+-]\d+)y\+(\d+)[a-z]=0", s)
+                a, b, coef = map(int, m.groups())
+                r2 = Fraction(a * a + b * b, 4) - coef * item.answer  # circle A's r², using the key
+                assert r2 > 0
+                if level == "easy":
+                    assert r2 == int(re.search(r"circle is (\d+)", item.stem)[1]) ** 2
+                    continue
+                ((x, y),) = points_in(item.stem)
+                d2 = (x + Fraction(a, 2)) ** 2 + (y + Fraction(b, 2)) ** 2
+                f = 1 if level == "medium" else 2 if "twice" in item.stem else 3
+                assert d2 == f * f * r2, (item.passage, item.stem, item.answer)
