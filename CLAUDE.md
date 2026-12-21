@@ -543,6 +543,7 @@ formulas, checks the given numbers appear in the question or figure, and checks 
   has the same center, a point on it, and n times the diameter). His "arc measure and length -> radius" is
   arc_circumference (hard), and "center and a point -> equation" is circle_equation (hard). Tests read the printed equations and points and re-solve from those alone. Two circle families from Dec 20
   (circle_measures, circle_three_points) stay under Area and volume.
+- **Parallel marks (Dec 21).** Figures for "what would prove ℓ ∥ m" leave out the parallel arrows (`marked=False`); a test checks it.
 - Review rounds: `runs/geo-review-1` (Area and volume), `runs/geo-review-2` (Lines, angles, and triangles),
   `runs/geo-review-3` (Right triangles and trigonometry), `runs/geo-review-4` and `-5` (Circles); local only.
 
@@ -588,6 +589,11 @@ construction" until their banks exist.
   keeps its own grid-in share from the notes (about 25% overall; Skill 7 has none). Template wording, no API calls.
   Tracked in `banks/psda.json`; a test rebuilds it and compares. The portal ships it as a built-in bank (see the
   portal's pull request).
+- **Geometry and Trigonometry bank (Sebastian, Dec 21).** `python meza_bank.py geometry --count 500 --seed 2026 --out
+  runs/geometry-bank`: 500 questions, ids geo-001 to geo-500, sized by each skill's number of types (140 / 110 / 103 /
+  147), so each of the 68 types gets 7-8; 30/40/30 difficulty; each type's own grid-in share. This bank also refuses to
+  ask the same thing twice with different wrong answers (`asks`), except where a proof type runs out of versions.
+  Tracked in `banks/geometry.json`; the portal ships it as a built-in bank (`geometry-*` drills).
 - `tests/test_meza_bank.py` checks the spread, the ids, and that every question can be graded by code.
 - **Explanations (Sebastian, Nov 29).** He wanted detailed explanations of why the right answer is right and why each
   wrong answer is wrong, written once with AI and then filled in by code so the bank never depends on AI. →
@@ -652,8 +658,7 @@ Audit decisions (Nov 24):
 - Math: the portal shows graphs from the `figure` SVG (as an image) and tables from markdown, so no extra work is needed
   there for new families that use either.
 - Math: the rest of Algebra from his deck (absolute value, function notation and composite functions). Geometry and
-  Trigonometry: all four skills are built; next, a first 100-question bank
-  (`meza_bank.py geometry`) for the portal.
+  Trigonometry: all four skills and the 500-question bank are built.
 
 - **Trap labels (proposed, not built):** a Words in Context trap list (most common meaning, other real meaning,
   wrong connotation, wrong degree, reversal, borrowed from elsewhere in the passage, grammatical but imprecise);

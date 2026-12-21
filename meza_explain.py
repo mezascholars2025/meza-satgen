@@ -1113,7 +1113,11 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "so a leg is the hypotenuse ÷ √2.",
         "medium": "If the hypotenuse is h, each leg is (h√2)/2, so the perimeter is h + h√2. Match it to the perimeter "
         "given.",
+        "medium:hyp_leg": "An isosceles right triangle is a 45°-45°-90° triangle (reference sheet): the hypotenuse is a "
+        "leg × √2, so a leg is the hypotenuse ÷ √2, which is (h√2)/2.",
         "hard": "Find the hypotenuse from the perimeter (h + h√2), then a leg is (h√2)/2.",
+        "hard:hyp_perimeter": "Each leg is the hypotenuse ÷ √2, which is (h√2)/2. Add the two legs and the hypotenuse for "
+        "the perimeter.",
     },
     "special_angle_trig": {
         "all": "30°-60°-90° and 45°-45°-90° triangles are on the reference sheet: sin 30° = 1/2, sin 45° = √2/2, "
