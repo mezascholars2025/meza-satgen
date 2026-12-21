@@ -11,8 +11,9 @@ Update it in the same pull request whenever you add a rule or change how somethi
   fixes with `git fetch upstream && git merge upstream/main`.
 - Everything Meza-specific lives in the `meza_*` files, `data/meza_vocab_bank.json`, and `tests/test_meza_quality.py`.
 - Scope right now: **Reading and Writing**, and **Math: Algebra** (`meza_math.py`, Nov 25), **Advanced Math**
-  (`meza_advmath.py`, Dec 2), and **Problem-Solving and Data Analysis** (`meza_psda.py`, Dec 4-5). Geometry and
-  Trigonometry has not been started.
+  (`meza_advmath.py`, Dec 2), **Problem-Solving and Data Analysis** (`meza_psda.py`, Dec 4-5), and **Geometry and
+  Trigonometry** (`meza_geometry.py`, Dec 20; Area and volume, Lines, angles, and triangles, and Right triangles and
+  trigonometry done; Circles next).
 
 | File | What it does |
 |---|---|
@@ -470,6 +471,60 @@ independently (it reads back the drawn charts and the Markdown tables).
 - Review rounds: `runs/psda-review-1`, `pct-review-1`, `one-review-1`, `two-review-1`/`-2`, `prob-review-1`,
   `inf-review-1`, `claim-review-1` (local only; `runs/` is not tracked). Gabriel approved every skill.
 
+## Geometry and Trigonometry (Sebastian, Dec 20)
+
+Same method as the other math domains: Sebastian described each question type in chat (from Meza's own questions and
+from memory; source rule), Claude built each in code with a computed key and wrong choices from named mistakes, and
+each skill gets a review round before the next. Everything lives in `meza_geometry.py`, which registers into
+`meza_math` (`FAMILIES`, `FAMILY_LEVELS`, `DOMAIN_OF`, `GRID_IN_WEIGHT`) with versions per family like PSDA
+(`VARIANTS[family][level]`); `tests/test_meza_geometry.py` re-solves every question from its given numbers with its own
+formulas, checks the given numbers appear in the question or figure, and checks expression choices by substitution.
+
+- **"They give you two, figure out the odd one out."** Sebastian's rule for most types: a family rotates which
+  measures are given and which one is asked for (area, perimeter, length, width; radius, diameter, circumference,
+  area; radius, height, volume).
+- **Answers with π.** Multiple-choice choices print as 36π (`MathItem.style = "pi"`: the value behind a choice is the
+  coefficient). A grid-in asks "The volume of the cone is kπ cubic inches. What is the value of k?", so no one types π.
+- **Figures in code** (plain SVG, Georgia like the graphs): rectangles, triangles with a dashed height, right triangles,
+  boxes in perspective, cylinders, cones, spheres, a shape with a piece cut out, and a circle through labeled points on
+  a square-celled xy-plane (`circle_plane_fig`, so the circle looks round). Drawings that aren't to scale say "Note:
+  Figure not drawn to scale." like the SAT.
+- **1. Area and volume (19 families):** rect_measures, triangle_area, triangle_perimeter, two_rectangles (areas of
+  two rectangles and one side -> a side of the other), scale_factor (sides k or 1/k times -> perimeter, area, cube
+  surface area, or volume is n times; hard also reverses it), similar_perimeter, area_perimeter_expression,
+  circle_measures, circle_three_points (three labeled points on a circle -> circumference; hard: angle ABC is a right
+  angle, so AC is a diameter), cylinder_measures, cone_volume, sphere_volume, percent_radius_volume (a real object;
+  the second one's radius is p% more or less -> its volume), prism_measures (volume, surface area, sum of volumes, B's
+  surface area when every dimension is k times, volume from the surface area), cube_measures, dimension_expression (the
+  height is c more or less than the radius -> which equation gives the volume), removed_area, similar_area (any shape
+  but a circle), rect_percent_area.
+- **2. Lines, angles, and triangles (15 families):** similarity_condition (which extra fact proves similarity:
+  angle-angle, or side-angle-side with the sides that form the equal angle; side-side-angle is the trap),
+  intersecting_lines, parallel_angles (hard: a triangle between the parallel lines), triangle_angles (medium: which
+  could be another angle), similar_parts (hard: triangle DEF's vertices are k times ABC's, so the angles match; the
+  choices are t°, (90 − t)°, ...), congruent_angle (hard: the correspondence is out of alphabetical order),
+  right_triangle_points, parallel_triangles (a segment parallel to a side, the bowtie, and the area of the small
+  triangle), must_be_true (I/II: which would prove ℓ ∥ m, from numbered angles 1-8; III: similar triangles from
+  AD = k·AB and AE = k·AC), inner_triangle_angle, pentagon_angles (FG ∥ HI, so G + H = 180°), square_triangles,
+  dilation_angle, inner_pythagorean_area, proof_statement (equilateral; ℓ ∥ m by a supplementary-angle rule; with
+  ℓ ∥ m given, what proves t ⟂ m, where every trap is true for any parallel lines). `Fig` draws figures from named
+  points (segments, angle labels on the bisector, side labels, right-angle marks, parallel arrows) and sizes the
+  canvas to fit.
+- **3. Right triangles and trigonometry (14 families):** sine_side (a side and sin A as a fraction -> another side;
+  medium and hard add the Pythagorean theorem), trig_ratio, pythagorean_side, isosceles_right (the perimeter is
+  k + k√2, so the hypotenuse is k), special_angle_trig (30°, 45°, 60°: sin A, tan of the other angle, a leg),
+  cosine_side (hard: the side given is across from the angle, so it isn't in the cosine), nested_right_trig (DE ⟂ AC
+  inside right triangle ABC: a ratio of the small triangle's angle from the big triangle's sides),
+  equilateral_height (the height is k√3 -> a side or the perimeter), hypotenuse_expression (one leg is c less than
+  the other -> √(x² + (x − c)²), multiplied out on hard), radical_legs_hyp (legs a√k and b√k -> the hypotenuse),
+  inscribed_rectangle (diagonal = 2 × short side, a 30°-60°-90° triangle; the area s²√3 -> the circle's diameter),
+  pythagorean_square (asks for a², b², or c²), similar_tangent (drawn on easy, written out on medium and hard, the
+  matching out of order on hard), hypotenuse_form (the hypotenuse as √k, n√k, or a√m: find the letter).
+  isosceles_right also goes from the hypotenuse to a leg or the perimeter. Answers with radicals are text choices
+  (7√2, √3/3); tests check them numerically.
+- Review rounds: `runs/geo-review-1` (Area and volume), `runs/geo-review-2` (Lines, angles, and triangles),
+  `runs/geo-review-3` (Right triangles and trigonometry); local only.
+
 ## Question banks for the portal (Sebastian, Nov 29)
 
 Students practice from a fixed bank in the portal (Practice > Algebra), not from questions generated on the spot:
@@ -575,9 +630,9 @@ Audit decisions (Nov 24):
 
 - Math: the portal shows graphs from the `figure` SVG (as an image) and tables from markdown, so no extra work is needed
   there for new families that use either.
-- Math: the rest of Algebra from his deck (absolute value, function notation and composite functions), then Geometry
-  and Trigonometry, the last math domain. Someone describes question types; Claude builds them in code and tests
-  offline (no API batches).
+- Math: the rest of Algebra from his deck (absolute value, function notation and composite functions). Geometry and
+  Trigonometry: Lines, angles, and triangles; Right triangles and trigonometry; Circles; then a first 100-question bank
+  (`meza_bank.py geometry`) for the portal.
 
 - **Trap labels (proposed, not built):** a Words in Context trap list (most common meaning, other real meaning,
   wrong connotation, wrong degree, reversal, borrowed from elsewhere in the passage, grammatical but imprecise);

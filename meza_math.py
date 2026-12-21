@@ -109,7 +109,7 @@ class MathItem:
     decimals: bool = False  # show numeric choices as decimals (0.4) instead of fractions (2/5)
     figure: str = ""  # an SVG graph shown between the passage and the question
     spr_decimal: bool = False  # grid-in answer shown as a decimal (72.8) instead of a fraction (364/5)
-    style: str = ""  # numeric choices shown as percents ("percent": 35%) or prices ("money": $67.50); grid-ins stay plain
+    style: str = ""  # choices shown as percents ("percent": 35%), prices ("money": $67.50), or with π ("pi": 36π)
     cents: bool = False  # money choices: show cents on every choice (set when any choice has cents)
     variant: str = ""  # which version of the family this is (explanations can pick a key idea per version)
 
@@ -118,6 +118,8 @@ class MathItem:
         base = dec if self.decimals else num
         if self.style == "percent":
             return base(v) + "%"
+        if self.style == "pi":  # Geometry: the value is the coefficient of π (36 -> "36π", 1 -> "π")
+            return "π" if v == 1 else base(v) + "π"
         if self.style == "money":
             return f"${float(v):,.2f}" if self.cents else f"${int(v):,}"
         return base(v)
@@ -6074,7 +6076,7 @@ def main(argv: list[str]) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     run = sub.add_parser("run")
     run.add_argument("--count", type=int, default=8)
-    run.add_argument("--domain", choices=["algebra", "advanced-math", "psda", "all"], default="all")
+    run.add_argument("--domain", choices=["algebra", "advanced-math", "psda", "geometry", "all"], default="all")
     run.add_argument("--families", default=None, help="comma-separated families (default: every family in --domain)")
     run.add_argument("--seed", type=int, default=None)
     run.add_argument(
@@ -6102,6 +6104,8 @@ def main(argv: list[str]) -> int:
         families = list(meza_advmath.FAMILIES)
     elif args.domain == "psda":
         families = list(meza_psda.FAMILIES)
+    elif args.domain == "geometry":
+        families = list(meza_geometry.FAMILIES)
     else:
         families = list(FAMILIES)
     items = generate(args.count, families, seed, story)
@@ -6119,11 +6123,12 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-# Advanced Math and Problem-Solving and Data Analysis live in their own files and register their families here
+# Advanced Math, Problem-Solving and Data Analysis, and Geometry and Trigonometry live in their own files and register their families here
 # (FAMILIES, FAMILY_LEVELS, DOMAIN_OF, GRID_IN_WEIGHT). These imports stay at the very end: each module imports this one
 # and needs everything above to exist already.
 import meza_advmath  # noqa: E402
 import meza_psda  # noqa: E402
+import meza_geometry  # noqa: E402
 
 if __name__ == "__main__":
     import meza_math  # run as the real module (not __main__), so Advanced Math registers into the same FAMILIES
