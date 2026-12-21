@@ -1021,3 +1021,15 @@ def test_circle_letter_constant():
                 d2 = (x + Fraction(a, 2)) ** 2 + (y + Fraction(b, 2)) ** 2
                 f = 1 if level == "medium" else 2 if "twice" in item.stem else 3
                 assert d2 == f * f * r2, (item.passage, item.stem, item.answer)
+
+
+def test_prove_parallel_figures_do_not_mark_the_lines_parallel():
+    """A question that asks what would prove ℓ ∥ m can't show ℓ and m already marked parallel."""
+    for family in ("must_be_true", "proof_statement"):
+        for level in mm.LEVELS:
+            for seed in range(40):
+                item = make(family, level, "mcq", seed)
+                if "prove that line ℓ is parallel" in item.stem:
+                    assert item.figure and "polyline" not in item.figure and "arallel" not in item.figure
+                elif "line ℓ is parallel to line m, and" in item.stem:
+                    assert "polyline" in item.figure

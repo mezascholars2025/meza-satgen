@@ -13,9 +13,10 @@ Algebra bank from meza_math.py (every answer computed, no API calls) and spreads
     python meza_bank.py algebra                        # 100 questions -> runs/bank-algebra-<date_time>/
     python meza_bank.py algebra --count 100 --seed 2026 --out runs/algebra-bank
     python meza_bank.py psda --count 500 --seed 2026 --out runs/psda-bank     # Problem-Solving and Data Analysis
+    python meza_bank.py geometry --count 500 --seed 2026 --out runs/geometry-bank   # Geometry and Trigonometry
 
 Upload the folder's questions.json on the portal's Practice page (admins: Practice > Algebra bank > Add questions).
-The Advanced Math and Problem-Solving and Data Analysis banks also ship with the portal as built-in banks.
+The Advanced Math, Problem-Solving and Data Analysis, and Geometry and Trigonometry banks also ship with the portal as built-in banks.
 """
 
 from __future__ import annotations
@@ -46,12 +47,14 @@ ADV_SKILLS = (
     "Equivalent expressions",
 )
 PSDA_SKILLS = mm.meza_psda.SKILLS
+GEO_SKILLS = mm.meza_geometry.SKILLS
 # Each bank: its domain tag, skills in portal order, id prefix, and each skill's share of the questions. Algebra splits
 # evenly; Advanced Math gives Nonlinear functions (23 types) and Nonlinear equations (17 types) more than Equivalent
 # expressions (7 types), so every type gets about 10-14 questions in a 500-question bank (Sebastian, Dec 2).
 # Problem-Solving and Data Analysis (Gabriel, Dec 5): each skill's share follows its number of question types (12, 8, 6,
 # 7, 4, 4, 3 of 44), so every type gets about 11-12 questions; each type keeps the grid-in share from the Meza notes
 # (GRID_IN_WEIGHT; Skill 7 has none) instead of the flat 1 in 4.
+# Geometry and Trigonometry (Sebastian, Dec 21) works the same way: 19, 15, 14, and 20 of 68 types.
 BANKS = {
     "algebra": {"domain": DOMAIN, "skills": SKILLS, "prefix": "alg", "shares": None},
     "advanced-math": {"domain": "Advanced Math", "skills": ADV_SKILLS, "prefix": "adv", "shares": (0.44, 0.36, 0.20)},
@@ -59,6 +62,13 @@ BANKS = {
         "domain": mm.meza_psda.DOMAIN,
         "skills": PSDA_SKILLS,
         "prefix": "psda",
+        "shares": "types",
+        "grid": "per type",
+    },
+    "geometry": {
+        "domain": mm.meza_geometry.DOMAIN,
+        "skills": GEO_SKILLS,
+        "prefix": "geo",
         "shares": "types",
         "grid": "per type",
     },
@@ -78,12 +88,14 @@ def levels_for(family: str) -> tuple[str, ...]:
 
 def bank_families(bank: str = "algebra") -> list[str]:
     """The families in a bank, in registration order: Algebra's (meza_math.py), Advanced Math's (meza_advmath.py), or
-    Problem-Solving and Data Analysis's (meza_psda.py). No bank mixes in another's families."""
+    Problem-Solving and Data Analysis's (meza_psda.py), or Geometry and Trigonometry's (meza_geometry.py). No bank mixes in another's families."""
     domain = BANKS[bank]["domain"]
     if domain == DOMAIN:
         return list(mm.ALGEBRA_FAMILIES)
     if bank == "psda":
         return [f for f in mm.FAMILIES if f in mm.meza_psda.FAMILIES]
+    if bank == "geometry":
+        return [f for f in mm.FAMILIES if f in mm.meza_geometry.FAMILIES]
     return [f for f in mm.FAMILIES if f in mm.meza_advmath.FAMILIES]
 
 
@@ -181,6 +193,13 @@ def fingerprint(record: dict) -> tuple:
     return (record["passage"], record["stem"], record["figure"], json.dumps(record["choices"], sort_keys=True))
 
 
+def asks(record: dict) -> tuple:
+    """What a question asks, without its choices: two Geometry questions with the same numbers and different wrong
+    answers are still the same question. Two types put the question in the choices, so the right answer counts too."""
+    in_choices = record["family"] in ("tangent_axis", "proof_statement")
+    return (*fingerprint(record)[:3], record["choices"].get(record["answer"], "") if in_choices else "")
+
+
 def build(
     count: int,
     seed: int,
@@ -198,21 +217,28 @@ def build(
     used: dict[str, int] = {}
     existing = existing or []
     seen: set[tuple] = {fingerprint(r) for r in existing}
+    asked: set[tuple] = {asks(r) for r in existing} if bank == "geometry" else set()
     prefix, domain = BANKS[bank]["prefix"], BANKS[bank]["domain"]
     start = 1 + max(
         (int(r["id"].split("-")[1]) for r in existing if str(r.get("id", "")).startswith(f"{prefix}-")), default=0
     )
     records = []
     for n, (skill, fam, level, fmt) in enumerate(plan(count, rng, bank), start=start):
-        for _ in range(40):
+        for attempt in range(80):
             item = mm.FAMILIES[fam](rng, level, fmt)
+            before = dict(used)
             item.build_choices(rng, used)
             record = item.to_record()
-            if fingerprint(record) not in seen:
+            repeat = bank == "geometry" and asks(record) in asked and attempt < 40  # a few types have few versions
+            if fingerprint(record) not in seen and not repeat:
                 break
+            if bank == "geometry":  # a draft that isn't kept doesn't count toward the key letters
+                used.clear()
+                used.update(before)
         else:
-            raise SystemExit(f"Couldn't make a new {fam} ({level}) question after 40 tries.")
+            raise SystemExit(f"Couldn't make a new {fam} ({level}) question after 80 tries.")
         seen.add(fingerprint(record))
+        asked.add(asks(record))
         if story and item.story:
             story.tell(item)
             record = item.to_record()

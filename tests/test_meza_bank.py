@@ -86,3 +86,37 @@ def test_psda_bank_file_matches_the_builder():
 
     saved = json.loads((Path(__file__).resolve().parent.parent / "banks" / "psda.json").read_text(encoding="utf-8"))
     assert mb.build(500, seed=2026, bank="psda") == saved
+
+
+def test_geometry_bank():
+    """Geometry and Trigonometry (Sebastian, Dec 21): 68 types over 4 skills, sized by their number of types, and almost
+    no question asked twice (a few proof questions only have a handful of versions)."""
+    import meza_geometry as G
+
+    recs = mb.build(500, seed=5, bank="geometry")
+    skills = Counter(mb.tag(r, "Skill") for r in recs)
+    assert [skills[s] for s in mb.GEO_SKILLS] == [140, 110, 103, 147]
+    fams = Counter(r["family"] for r in recs)
+    assert set(fams) == set(G.FAMILIES) and set(fams.values()) == {7, 8}
+    assert len({mb.fingerprint(r) for r in recs}) == 500
+    assert len({mb.asks(r) for r in recs}) >= 497
+    assert recs[0]["id"] == "geo-001" and recs[-1]["id"] == "geo-500"
+    levels = Counter(mb.tag(r, "Difficulty").lower() for r in recs)
+    for lv, share in mb.LEVEL_SHARE.items():
+        assert abs(levels[lv] - 500 * share) <= 10, levels
+    assert 0.15 < Counter(r["format"] for r in recs)["spr"] / 500 < 0.35
+    for r in recs:
+        assert mb.tag(r, "Domain") == G.DOMAIN
+        if r["format"] == "mcq":
+            assert set(r["choices"]) == {"A", "B", "C", "D"} and r["answer"] in r["choices"]
+        else:
+            assert r["choices"] == {} and r["answer"] and len(str(r["answer"]).lstrip("-")) <= 5
+
+
+def test_geometry_bank_file_matches_the_builder():
+    """banks/geometry.json is what `meza_bank.py geometry --count 500 --seed 2026` builds."""
+    import json
+    from pathlib import Path
+
+    saved = json.loads((Path(__file__).resolve().parent.parent / "banks" / "geometry.json").read_text(encoding="utf-8"))
+    assert mb.build(500, seed=2026, bank="geometry") == saved

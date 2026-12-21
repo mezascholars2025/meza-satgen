@@ -521,7 +521,7 @@ def _rect(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | Non
     # rel_A_P: the length is c more than the width; the area is given; the perimeter is asked for
     c = L - W
     stem = (
-        f"The length of a rectangle is {c} {u} longer than its width. The area of the rectangle is {A} square {u}. "
+        f"The length of a rectangle is {c} {SINGULAR[u] if c == 1 else u} longer than its width. The area of the rectangle is {A} square {u}. "
         + ask(fmt, "perimeter of the rectangle", u)
     )
     steps = [
@@ -1965,8 +1965,9 @@ def _removed(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | 
         return item(fam, level, fmt, kind, stem, ans, steps, wrong, truth, figure=fig)
     # corners: a square of side s is cut from each corner
     s_ = rng.randint(1, min(W, H) // 3)
+    kind_word = "rectangular" if shape == "rectangle" else shape
     stem = (
-        f"A {shape} piece of cardboard is {W} {u} by {H} {u}. A square that is {s_} {u} on each side is cut from each "
+        f"A {kind_word} piece of cardboard is {W} {u} by {H} {u}. A square that is {s_} {SINGULAR[u] if s_ == 1 else u} on each side is cut from each "
         f"of its four corners. " + ask(fmt, "area of the cardboard that is left", f"square {u}")
     )
     ans = big - 4 * s_ * s_
@@ -2207,6 +2208,9 @@ class Fig:
         mx, my = ua[0] / na + ub[0] / nb, ua[1] / na + ub[1] / nb
         nm = math.hypot(mx, my) or 1
         r = r + max(0, len(text) - 3) * 3.2  # longer labels ("(2x + 20)°") sit further out
+        # in a narrow angle, move the label out until it fits between the two sides
+        turn = math.acos(max(-1.0, min(1.0, (ua[0] * ub[0] + ua[1] * ub[1]) / (na * nb))))
+        r = max(r, min((len(text) * size * 0.26 + 5) / math.sin(turn / 2), 0.62 * min(na, nb)))
         lx, ly = vx + mx / nm * r, vy + my / nm * r + 5
         self.body.append(_t(lx, ly, text, size=size))
         self._see(lx, ly, 18)
@@ -2310,9 +2314,10 @@ def lines_fig(dirs: list[float], labels: dict[int, str], center="O") -> str:
 POS = ["UR", "UL", "LL", "LR"]  # the four angles at a crossing: upper right, upper left, lower left, lower right
 
 
-def parallel_fig(theta: float, labels: dict[tuple[str, str], str], names=("ℓ", "m", "t"), numbers=False) -> str:
+def parallel_fig(theta: float, labels: dict[tuple[str, str], str], names=("ℓ", "m", "t"), marked=True) -> str:
     """Two parallel lines (ℓ above m) cut by transversal t at angle theta. labels maps (line, position) to text,
-    line 'top' or 'bot', position one of POS."""
+    line 'top' or 'bot', position one of POS. marked=False leaves out the parallel arrows, for questions that ask what
+    would prove the lines parallel."""
     f = Fig()
     gap = 130
     tx, ty = 0.0, 0.0
@@ -2327,19 +2332,20 @@ def parallel_fig(theta: float, labels: dict[tuple[str, str], str], names=("ℓ",
     f.seg("tl", "tr").seg("bl", "br").seg("t1", "t2")
     f.pts["ta"], f.pts["tb"] = (f.pts["tl"][0] + 30, ty), (f.pts["tl"][0] + 70, ty)
     f.pts["ba"], f.pts["bb"] = (f.pts["bl"][0] + 30, by), (f.pts["bl"][0] + 70, by)
-    f.arrows("ta", "tb").arrows("ba", "bb")
+    if marked:
+        f.arrows("ta", "tb").arrows("ba", "bb")
     f.text(f.pts["tr"][0] + 12, ty + 5, names[0], italic=True, anchor="start")
     f.text(f.pts["br"][0] + 12, by + 5, names[1], italic=True, anchor="start")
     f.text(f.pts["t1"][0] + 6, f.pts["t1"][1] - 6, names[2], italic=True, anchor="start")
     for (line, pos), text in labels.items():
         v = "T" if line == "top" else "B"
         vx, vy = f.pts[v]
-        right, up = (vx + 50, vy), _dir(vx, vy, theta, 50)
-        left, down = (vx - 50, vy), _dir(vx, vy, theta + 180, 50)
+        right, up = (vx + 100, vy), _dir(vx, vy, theta, 100)
+        left, down = (vx - 100, vy), _dir(vx, vy, theta + 180, 100)
         f.pts["_r"], f.pts["_u"], f.pts["_l"], f.pts["_d"] = right, up, left, down
         a, b = {"UR": ("_r", "_u"), "UL": ("_u", "_l"), "LL": ("_l", "_d"), "LR": ("_d", "_r")}[pos]
         f.angle(v, a, b, text, r=26)
-    return f.svg("Two parallel lines cut by a transversal")
+    return f.svg("Two parallel lines cut by a transversal" if marked else "Lines ℓ and m cut by line t")
 
 
 def pos_measure(pos: str, a: int) -> int:
@@ -3225,7 +3231,7 @@ def _must(rng: random.Random, level: str, kind: str) -> MathItem | None:
         wrong = [(r, f"{'I' if r.startswith('I ') or r.startswith('I and') else 'II'} does not match the reasons above"
                   if r != "Neither I nor II" else "at least one statement proves it") for r in ROMAN2 if r != key]
         wrong = [(r, _roman_why(r, truth, "doesn't prove that ℓ ∥ m", "also proves it")) for r in ROMAN2 if r != key]
-        fig = parallel_fig(rng.randint(55, 125), {k: str(v) for k, v in NUMBER.items()})
+        fig = parallel_fig(rng.randint(55, 125), {k: str(v) for k, v in NUMBER.items()}, marked=False)
         return ltext(fam, level, kind, stem, key, steps, wrong, {"kind": kind, "truth": truth}, fig, fixed=ROMAN2)
     # ratios
     target = rng.choice([(True, False, False), (False, True, False), (True, True, False), (True, True, True)])
@@ -3718,7 +3724,7 @@ def _proof(rng: random.Random, level: str, kind: str) -> MathItem | None:
             ]
             steps = ["If two angles are 60°, the third is 180 − 60 − 60 = 60°.", "Equal angles face equal sides, so all three sides are equal."]
         return ltext(fam, level, kind, stem, key, steps, wrong, {"kind": kind})
-    fig = parallel_fig(rng.randint(55, 125), {k: str(v) for k, v in NUMBER.items()})
+    fig = parallel_fig(rng.randint(55, 125), {k: str(v) for k, v in NUMBER.items()}, marked=kind != "parallel")
     if kind == "parallel":
         (p, q), name = rng.choice(SUPP_OK)
         key = f"Angle {p} and angle {q} add to 180°."
