@@ -1965,8 +1965,9 @@ def _removed(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | 
         return item(fam, level, fmt, kind, stem, ans, steps, wrong, truth, figure=fig)
     # corners: a square of side s is cut from each corner
     s_ = rng.randint(1, min(W, H) // 3)
+    kind_word = "rectangular" if shape == "rectangle" else shape
     stem = (
-        f"A {"rectangular" if shape == "rectangle" else shape} piece of cardboard is {W} {u} by {H} {u}. A square that is {s_} {SINGULAR[u] if s_ == 1 else u} on each side is cut from each "
+        f"A {kind_word} piece of cardboard is {W} {u} by {H} {u}. A square that is {s_} {SINGULAR[u] if s_ == 1 else u} on each side is cut from each "
         f"of its four corners. " + ask(fmt, "area of the cardboard that is left", f"square {u}")
     )
     ans = big - 4 * s_ * s_
