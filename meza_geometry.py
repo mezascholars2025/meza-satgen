@@ -4680,7 +4680,7 @@ def ctext(fam, level, variant, stem, key, steps, wrong, truth, figure="", passag
     return it
 
 
-def signed_item(fam, level, fmt, variant, stem, answer, steps, mistakes, truth) -> MathItem | None:
+def signed_item(fam, level, fmt, variant, stem, answer, steps, mistakes, truth, passage="") -> MathItem | None:
     """A whole-number question whose answer (and wrong answers) can be negative."""
     if answer == 0 or (fmt == "spr" and abs(answer) > 9999):
         return None
@@ -4692,7 +4692,8 @@ def signed_item(fam, level, fmt, variant, stem, answer, steps, mistakes, truth) 
     if len(kept) < 3:
         return None
     return MathItem(
-        fam, CIRC, level, fmt, stem, Fraction(answer), steps, kept, truth=truth, variant=variant, positive_only=False
+        fam, CIRC, level, fmt, stem, Fraction(answer), steps, kept, truth=truth, variant=variant, positive_only=False,
+        passage=passage,
     )
 
 
@@ -5295,6 +5296,694 @@ VARIANTS["radius_from_equation"] = {
 }
 
 
+# ============================================================================= Circles, batch 2 (Sebastian, Dec 21)
+
+
+def expanded_eq(h, k, r2) -> str:
+    """x² + y² + ax + by = e, the circle's equation multiplied out."""
+    return f"x² + y²{signed_term(-2 * h, 'x')}{signed_term(-2 * k, 'y')} = {num(r2 - h * h - k * k)}"
+
+
+def pi_frac(v) -> str:
+    """A multiple of π as printed: 3/4 -> '3π/4', 1/9 -> 'π/9', 2 -> '2π'."""
+    v = Fraction(v)
+    top = PI if abs(v.numerator) == 1 else f"{abs(v.numerator)}{PI}"
+    return (MINUS if v < 0 else "") + (top if v.denominator == 1 else f"{top}/{v.denominator}")
+
+
+def rads(d) -> str:
+    """Degrees -> radians as printed: 135 -> '3π/4'."""
+    return pi_frac(Fraction(d, 180))
+
+
+WAYS = {"up": (0, 1), "down": (0, -1), "right": (1, 0), "left": (-1, 0)}
+
+
+def shift_note(way: str, n: int) -> str:
+    """Why the sign inside the parentheses looks backward."""
+    var, axis = ("y", "k") if way in ("up", "down") else ("x", "h")
+    change = "adds" if way in ("up", "right") else "subtracts"
+    prep = "to" if change == "adds" else "from"
+    return f"Shifting {way} {n} {change} {n} {prep} the center's {var}-coordinate, and the equation has {var} {MINUS} {axis}, so the sign inside is the opposite."
+
+
+def _shift_words(moves) -> str:
+    return " and ".join(f"{way} {n} {'unit' if n == 1 else 'units'}" for way, n in moves)
+
+
+# ----------------------------------------------------------------------------- C10. shift a circle
+
+
+def shift_circle(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, _ = pick(rng, "shift_circle", level, "mcq")
+    return retry(_shift_circle, rng, level, kind)
+
+
+def _shift_circle(rng: random.Random, level: str, kind: str) -> MathItem | None:
+    """Sebastian: 'an equation of a circle, and the circle gets shifted up, down, left, or right. The trick: shifting up,
+    you think of adding to the y, but you're actually subtracting because it's y minus k.' Easy: one direction. Medium:
+    two directions. Hard: two directions, and the equation is multiplied out."""
+    fam = "shift_circle"
+    h, k, r2 = coord(rng), coord(rng), rng.randint(2, 12) ** 2
+    moves = [(rng.choice(["up", "down"]), rng.randint(1, 9)), (rng.choice(["left", "right"]), rng.randint(1, 9))]
+    rng.shuffle(moves)
+    if kind == "one":
+        moves = moves[:1]
+    dx = sum(WAYS[w][0] * n for w, n in moves)
+    dy = sum(WAYS[w][1] * n for w, n in moves)
+    passage = expanded_eq(h, k, r2) if kind == "expanded" else circle_eq(h, k, r2)
+    stem = (f"The given equation represents circle A in the xy-plane. Circle B is obtained by shifting circle A {_shift_words(moves)}. "
+            "Which equation represents circle B?")
+    H, K = h + dx, k + dy
+    key = circle_eq(H, K, r2)
+    steps = [f"Complete the squares: {circle_eq(h, k, r2)}."] if kind == "expanded" else []
+    steps += [f"The center of circle A is {pair(h, k)}.", f"After the shift, the center is {pair(H, K)}. The radius doesn't change."]
+    steps.append(shift_note(*moves[0]))
+    if kind == "one":
+        way, n = moves[0]
+        sign = "+" if dx + dy > 0 else MINUS
+        wrong = [(circle_eq(h - dx, k - dy, r2), f"this puts {sign} {n} inside the parentheses, which moves the circle the opposite way"),
+                 (circle_eq(h + dy, k + dx, r2), f"this shifts in the {'x' if dy else 'y'}-direction instead"),
+                 (circle_eq(h - dy, k - dx, r2), f"this changes the {'x' if dy else 'y'}-part, but shifting {way} changes the {'y' if dy else 'x'}-part"),
+                 (circle_eq(h, k, r2 + n), f"this adds {n} to r², which changes the size and not the position")]
+    else:
+        wrong = [(circle_eq(h - dx, k - dy, r2), "this moves both directions the opposite way"),
+                 (circle_eq(H, k - dy, r2), "the x-part is right, but the y-part moves the opposite way"),
+                 (circle_eq(h - dx, K, r2), "the y-part is right, but the x-part moves the opposite way"),
+                 (circle_eq(h + dy, k + dx, r2), "this mixes up the horizontal and vertical shifts")]
+    wrong = [w for w in wrong if w[0] != passage]
+    return ctext(fam, level, kind, stem, key, steps, wrong, {"kind": kind}, passage=passage)
+
+
+VARIANTS["shift_circle"] = {
+    "easy": [("one", 1, 0.0)],
+    "medium": [("two", 1, 0.0)],
+    "hard": [("expanded", 1, 0.0)],
+}
+
+
+# ----------------------------------------------------------------------------- C11. shift it and change the radius
+
+
+def shift_resize_circle(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, _ = pick(rng, "shift_resize_circle", level, "mcq")
+    return retry(_shift_resize, rng, level, kind)
+
+
+def _shift_resize(rng: random.Random, level: str, kind: str) -> MathItem | None:
+    """Sebastian: 'similar to before: a shift in the circle and the radius is changing. What equation defines the new
+    one?' Easy: one shift, the radius 2-4 times as long. Medium: two shifts, half or a third of the radius, or some
+    units longer. Hard: the same with the equation multiplied out."""
+    fam = "shift_resize_circle"
+    h, k = coord(rng), coord(rng)
+    moves = [(rng.choice(["up", "down"]), rng.randint(1, 9)), (rng.choice(["left", "right"]), rng.randint(1, 9))]
+    rng.shuffle(moves)
+    if kind == "one":
+        moves = moves[:1]
+    dx = sum(WAYS[w][0] * n for w, n in moves)
+    dy = sum(WAYS[w][1] * n for w, n in moves)
+    how = "times" if kind == "one" else rng.choice(["times", "more"])
+    if how == "times":
+        f = Fraction(rng.choice([2, 3, 4])) if kind != "two" else Fraction(1, rng.choice([2, 3]))
+        r = rng.randint(2, 7) if f > 1 else f.denominator * rng.randint(2, 5)
+        new = f * r
+        words = f"the radius of circle B is {TIMES[f]} the radius of circle A"
+        step = f"{num(f)} × {r} = {num(new)}"
+        slip = (f * r * r, f"the shift is right, but this multiplies r² by {num(f)} instead of multiplying the radius")
+    else:
+        r, m = rng.randint(2, 8), rng.randint(2, 5)
+        new = Fraction(r + m)
+        words = f"the radius of circle B is {m} units longer than the radius of circle A"
+        step = f"{r} + {m} = {num(new)}"
+        slip = (Fraction(r * r + m), f"the shift is right, but this adds {m} to r² instead of to the radius")
+    r2, new2 = r * r, new * new
+    H, K = h + dx, k + dy
+    passage = expanded_eq(h, k, r2) if kind == "expanded" else circle_eq(h, k, r2)
+    stem = (f"The given equation represents circle A in the xy-plane. The center of circle B is the center of circle A shifted "
+            f"{_shift_words(moves)}, and {words}. Which equation represents circle B?")
+    steps = [f"Complete the squares: {circle_eq(h, k, r2)}."] if kind == "expanded" else []
+    steps += [f"Circle A has center {pair(h, k)} and radius {r}.", f"The new center is {pair(H, K)}.",
+              f"The new radius is {step}, so r² = {num(new2)}: {circle_eq(H, K, new2)}."]
+    wrong = [(circle_eq(h - dx, k - dy, new2), "the radius is right, but the center moves the opposite way"),
+             (circle_eq(H, K, slip[0]), slip[1]),
+             (circle_eq(H, K, new), "this uses the new radius without squaring it"),
+             (circle_eq(h - dx, k - dy, slip[0]), "the center moves the opposite way, and r² is changed instead of the radius")]
+    return ctext(fam, level, kind, stem, circle_eq(H, K, new2), steps, wrong, {"kind": kind}, passage=passage)
+
+
+VARIANTS["shift_resize_circle"] = {
+    "easy": [("one", 1, 0.0)],
+    "medium": [("two", 1, 0.0)],
+    "hard": [("expanded", 1, 0.0)],
+}
+
+
+# ----------------------------------------------------------------------------- C12. an angle in radians
+
+
+NICE_DEG = [d for d in range(10, 180, 2) if Fraction(d, 180).denominator in (3, 4, 5, 6, 9, 10, 12, 15, 18)]
+
+
+def radian_wrong(d, extra=()) -> list[tuple[str, str]]:
+    """Wrong radian choices for an angle of d degrees; extra = (degrees, reason) pairs that come first."""
+    v = Fraction(d, 180)
+    out = [(rads(e), why) for e, why in extra]
+    return out + [(pi_frac(v / 2), "this divides by 360 instead of 180"), (pi_frac(2 * v), "this divides by 90 instead of 180"),
+                  (pi_frac(1 / v), "this flips the fraction: 180 goes on the bottom")]
+
+
+def linear_pair_fig(d: int) -> str:
+    """Line AC through O with ray OB; angle AOB is labeled."""
+    f = Fig()
+    f.pt("O", 0, 0, away=(0, -1), dot=True)
+    f.pt("A", -120, 0, away=(-119, -1)).pt("C", 120, 0, away=(119, -1))
+    f.pt("B", *_dir(0, 0, 180 - d, 115), away=(0, 0))
+    f.seg("A", "C").seg("O", "B").angle("O", "A", "B", f"{d}°", r=34 if d >= 60 else 62)
+    return f.svg("Ray OB from point O on line segment AC")
+
+
+def angle_radians(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, _ = pick(rng, "angle_radians", level, "mcq")
+    return retry(_angle_radians, rng, level, kind)
+
+
+def _angle_radians(rng: random.Random, level: str, kind: str) -> MathItem | None:
+    """Sebastian: 'a certain thing makes a certain angle, and we're trying to find the other angle, or it could be the
+    same angle, but in radians, not degrees.' Easy: the same angle. Medium: the other angle on a line, or the other
+    acute angle of a right triangle. Hard: the third angle of a triangle, with one angle in degrees and one in radians."""
+    fam = "angle_radians"
+    fig = ""
+    if kind == "same":
+        d = rng.choice(NICE_DEG)
+        stem = f"The measure of angle A is {d}°. What is the measure of angle A, in radians?"
+        steps = [f"Multiply by π/180: {d} × π/180 = {rads(d)}."]
+        wrong = radian_wrong(d, [(180 - d, f"this converts 180° {MINUS} {d}°, a different angle")] if d != 90 else [])
+    elif kind == "line":
+        g = rng.choice([x for x in NICE_DEG if 25 <= x <= 155 and x != 90])
+        d = 180 - g
+        fig = linear_pair_fig(g)
+        stem = f"In the figure shown, point O lies on line segment AC, and the measure of angle AOB is {g}°. What is the measure of angle BOC, in radians?"
+        steps = [f"Angles on a line add to 180°: 180° {MINUS} {g}° = {d}°.", f"In radians: {d} × π/180 = {rads(d)}."]
+        wrong = radian_wrong(d, [(g, "this is angle AOB in radians, not angle BOC")])
+    elif kind == "right":
+        g = rng.choice([x for x in range(10, 81, 2) if Fraction(90 - x, 180).denominator in (3, 5, 6, 9, 10, 12, 15, 18) and x != 45])
+        d = 90 - g
+        stem = f"In right triangle ABC, angle C is a right angle and the measure of angle A is {g}°. What is the measure of angle B, in radians?"
+        steps = [f"The acute angles of a right triangle add to 90°: 90° {MINUS} {g}° = {d}°.", f"In radians: {d} × π/180 = {rads(d)}."]
+        wrong = radian_wrong(d, [(g, "this is angle A in radians, not angle B"), (180 - g, "this subtracts from 180° instead of 90°")])
+    else:
+        a, b = rng.choice(range(20, 121, 5)), rng.choice([20, 30, 36, 40, 45, 60, 72, 75, 80, 90, 100])
+        d = 180 - a - b
+        if d < 15 or Fraction(d, 180).denominator > 36 or len({a, b, d}) < 3:
+            return None
+        stem = f"In triangle ABC, the measure of angle A is {a}° and the measure of angle B is {rads(b)} radians. What is the measure of angle C, in radians?"
+        steps = [f"Angle B in degrees: {rads(b)} × 180/π = {b}°.", f"Angle C = 180° {MINUS} {a}° {MINUS} {b}° = {d}°.", f"In radians: {d} × π/180 = {rads(d)}."]
+        wrong = radian_wrong(d, [(a + b, "this is the sum of angles A and B"), (180 - a, "this leaves out angle B"), (180 - b, "this leaves out angle A")])
+    wrong = [w for w in wrong if w[0] != rads(d)]
+    return ctext(fam, level, kind, stem, rads(d), steps, wrong, {"kind": kind}, figure=fig)
+
+
+VARIANTS["angle_radians"] = {
+    "easy": [("same", 1, 0.0)],
+    "medium": [("line", 1, 0.0), ("right", 1, 0.0)],
+    "hard": [("triangle", 1, 0.0)],
+}
+
+
+# ----------------------------------------------------------------------------- C13. two diameters cut a circle
+
+
+def two_diameters_fig(small: float) -> str:
+    """Diameters AC and BD crossing at the center; arc AB (at the top) is the small one."""
+    f = Fig()
+    R = 100.0
+    f.body.append(f'<circle cx="0" cy="0" r="{R}" fill="none" stroke="{INK}" stroke-width="1.8"/>')
+    f._see(-R, -R)
+    f._see(R, R)
+    for name, a in (("A", 90 + small / 2), ("B", 90 - small / 2), ("C", 270 + small / 2), ("D", 270 - small / 2)):
+        f.pt(name, *_dir(0, 0, a, R), away=(0, 0), dot=True)
+    f.seg("A", "C").seg("B", "D")
+    return f.svg("A circle with diameters AC and BD")
+
+
+PART_WORDS = {
+    Fraction(1, 2): "one-half", Fraction(1, 3): "one-third", Fraction(1, 4): "one-fourth", Fraction(1, 5): "one-fifth",
+    Fraction(2, 3): "two-thirds", Fraction(3, 4): "three-fourths", Fraction(2, 5): "two-fifths", Fraction(3, 5): "three-fifths",
+}
+
+
+def two_diameters_arc(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "two_diameters_arc", level, fmt)
+    return retry(_two_diameters, rng, level, fmt, kind)
+
+
+def _two_diameters(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'the circle is being cut 2 ways; a small part, shaped like a pizza slice, is half the size of the bigger
+    part. It tells us the circumference, and the 2 lines are diameters. Figure out one of the arc lengths, the smaller or
+    the bigger.' Easy: one-half, the smaller arc. Medium: one-half to one-fifth, either arc. Hard: two-thirds, two-fifths."""
+    fam = "two_diameters_arc"
+    u = rng.choice(UNITS)
+    options = {"half": [Fraction(1, 2)], "unit": [Fraction(1, n) for n in (2, 3, 4, 5)],
+               "part": [Fraction(2, 3), Fraction(3, 4), Fraction(2, 5), Fraction(3, 5)]}[kind]
+    f = rng.choice(options)
+    p, q = f.numerator, f.denominator
+    unit = rng.randint(2, 15 if kind == "half" else 9)
+    small, big = p * unit, q * unit
+    C = 2 * (small + big)
+    want_small = kind == "half" or rng.random() < 0.5
+    ans, other, name = (small, big, "AB") if want_small else (big, small, "BC")
+    stem = (f"In the circle shown, segments AC and BD are diameters. The circumference of the circle is {C} {u}, and the length of minor arc "
+            f"AB is {PART_WORDS[f]} the length of minor arc BC. " + ask(fmt, f"length of minor arc {name}", u))
+    steps = ["The diameters make two pairs of equal arcs: AB = CD and BC = DA. So AB + BC is half the circumference.",
+             f"AB + BC = {C} ÷ 2 = {C // 2}.",
+             f"AB is {p} part{'s' if p > 1 else ''} and BC is {q} parts, so {p + q} parts = {C // 2} and 1 part = {unit}.",
+             f"Arc {name} = {p if want_small else q} × {unit} = {ans} {u}."]
+    wrong = [(2 * ans, "this splits the whole circumference between the two arcs, but there are four arcs"),
+             (other, f"this is the length of arc {'BC' if want_small else 'AB'}"), (Fraction(C, 4), "this treats all four arcs as equal"),
+             (C // 2, "this is half the circumference"), (Fraction(ans, 2), "this divides by 2 one extra time"), (unit, "this is only one part")]
+    return citem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind, "f": f},
+                 figure=two_diameters_fig(float(180 * f / (1 + f))))
+
+
+VARIANTS["two_diameters_arc"] = {
+    "easy": [("half", 1, 0.35)],
+    "medium": [("unit", 1, 0.35)],
+    "hard": [("part", 1, 0.35)],
+}
+
+
+# ----------------------------------------------------------------------------- C14. a difference between two angles
+
+
+def angle_difference(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "angle_difference", level, fmt)
+    return retry(_angle_difference, rng, level, fmt, kind)
+
+
+def _angle_difference(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'the difference between the measure of one angle and another is a certain amount of radians; what is the
+    difference in degrees? And vice versa.' Easy: radians to degrees. Medium: degrees to radians. Hard: one angle is given
+    in degrees and the difference in radians -> the other angle."""
+    fam = "angle_difference"
+    d = rng.choice(NICE_DEG)
+    a, b = rng.choice([("R", "T"), ("P", "Q"), ("A", "B"), ("J", "K")])
+    if kind == "to_deg":
+        stem = (f"The measure of angle {a} is {rads(d)} radians greater than the measure of angle {b}. How much greater is the measure of "
+                f"angle {a} than the measure of angle {b}, in degrees?")
+        steps = [f"Only the difference needs converting: {rads(d)} × 180/π = {d}.", f"Angle {a} is {d}° greater."]
+        wrong = [(2 * d, "this multiplies by 360 instead of 180"), (Fraction(d, 2), "this multiplies by 90 instead of 180"),
+                 (180 - d, f"this subtracts the difference from 180°"), (180 + d, "this adds 180° to the difference"),
+                 (Fraction(32400, d), "this flips the fraction in front of π")]
+        return citem(fam, level, fmt, kind, stem, d, steps, wrong, {"kind": kind})
+    if kind == "to_rad":
+        stem = (f"The measure of angle {a} is {d}° greater than the measure of angle {b}. How much greater is the measure of angle {a} than "
+                f"the measure of angle {b}, in radians?")
+        steps = [f"Only the difference needs converting: {d} × π/180 = {rads(d)}."]
+        wrong = [w for w in radian_wrong(d, [(180 - d, "this subtracts the difference from 180° first")]) if w[0] != rads(d)]
+        return ctext(fam, level, kind, stem, rads(d), steps, wrong, {"kind": kind})
+    less = rng.random() < 0.5
+    g = rng.choice(range(10, 171, 5))
+    ans = g - d if less else g + d
+    if not 5 <= ans < 180 or ans == d:
+        return None
+    stem = (f"The measure of angle {b} is {g}°. The measure of angle {a} is {rads(d)} radians {'less' if less else 'greater'} than the measure of "
+            f"angle {b}. What is the measure of angle {a}, in degrees?")
+    op = MINUS if less else "+"
+    steps = [f"Convert the difference: {rads(d)} × 180/π = {d}°.", f"Angle {a} = {g}° {op} {d}° = {ans}°."]
+    wrong = [(g + d if less else g - d, f"this {'adds' if less else 'subtracts'} the difference instead"), (d, "this is only the difference, in degrees"),
+             (g - 2 * d if less else g + 2 * d, "this multiplies by 360 instead of 180"), (180 - ans, "this subtracts the answer from 180°"),
+             (g - Fraction(d, 2) if less else g + Fraction(d, 2), "this multiplies by 90 instead of 180")]
+    return citem(fam, level, fmt, kind, stem, ans, steps, wrong, {"kind": kind})
+
+
+VARIANTS["angle_difference"] = {
+    "easy": [("to_deg", 1, 0.4)],
+    "medium": [("to_rad", 1, 0.0)],
+    "hard": [("other", 1, 0.4)],
+}
+
+
+# ----------------------------------------------------------------------------- C15. what fraction of the circle is an arc
+
+
+def arc_fraction(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "arc_fraction", level, fmt)
+    return retry(_arc_fraction, rng, level, fmt, kind)
+
+
+def _arc_fraction(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'an arc has a certain arc length and a certain radius. What fraction of the circumference is the length of
+    the arc?' Easy: a simple fraction like 1/6. Medium: 5/24. Hard: the area of the circle is given, not the radius."""
+    fam = "arc_fraction"
+    u = rng.choice(UNITS)
+    r = rng.randint(3, 20 if kind != "area" else 12)
+    L = rng.randint(2, 2 * r - 1)
+    v = Fraction(L, 2 * r)
+    if (v.numerator == 1) != (kind == "simple") or v.denominator > 24 or v == Fraction(1, 2) or v > Fraction(5, 6):
+        return None
+    given = f"a radius of {r} {u}" if kind != "area" else f"an area of {pi_text(r * r)} square {u}"
+    stem = (f"A circle has {given}, and an arc on the circle has a length of {pi_text(L)} {u}. The length of the arc is what fraction of the "
+            "circumference of the circle?")
+    steps = [f"Area = πr² = {pi_text(r * r)}, so r = {r}."] if kind == "area" else []
+    steps += [f"Circumference = 2πr = 2π × {r} = {pi_text(2 * r)}.", f"Fraction = {pi_text(L)} ÷ {pi_text(2 * r)} = {ratio(L, 2 * r)}."]
+    wrong = [(Fraction(L, r), "this divides by the radius and forgets the 2 in 2πr"), (Fraction(L, 4 * r), "this doubles the circumference"),
+             (1 - v, "this is the fraction for the rest of the circle"), (Fraction(L, r * r), "this divides by the area, πr², instead of the circumference")]
+    wrong = [w for w in wrong if w[0] < 1]
+    it = item(fam, level, fmt, kind, stem, v, steps, wrong, {"kind": kind}, fractions=True, skill=CIRC)
+    return it
+
+
+VARIANTS["arc_fraction"] = {
+    "easy": [("simple", 1, 0.35)],
+    "medium": [("part", 1, 0.35)],
+    "hard": [("area", 1, 0.35)],
+}
+
+
+# ----------------------------------------------------------------------------- C16. inside, on, or outside
+
+
+def interior_point(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, _ = pick(rng, "interior_point", level, "mcq")
+    return retry(_interior_point, rng, level, kind)
+
+
+def _interior_point(rng: random.Random, level: str, kind: str) -> MathItem | None:
+    """Sebastian: 'give an equation of a circle. Which of the points does not lie in the interior, or which does?' A point is
+    inside when its distance squared from the center is less than r². Easy: which one is inside. Medium: which one is not
+    (it can be exactly on the circle, which isn't the interior). Hard: either one, with the equation multiplied out."""
+    fam = "interior_point"
+    h, k, r = coord(rng), coord(rng), rng.randint(3, 8)
+    r2 = r * r
+    want_in = kind == "inside" or (kind == "expanded" and rng.random() < 0.5)
+    groups: dict[str, list] = {"in": [], "on": [], "out": []}
+    for p in range(-r - 3, r + 4):
+        for q in range(-r - 3, r + 4):
+            d2 = p * p + q * q
+            where = "on" if d2 == r2 else "in" if 0.35 * r2 <= d2 < r2 else "out" if r2 < d2 <= 1.9 * r2 else None
+            if where:
+                groups[where].append((p, q))
+
+    def tell(p, q) -> str:
+        d2 = p * p + q * q
+        rel = "less than" if d2 < r2 else "greater than" if d2 > r2 else "equal to"
+        spot = "inside the circle" if d2 < r2 else "outside the circle" if d2 > r2 else "on the circle, not in its interior"
+        return f"its distance squared from the center is {p * p} + {q * q} = {d2}, {rel} r² = {r2}, so it is {spot}"
+
+    if want_in:
+        good = rng.choice(groups["in"])
+        bad = [rng.choice(groups["on"])] + rng.sample(groups["out"], 2)
+        ask_txt = "lies in the interior of the circle"
+    else:
+        good = rng.choice(groups[rng.choice(["on", "out"])])
+        bad = rng.sample(groups["in"], 3)
+        ask_txt = "does NOT lie in the interior of the circle"
+    at = lambda pq: pair(h + pq[0], k + pq[1])  # noqa: E731
+    passage = expanded_eq(h, k, r2) if kind == "expanded" else circle_eq(h, k, r2)
+    steps = [f"Complete the squares: {circle_eq(h, k, r2)}."] if kind == "expanded" else []
+    steps += [f"The center is {pair(h, k)} and r² = {r2}. A point is in the interior when its distance squared from the center is less than {r2}.",
+              f"For {at(good)}, {tell(*good)}."]
+    return ctext(fam, level, kind, f"The given equation represents a circle in the xy-plane. Which of the following points {ask_txt}?",
+                 at(good), steps, [(at(b), tell(*b)) for b in bad], {"kind": kind}, passage=passage)
+
+
+VARIANTS["interior_point"] = {
+    "easy": [("inside", 1, 0.0)],
+    "medium": [("not_inside", 1, 0.0)],
+    "hard": [("expanded", 1, 0.0)],
+}
+
+
+# ----------------------------------------------------------------------------- C17-C18. sine, cosine, tangent in radians
+
+_SIN = {0: "0", 30: "1/2", 45: "√2/2", 60: "√3/2", 90: "1"}
+_TAN = {0: "0", 30: "√3/3", 45: "1", 60: "√3"}
+FN_WORD = {"sin": "sine", "cos": "cosine", "tan": "tangent"}
+
+
+def ref_angle(d: int) -> int:
+    d %= 360
+    return min(d % 180, 180 - d % 180)
+
+
+def trig_text(fn: str, d: int) -> str | None:
+    """The exact value as printed ('−√3/2'), or None where the tangent is undefined."""
+    d %= 360
+    ref = ref_angle(d)
+    if fn == "tan" and ref == 90:
+        return None
+    size = _SIN[ref] if fn == "sin" else _SIN[90 - ref] if fn == "cos" else _TAN[ref]
+    neg = {"sin": d > 180, "cos": 90 < d < 270, "tan": 90 < d < 180 or 270 < d < 360}[fn]
+    return (MINUS if neg and size != "0" else "") + size
+
+
+def quadrant(d: int) -> int:
+    return d % 360 // 90 + 1
+
+
+def trig_wrong(fn: str, d: int, extra=()) -> list[tuple[str, str]]:
+    """Wrong values for fn at d degrees: the wrong sign, another function, another special angle."""
+    key = trig_text(fn, d)
+    out = list(extra)
+    if key != "0":
+        flipped = key[1:] if key.startswith(MINUS) else MINUS + key
+        where = f"in quadrant {quadrant(d)}" if d % 90 else "here"
+        out.append((flipped, f"this has the wrong sign: the {FN_WORD[fn]} is {'negative' if key.startswith(MINUS) else 'positive'} {where}"))
+    for other in ("sin", "cos", "tan"):
+        v = trig_text(other, d)
+        if other != fn and v is not None:
+            out.append((v, f"this is the {FN_WORD[other]} of the angle"))
+    for ref in (30, 60, 45):
+        v = trig_text(fn, ref)
+        out.append((v, f"this is the {FN_WORD[fn]} of {rads(ref)}"))
+    seen, kept = {key}, []
+    for v, why in out:
+        if v not in seen:
+            seen.add(v)
+            kept.append((v, why))
+    return kept[:4]
+
+
+def trig_steps(fn: str, name: str, d: int) -> list[str]:
+    """From the radian measure to the value: degrees, a turn if needed, reference angle, sign."""
+    key = trig_text(fn, d)
+    steps = [f"In degrees: {rads(d)} × 180/π = {num(d)}°."]
+    e = d % 360
+    if e != d:
+        turns = abs(d - e) // 360
+        steps.append(f"{'Subtract' if d > e else 'Add'} {turns * 360}° ({turns} full turn{'s' if turns > 1 else ''}): the angle ends in the same place as {e}°.")
+    ref = ref_angle(e)
+    if e % 90 == 0:
+        x, y = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[e]
+        steps.append(f"On the unit circle, {e}° is the point {pair(x, y)}; cosine is x, sine is y, and tangent is y/x. So {fn} {name} = {key}.")
+    elif e < 90:
+        steps.append(f"{fn} {e}° = {key}, a special angle.")
+    else:
+        sign = "negative" if key.startswith(MINUS) else "positive"
+        steps.append(f"{e}° is in quadrant {quadrant(e)}, with a reference angle of {ref}°. The {FN_WORD[fn]} is {sign} there, so {fn} {name} = {key}.")
+    return steps
+
+
+def trig_of_radians(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, _ = pick(rng, "trig_of_radians", level, "mcq")
+    return retry(_trig_radians, rng, level, kind)
+
+
+OBLIQUE = [120, 135, 150, 210, 225, 240, 300, 315, 330]
+
+
+def _trig_radians(rng: random.Random, level: str, kind: str) -> MathItem | None:
+    """Sebastian: 'straight up, what is the value of sine, cosine, tangent of a certain radians?' Easy: π/6, π/4, π/3.
+    Medium: the other quadrants, and π/2, π, 3π/2. Hard: more than a full turn, or a negative angle."""
+    fam = "trig_of_radians"
+    fn = rng.choice(["sin", "cos", "tan"])
+    if kind == "first":
+        d = rng.choice([30, 45, 60])
+    elif kind == "around":
+        d = rng.choice(OBLIQUE * 2 + [90, 180, 270])
+    else:
+        d = rng.choice([30, 45, 60, *OBLIQUE]) + rng.choice([360, 360, 720, -360])
+    key = trig_text(fn, d)
+    if key is None:
+        return None
+    name = f"({rads(d)})"
+    wrong = trig_wrong(fn, d)
+    return ctext(fam, level, kind, f"What is the value of {fn} {name}?", key, trig_steps(fn, name, d), wrong, {"kind": kind})
+
+
+VARIANTS["trig_of_radians"] = {
+    "easy": [("first", 1, 0.0)],
+    "medium": [("around", 1, 0.0)],
+    "hard": [("turns", 1, 0.0)],
+}
+
+
+def angle_multiple_trig(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, _ = pick(rng, "angle_multiple_trig", level, "mcq")
+    return retry(_angle_multiple, rng, level, kind)
+
+
+def _angle_multiple(rng: random.Random, level: str, kind: str) -> MathItem | None:
+    """Sebastian: 'one angle has a certain amount of radians. The other angle is however many times bigger or smaller. Find
+    its cosine, sine, or tangent: multiply it together and then plug it in.' Easy: 2-6 times, landing on π/6, π/4, or
+    π/3. Medium: landing in the other quadrants. Hard: a fraction of the angle, or past a full turn."""
+    fam = "angle_multiple_trig"
+    fn = rng.choice(["sin", "cos", "tan"])
+    a, b = rng.choice([("A", "B"), ("P", "Q"), ("R", "S")])
+    if kind == "first":
+        d, m = rng.choice([30, 45, 60]), Fraction(rng.randint(2, 6))
+    elif kind == "around":
+        d, m = rng.choice(OBLIQUE), Fraction(rng.randint(2, 7))
+    elif rng.random() < 0.5:
+        d, m = rng.choice([30, 45, 60, *OBLIQUE]), Fraction(1, rng.randint(2, 4))
+    else:
+        d, m = rng.choice([30, 45, 60, *OBLIQUE]) + 360, Fraction(rng.randint(3, 9))
+    given = d / m  # degrees of the first angle
+    v = given / 180
+    if v.denominator > 36 or (m > 1 and v.denominator == 1):
+        return None
+    words = TIMES.get(m, f"{num(m)} times")
+    key = trig_text(fn, d)
+    stem = (f"The measure of angle {a} is {pi_frac(v)} radians. The measure of angle {b} is {words} the measure of angle {a}. What is the value of "
+            f"{fn} {b}?")
+    steps = [f"Angle {b} = {num(m)} × {pi_frac(v)} = {rads(d)} radians."] + trig_steps(fn, b, d)
+    extra = []
+    if given.denominator == 1 and (int(given) % 30 == 0 or int(given) % 45 == 0) and trig_text(fn, int(given)) is not None:
+        extra.append((trig_text(fn, int(given)), f"this is {fn} {a}; the angle was never multiplied"))
+    return ctext(fam, level, kind, stem, key, steps, trig_wrong(fn, d, extra), {"kind": kind})
+
+
+VARIANTS["angle_multiple_trig"] = {
+    "easy": [("first", 1, 0.0)],
+    "medium": [("around", 1, 0.0)],
+    "hard": [("far", 1, 0.0)],
+}
+
+
+# ----------------------------------------------------------------------------- C19. π over a letter
+
+
+def radian_letter(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "radian_letter", level, fmt)
+    return retry(_radian_letter, rng, level, fmt, kind)
+
+
+def _radian_letter(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'they give us the measure of an angle, and if the measure is π over a letter in radians, where that letter
+    is a constant, what is the value of that letter?' Easy: that. Medium: 3π over the letter. Hard: the angle comes from
+    another one first (a line or a right triangle)."""
+    fam = "radian_letter"
+    c = rng.choice("kntw")
+    if kind == "pi":
+        d = rng.choice([4, 5, 6, 9, 10, 12, 15, 18, 20, 30, 36, 45, 60])
+        k = 180 // d
+        stem = f"The measure of angle A is {d}°. If the measure of angle A is π/{c} radians, where {c} is a constant, what is the value of {c}?"
+        steps = [f"In radians: {d} × π/180 = {d}π/180.", f"Divide the top and bottom by {d}: {rads(d)}, so {c} = {k}."]
+        wrong = [(2 * k, "this uses 360 instead of 180"), (Fraction(k, 2), "this uses 90 instead of 180"), (d, "this is the angle in degrees"),
+                 (180 - d, "this subtracts from 180 instead of dividing"), (3 * k, "this triples the correct value")][:4]
+        return citem(fam, level, fmt, kind, stem, k, steps, wrong, {"kind": kind})
+    if kind == "multiple":
+        v = Fraction(rng.choice([2, 3, 4, 5, 7]), rng.choice([5, 6, 7, 8, 9, 10, 12, 15, 18, 20]))
+        d = v * 180
+        n, k = v.numerator, v.denominator
+        if n == 1 or d.denominator != 1 or d >= 180:
+            return None
+        d = int(d)
+        stem = f"The measure of angle A is {d}°. If the measure of angle A is {n}π/{c} radians, where {c} is a constant, what is the value of {c}?"
+        g = math.gcd(d, 180)
+        steps = [f"In radians: {d} × π/180 = {d}π/180.", f"Divide the top and bottom by {g}: {n}π/{k}, so {c} = {k}."]
+        wrong = [(2 * k, "this uses 360 instead of 180"), (Fraction(k, 2), "this uses 90 instead of 180"), (Fraction(180, d), f"this leaves out the {n}"),
+                 (n * k, f"this multiplies by {n} an extra time"), (d, "this is the angle in degrees"), (Fraction(d, n), f"this divides the degrees by {n}")]
+        return citem(fam, level, fmt, kind, stem, k, steps, wrong, {"kind": kind})
+    d = rng.choice([10, 12, 15, 18, 20, 30, 36, 60])
+    k = 180 // d
+    if rng.random() < 0.5:
+        whole, g = 180, 180 - d
+        lead = f"Angles A and B form a straight line, and the measure of angle A is {g}°."
+        why = f"Angles that form a straight line add to 180°: angle B = 180° {MINUS} {g}° = {d}°."
+    else:
+        whole, g = 90, 90 - d
+        lead = f"In right triangle ABC, angle C is a right angle and the measure of angle A is {g}°."
+        why = f"The acute angles of a right triangle add to 90°: angle B = 90° {MINUS} {g}° = {d}°."
+    stem = f"{lead} If the measure of angle B is π/{c} radians, where {c} is a constant, what is the value of {c}?"
+    steps = [why, f"In radians: {d} × π/180 = {rads(d)}, so {c} = {k}."]
+    wrong = [(d, "this is angle B in degrees"), (2 * k, "this uses 360 instead of 180"), (Fraction(k, 2), "this uses 90 instead of 180"),
+             (g, "this is angle A in degrees"), (Fraction(180, g), "this converts angle A instead of angle B")]
+    return citem(fam, level, fmt, kind, stem, k, steps, wrong, {"kind": kind, "whole": whole})
+
+
+VARIANTS["radian_letter"] = {
+    "easy": [("pi", 1, 0.5)],
+    "medium": [("multiple", 1, 0.5)],
+    "hard": [("other", 1, 0.5)],
+}
+
+
+# ----------------------------------------------------------------------------- C20. the letter in the last term
+
+
+def circle_letter_constant(rng: random.Random, level: str, fmt: str) -> MathItem:
+    kind, fmt = pick(rng, "circle_letter_constant", level, fmt)
+    return retry(_circle_letter, rng, level, fmt, kind)
+
+
+def _circle_letter(rng: random.Random, level: str, fmt: str, kind: str) -> MathItem | None:
+    """Sebastian: 'an equation with an x squared term, a y squared term, an x term, a y term, and a last term with a
+    coefficient and a letter. Another circle has a certain point on it and the same center, but twice (or whatever) the
+    diameter of the first. What is the value of the letter?' Easy: the radius is given. Medium: a point on the circle is
+    given. Hard (his): the second circle."""
+    fam = "circle_letter_constant"
+    h, k = coord(rng, 1, 8), coord(rng, 1, 8)
+    m = rng.randint(2, 6)
+    c = rng.choice("cdkn")
+    S = h * h + k * k
+    passage = f"x² + y²{signed_term(-2 * h, 'x')}{signed_term(-2 * k, 'y')} + {m}{c} = 0"
+    center = f"Half of {num(-2 * h)} and {num(-2 * k)} with the signs flipped gives the center: {pair(h, k)}."
+    f = 1
+    if kind == "radius":
+        r2 = rng.randint(2, 11) ** 2
+        r = math.isqrt(r2)
+        stem = f"The given equation represents a circle in the xy-plane, where {c} is a constant. If the radius of the circle is {r}, what is the value of {c}?"
+        steps = [center, f"r² = {r}² = {r2}."]
+        slips = [(S - r, "this subtracts r instead of r²")]
+    else:
+        f = rng.choice([2, 3]) if kind == "second" else 1
+        p, q = f * coord(rng, 1, 5), f * coord(rng, 1, 5)
+        big2 = p * p + q * q
+        r2 = big2 // (f * f)
+        pt = pair(h + p, k + q)
+        dist = f"({num(h + p)} {MINUS} {pn(h)})² + ({num(k + q)} {MINUS} {pn(k)})² = {p * p} + {q * q} = {big2}"
+        if kind == "point":
+            stem = f"The given equation represents a circle in the xy-plane, where {c} is a constant. If the point {pt} lies on the circle, what is the value of {c}?"
+            steps = [center, f"r² = {dist}."]
+            slips = [(S - (abs(p) + abs(q)) ** 2, "this adds the two distances before squaring")]
+        else:
+            stem = (f"The given equation represents circle A in the xy-plane, where {c} is a constant. Circle B has the same center as circle A, and "
+                    f"the diameter of circle B is {TIMES[Fraction(f)]} the diameter of circle A. If the point {pt} lies on circle B, what is the value of {c}?")
+            steps = [center, f"For circle B, r² = {dist}.",
+                     f"Circle B's diameter is {f} times as long, so its radius is too, and its r² is {f}² = {f * f} times as big. For circle A, r² = {big2} ÷ {f * f} = {r2}."]
+            slips = [(S - big2, "this uses circle B's r² for circle A"), (S - Fraction(big2, f), f"this divides r² by {f} instead of {f}²"),
+                     (S - big2 * f * f, "this makes circle A the bigger circle")]
+    total = S - r2
+    ans = Fraction(total, m)
+    if ans.denominator != 1 or ans == 0:
+        return None
+    steps.append(f"The last term equals h² + k² {MINUS} r² = {h * h} + {k * k} {MINUS} {r2} = {num(total)}.")
+    steps.append(f"{m}{c} = {num(total)}, so {c} = {num(ans)}.")
+    wrong = [(v / m if isinstance(v, Fraction) else Fraction(v, m), why) for v, why in slips]
+    wrong += [(Fraction(total), f"this is the whole last term, {m}{c}; divide by {m}"), (-ans, "this has the wrong sign"),
+              (Fraction(S, m), "this leaves out r²"), (Fraction(S + r2, m), "this adds r² instead of subtracting it"),
+              (Fraction(-r2, m), "this leaves out h² + k²")]
+    return signed_item(fam, level, fmt, kind, stem, int(ans), steps, [w for w in wrong if w[0].denominator == 1], {"kind": kind}, passage=passage)
+
+
+VARIANTS["circle_letter_constant"] = {
+    "easy": [("radius", 1, 0.35)],
+    "medium": [("point", 1, 0.35)],
+    "hard": [("second", 1, 0.35)],
+}
+
+
 CIRCLE_FAMILIES = {
     "same_center_circle": same_center_circle,
     "radius_diameter": radius_diameter,
@@ -5305,6 +5994,17 @@ CIRCLE_FAMILIES = {
     "general_form_constant": general_form_constant,
     "center_right_angle": center_right_angle,
     "radius_from_equation": radius_from_equation,
+    "shift_circle": shift_circle,
+    "shift_resize_circle": shift_resize_circle,
+    "angle_radians": angle_radians,
+    "two_diameters_arc": two_diameters_arc,
+    "angle_difference": angle_difference,
+    "arc_fraction": arc_fraction,
+    "interior_point": interior_point,
+    "trig_of_radians": trig_of_radians,
+    "angle_multiple_trig": angle_multiple_trig,
+    "radian_letter": radian_letter,
+    "circle_letter_constant": circle_letter_constant,
 }
 
 

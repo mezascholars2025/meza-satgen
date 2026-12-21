@@ -1208,6 +1208,57 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "hard": "Group the x-terms and the y-terms, take half of each middle number, square it, and add it to both sides. "
         "Then the right side is r².",
     },
+    "shift_circle": {
+        "all": "Move the center, then rewrite the equation. Because the equation has (x − h) and (y − k), the signs look "
+        "backward: up and right put a minus inside, and down and left put a plus. The right side doesn't change.",
+    },
+    "shift_resize_circle": {
+        "all": "Do the two changes separately. Move the center (the signs inside look backward), then change the radius and "
+        "square it for the right side.",
+    },
+    "angle_radians": {
+        "all": "180° = π radians, so multiply degrees by π/180 and simplify.",
+        "medium": "Find the angle in degrees first, then multiply by π/180.",
+        "hard": "Put both angles in degrees, subtract from 180°, then multiply by π/180.",
+    },
+    "two_diameters_arc": {
+        "all": "Two diameters cut a circle into four arcs, and opposite arcs are equal. So one small arc plus one big arc is "
+        "half the circumference.",
+    },
+    "angle_difference": {
+        "all": "A difference converts just like an angle. Radians to degrees: multiply by 180/π.",
+        "medium": "A difference converts just like an angle. Degrees to radians: multiply by π/180.",
+        "hard": "Convert the difference to degrees first, so both numbers have the same unit. Then add or subtract.",
+    },
+    "arc_fraction": {
+        "all": "Fraction of the circle = arc length ÷ circumference, and circumference = 2πr. The π cancels.",
+        "hard": "Get the radius from the area (πr²) first. Then the fraction is arc length ÷ 2πr.",
+    },
+    "interior_point": {
+        "all": "Plug the point into the left side of the equation. Less than r² means inside, equal to r² means on the circle, "
+        "and more than r² means outside. A point on the circle is not in the interior.",
+    },
+    "trig_of_radians": {
+        "all": "Change radians to degrees (multiply by 180/π), then use the special triangles on the reference sheet.",
+        "medium": "Find the reference angle, use the special triangle, then choose the sign from the quadrant: x is cosine and "
+        "y is sine on the unit circle.",
+        "hard": "Add or subtract full turns (360°, or 2π) until the angle is between 0° and 360°. Its sine, cosine, and tangent "
+        "don't change.",
+    },
+    "angle_multiple_trig": {
+        "all": "Multiply first to get the new angle, simplify the fraction, and only then take the sine, cosine, or tangent.",
+    },
+    "radian_letter": {
+        "all": "Multiply the degrees by π/180 and simplify until the top matches the form in the question. The bottom is the "
+        "letter.",
+        "hard": "Find the angle the question asks about in degrees first, then multiply by π/180 and simplify.",
+    },
+    "circle_letter_constant": {
+        "all": "In x² + y² + ax + by + (last term) = 0, the last term equals h² + k² − r². Find the center and r², then solve "
+        "for the letter.",
+        "hard": "Same center means the same h and k. Get circle B's r² from the point, then divide by the square of how many "
+        "times as long its diameter is to get circle A's r².",
+    },
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -1481,6 +1532,17 @@ TIPS: dict[str, str | dict[str, str]] = {
     "general_form_constant": "Go in order: standard form, multiply out, move r² to the left. Then read off the letter.",
     "center_right_angle": "Two radii at a right angle make a 45°-45°-90° triangle, so AB = r√2.",
     "radius_from_equation": "Graph the equation in Desmos to check the size of the circle.",
+    "shift_circle": "Check with the center, not the signs: write both centers and make sure the move matches.",
+    "shift_resize_circle": "Cross out choices by center first, then check the right side: it must be the new radius squared.",
+    "angle_radians": "Quick check: an angle under 90° is less than π/2 radians.",
+    "two_diameters_arc": "Check: two small arcs plus two big arcs must add up to the circumference.",
+    "angle_difference": "π radians is 180°, so you can swap 180° in for π and simplify.",
+    "arc_fraction": "The denominator is 2r once the π cancels, not r.",
+    "interior_point": "Graph the circle in Desmos and type in the points; zoom in on any point that looks close.",
+    "trig_of_radians": "Desmos gives a decimal in radian mode; match it with the choices.",
+    "angle_multiple_trig": "Check that your calculator is in radian mode before you take the sine, cosine, or tangent.",
+    "radian_letter": "For π over a letter, the letter is 180 ÷ the degrees.",
+    "circle_letter_constant": "Finish the problem: the last term is a number times the letter, so divide at the end.",
 }
 
 

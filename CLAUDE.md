@@ -13,7 +13,7 @@ Update it in the same pull request whenever you add a rule or change how somethi
 - Scope right now: **Reading and Writing**, and **Math: Algebra** (`meza_math.py`, Nov 25), **Advanced Math**
   (`meza_advmath.py`, Dec 2), **Problem-Solving and Data Analysis** (`meza_psda.py`, Dec 4-5), and **Geometry and
   Trigonometry** (`meza_geometry.py`, Dec 20; Area and volume, Lines, angles, and triangles, and Right triangles and
-  trigonometry done; Circles started Dec 21).
+  trigonometry done; Circles built Dec 21, all 4 skills).
 
 | File | What it does |
 |---|---|
@@ -522,7 +522,7 @@ formulas, checks the given numbers appear in the question or figure, and checks 
   matching out of order on hard), hypotenuse_form (the hypotenuse as √k, n√k, or a√m: find the letter).
   isosceles_right also goes from the hypotenuse to a leg or the perimeter. Answers with radicals are text choices
   (7√2, √3/3); tests check them numerically.
-- **4. Circles (9 families so far, Dec 21; Sebastian is sending more):** same_center_circle (circle B has circle A's
+- **4. Circles (20 families, Dec 21):** same_center_circle (circle B has circle A's
   center and n times or 1/n of its radius -> B's equation; the trap multiplies r² instead of r; hard: r = √7, or 1.5
   times), radius_diameter (medium: feet and inches; hard: both are expressions in x), arc_circumference (an arc's
   degrees and length -> the circumference; hard: the major arc's length with the minor arc's degrees, or a length with
@@ -531,10 +531,20 @@ formulas, checks the given numbers appear in the question or figure, and checks 
   (one end of a diameter -> the other; hard: the equation is multiplied out), general_form_constant (x² + y² + ax + by
   + c = 0: find a, b, or c; answers can be negative), center_right_angle (center (h, k), A is (h + p, k + q), angle APB
   is right -> AB: the Pythagorean theorem twice), radius_from_equation (medium the diameter; hard complete the
-  squares). Tests read the printed equations and points and re-solve from those alone. Two circle families from Dec 20
+  squares), shift_circle (up, down, left, right; the trap follows the direction of the words, but the sign inside is the
+  opposite; hard: multiplied out), shift_resize_circle (a shift and a new radius), angle_radians (the same angle, the
+  other angle on a line or in a right triangle, or a triangle's third angle, in radians), two_diameters_arc (two
+  diameters cut four arcs, the small one a fraction of the big one, circumference given -> one arc; the trap forgets
+  there are two of each), angle_difference (a difference in radians -> degrees, or the reverse), arc_fraction (arc length
+  and radius -> fraction of the circumference), interior_point (which point is / is NOT inside; a point on the circle
+  isn't in the interior), trig_of_radians (sin, cos, tan of a radian measure; medium: every quadrant; hard: past a full
+  turn or negative), angle_multiple_trig (angle B is n times angle A -> its sin, cos, or tan), radian_letter (30° is
+  π/k: find k; medium 3π/k), circle_letter_constant (x² + y² + ax + by + 5k = 0: find k; hard, his version: circle B
+  has the same center, a point on it, and n times the diameter). His "arc measure and length -> radius" is
+  arc_circumference (hard), and "center and a point -> equation" is circle_equation (hard). Tests read the printed equations and points and re-solve from those alone. Two circle families from Dec 20
   (circle_measures, circle_three_points) stay under Area and volume.
 - Review rounds: `runs/geo-review-1` (Area and volume), `runs/geo-review-2` (Lines, angles, and triangles),
-  `runs/geo-review-3` (Right triangles and trigonometry), `runs/geo-review-4` (Circles, first 9); local only.
+  `runs/geo-review-3` (Right triangles and trigonometry), `runs/geo-review-4` and `-5` (Circles); local only.
 
 ## Question banks for the portal (Sebastian, Nov 29)
 
@@ -642,7 +652,7 @@ Audit decisions (Nov 24):
 - Math: the portal shows graphs from the `figure` SVG (as an image) and tables from markdown, so no extra work is needed
   there for new families that use either.
 - Math: the rest of Algebra from his deck (absolute value, function notation and composite functions). Geometry and
-  Trigonometry: the rest of Circles, then a first 100-question bank
+  Trigonometry: all four skills are built; next, a first 100-question bank
   (`meza_bank.py geometry`) for the portal.
 
 - **Trap labels (proposed, not built):** a Words in Context trap list (most common meaning, other real meaning,
