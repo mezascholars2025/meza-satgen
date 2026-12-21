@@ -163,15 +163,15 @@ def solve_pct(t):
 
 
 def solve_prism(t):
-    l, w, h = t["l"], t["w"], t["h"]
+    ln, w, h = t["l"], t["w"], t["h"]
     k = t["kind"]
     if k in ("V", "SA_to_V"):
-        return F(l * w * h)
+        return F(ln * w * h)
     if k == "SA":
-        return F(2 * (l * w + l * h + w * h))
+        return F(2 * (ln * w + ln * h + w * h))
     if k == "sum_V":
-        return F(l * w * h + t["l2"] * t["w2"] * t["h2"])
-    return F(2 * (l * w + l * h + w * h) * t["k"] ** 2)
+        return F(ln * w * h + t["l2"] * t["w2"] * t["h2"])
+    return F(2 * (ln * w + ln * h + w * h) * t["k"] ** 2)
 
 
 def solve_cube(t):
@@ -225,8 +225,16 @@ TEXT_FAMILIES = {"area_perimeter_expression", "dimension_expression"}
 
 # numbers in truth that the student must be able to see (the rest are hidden facts used to check the key)
 SHOWN = {
-    "rect_measures": {"LW_A": "L W", "LW_P": "L W", "AL_W": "A L", "PL_W": "P L", "PW_A": "P W", "AL_P": "A L",
-                      "AP_side": "A P", "rel_A_P": "A"},
+    "rect_measures": {
+        "LW_A": "L W",
+        "LW_P": "L W",
+        "AL_W": "A L",
+        "PL_W": "P L",
+        "PW_A": "P W",
+        "AL_P": "A L",
+        "AP_side": "A P",
+        "rel_A_P": "A",
+    },
     "triangle_area": {"bh_A": "b h", "Ab_h": "A b", "right_legs": "a b", "rel": "k A"},
     "triangle_perimeter": {"two_sides": "P a b", "isosceles": "P", "expressions": "P p q r"},
     "two_rectangles": {"same_width": "aa ab la", "chain": "ap wp aq"},
@@ -296,7 +304,8 @@ def test_expression_keys_check_by_substitution():
     """The key expression equals the area or perimeter for a sample value of the letter; the wrong choices don't."""
 
     def value(expr: str, letter: str, v: int) -> Fraction:
-        e = expr.split("=")[-1].strip().replace(MINUS, "-").replace("π", "").replace("⅓", "F(1, 3)").replace("½", "F(1, 2)")
+        e = expr.split("=")[-1].strip().replace(MINUS, "-").replace("π", "")
+        e = e.replace("⅓", "F(1, 3)").replace("½", "F(1, 2)")
         e = re.sub(rf"(\d|\))\s*(?={letter}|\()", r"\1*", e)
         e = re.sub(rf"{letter}²", f"({letter}**2)", e)
         e = re.sub(rf"{letter}(?=\s*\()", f"{letter}*", e)
@@ -310,12 +319,22 @@ def test_expression_keys_check_by_substitution():
             for family in sorted(TEXT_FAMILIES):
                 item = make(family, level, "mcq", seed)
                 t = item.truth
-                letter = "w" if "w" in item.key_text and "width, w" in item.stem else (
-                    "s" if "(s +" in item.stem else "r" if " r " in item.stem + " " or "radius, r" in item.stem
-                    else "h" if "height, h" in item.stem else "x")
+                letter = (
+                    "w"
+                    if "w" in item.key_text and "width, w" in item.stem
+                    else (
+                        "s"
+                        if "(s +" in item.stem
+                        else "r"
+                        if " r " in item.stem + " " or "radius, r" in item.stem
+                        else "h"
+                        if "height, h" in item.stem
+                        else "x"
+                    )
+                )
                 k = t["kind"]
 
-                def want(v):
+                def want(v, t=t, k=k):
                     return {
                         "rect_area": F(v * (v + t.get("c", 0))),
                         "rect_perimeter": F(2 * (t.get("k", 1) * v + t.get("c", 0) + v)),
@@ -500,8 +519,14 @@ def test_roman_numeral_keys_follow_the_statements():
         for seed in range(60):
             item = make("must_be_true", level, "mcq", seed)
             truth = item.truth["truth"]
-            picked = {"I only": [0], "II only": [1], "I and II": [0, 1], "I and II only": [0, 1],
-                      "Neither I nor II": [], "I, II, and III": [0, 1, 2]}[item.key_text]
+            picked = {
+                "I only": [0],
+                "II only": [1],
+                "I and II": [0, 1],
+                "I and II only": [0, 1],
+                "Neither I nor II": [],
+                "I, II, and III": [0, 1, 2],
+            }[item.key_text]
             assert [i in picked for i in range(len(truth))] == truth
             if item.truth["kind"] == "parallel":  # each statement's verdict matches the rule for parallel lines
                 stmts = re.findall(r"Angle (\d) and angle (\d) (are equal|add to 180°)", item.stem)
@@ -619,10 +644,14 @@ def test_radical_keys_are_right():
         for seed in range(40):
             iso = make("isosceles_right", level, "mcq", seed)
             t = iso.truth
-            want = {"leg_hyp": t.get("s", 0) * math.sqrt(2), "perimeter": t.get("k", 0),
-                    "perimeter_leg": t.get("k", 0) / math.sqrt(2), "hyp_leg_easy": t.get("k", 0),
-                    "hyp_leg": t.get("h", 0) / math.sqrt(2),
-                    "hyp_perimeter": t.get("h", 0) + 2 * t.get("h", 0) / math.sqrt(2)}[t["kind"]]
+            want = {
+                "leg_hyp": t.get("s", 0) * math.sqrt(2),
+                "perimeter": t.get("k", 0),
+                "perimeter_leg": t.get("k", 0) / math.sqrt(2),
+                "hyp_leg_easy": t.get("k", 0),
+                "hyp_leg": t.get("h", 0) / math.sqrt(2),
+                "hyp_perimeter": t.get("h", 0) + 2 * t.get("h", 0) / math.sqrt(2),
+            }[t["kind"]]
             assert abs(radical_value(iso.key_text) - want) < 1e-9
             assert all(abs(radical_value(c) - want) > 1e-6 for k, c in iso.choices.items() if k != iso.key)
             sp = make("special_angle_trig", level, "mcq", seed)
