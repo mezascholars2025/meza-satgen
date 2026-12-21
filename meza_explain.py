@@ -1164,6 +1164,50 @@ IDEAS: dict[str, str | dict[str, str]] = {
         "= 4√5.",
         "easy": "Hypotenuse = √(leg² + leg²); in the form √k, k is the sum of the squares of the legs.",
     },
+    "same_center_circle": {
+        "all": "In (x − h)² + (y − k)² = r², the right side is r², not r. Take the square root to get the radius, change "
+        "the radius, then square it again. The same center means the left side doesn't change.",
+        "hard:root": "The radius doesn't have to be whole: if r² = 7, then r = √7. Multiplying the radius by n multiplies "
+        "r² by n².",
+    },
+    "radius_diameter": {
+        "all": "Diameter = 2 × radius, and radius = diameter ÷ 2.",
+        "medium": "Diameter = 2 × radius. Change the units and halve (or double) in two separate steps.",
+        "hard": "Diameter = 2 × radius, so set the diameter's expression equal to 2 times the whole radius expression.",
+    },
+    "arc_circumference": {
+        "all": "An arc is the same fraction of the circumference as its degrees are of 360°: arc length ÷ circumference = "
+        "degrees ÷ 360.",
+        "hard:major": "Match the length with the right degrees: the major arc measures 360° minus the minor arc.",
+    },
+    "circle_equation": {
+        "all": "A circle with center (h, k) and radius r has the equation (x − h)² + (y − k)² = r². The signs inside the "
+        "parentheses are the opposite of the center's, and the right side is squared.",
+        "hard": "The radius is the distance from the center to any point on the circle, so r² = (change in x)² + (change "
+        "in y)².",
+    },
+    "tangent_axis": {
+        "all": "Compare the radius with the distance from the center to the axis. Equal: 1 point. Radius longer: 2 points. "
+        "Radius shorter: 0 points. The distance to the y-axis is the size of h; the distance to the x-axis is the size of k.",
+    },
+    "diameter_endpoint": {
+        "all": "The center is the midpoint of every diameter, so the move from P to the center, made twice, lands on Q.",
+        "hard": "Complete the square to find the center. It is the midpoint of the diameter, so make the move from P to the "
+        "center twice.",
+    },
+    "general_form_constant": {
+        "all": "Write the standard form first, (x − h)² + (y − k)² = r². Multiplied out with everything on the left, "
+        "a = −2h, b = −2k, and c = h² + k² − r².",
+    },
+    "center_right_angle": {
+        "all": "Use the Pythagorean theorem twice. First the numbers added to h and k are the legs of a right triangle whose "
+        "hypotenuse is the radius. Then two radii are the legs of a right triangle whose hypotenuse is AB.",
+    },
+    "radius_from_equation": {
+        "all": "In (x − h)² + (y − k)² = r², the right side is r², so the radius is its square root.",
+        "hard": "Group the x-terms and the y-terms, take half of each middle number, square it, and add it to both sides. "
+        "Then the right side is r².",
+    },
 }
 
 TIPS: dict[str, str | dict[str, str]] = {
@@ -1428,6 +1472,15 @@ TIPS: dict[str, str | dict[str, str]] = {
     "pythagorean_square": "Read the last line: c² or c? The question decides whether you take the square root.",
     "similar_tangent": "Write the matches (A–D, B–E, C–F) before choosing sides; the scale factor never changes a tangent.",
     "hypotenuse_form": "Check your answer: square the form you wrote and compare it with leg² + leg².",
+    "same_center_circle": "Find r, change r, square r, in that order. Never change r² directly.",
+    "radius_diameter": "Quick check: the diameter is always the bigger one (in the same units).",
+    "arc_circumference": "Set up a proportion: arc length over circumference = degrees over 360.",
+    "circle_equation": "In Desmos, type the choices and check the center and the size.",
+    "tangent_axis": "Graph the choices in Desmos and look for the circle that just touches the axis.",
+    "diameter_endpoint": "Check: average P and Q, and you should get the center.",
+    "general_form_constant": "Go in order: standard form, multiply out, move r² to the left. Then read off the letter.",
+    "center_right_angle": "Two radii at a right angle make a 45°-45°-90° triangle, so AB = r√2.",
+    "radius_from_equation": "Graph the equation in Desmos to check the size of the circle.",
 }
 
 
